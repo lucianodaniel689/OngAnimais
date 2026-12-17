@@ -8,31 +8,51 @@
 
 :root {
   // --- Cores de marca ---------------------------------------------------------
-  // Paleta "etiqueta de canil": tons de papel kraft, carimbo e barbante — ver
-  // seção "Sistema de design" no CLAUDE.md do frontend para o racional completo.
-  --cor-primaria: #e2a33b;        // mostarda-selo (carimbo/selo, não laranja de app)
-  --cor-primaria-escura: #b97d1f;
-  --cor-primaria-clara: #f7e4c1;
-  --cor-secundaria: #c1425a;      // framboesa-carimbo (usar com moderação: CTA/"adotado")
-  --cor-secundaria-escura: #8f2c41;
-  --cor-secundaria-clara: #f3d8dd;
+  // Paleta "Patas" do design do Figma "Home lúdica" (dez/2026): verde-floresta + amarelo sobre
+  // creme — a única do site (não há troca de paleta). Contraste conferido (WCAG): o verde de
+  // texto do design (#2a7f50) dava 4,3:1 sobre o creme, escurecido para #267349 (5,1:1); branco
+  // sobre `--cor-primaria-escura` 9,2:1 (botões do Material); texto sobre o realce 10:1.
+  // Ao ajustar uma cor, confira de novo — não basta "ficar bonito".
+  --cor-primaria: #267349;        // verde (destaque: links, ícones, estados ativos)
+  --cor-primaria-escura: #20503a; // verde-floresta (botões, rodapé, texto sobre fundo verde-claro)
+  --cor-primaria-clara: #dce9d9;  // verde-claro (item ativo do menu, áreas de destaque)
+  --cor-secundaria: #20503a;      // CTA principal
+  --cor-secundaria-escura: #163a2a;
+  --cor-secundaria-clara: #e4ebdd;
 
   // --- Neutros ----------------------------------------------------------------
-  --cor-fundo: #faf1e4;           // marfim-kraft
-  --cor-superficie: #fffcf6;      // papel
-  --cor-superficie-alt: #f3e7d3;  // kraft mais escuro (seções alternadas)
-  --cor-borda: #d6c4a0;           // barbante
-  --cor-texto: #2a2018;           // tinta-carvão
-  --cor-texto-suave: #7a6a57;
-  --cor-texto-inverso: #fffcf6;
+  --cor-fundo: #f7f0de;           // creme
+  --cor-superficie: #fffcf1;      // papel
+  --cor-superficie-alt: #eee5cc;  // kraft (seções alternadas)
+  --cor-borda: #e5dcc4;
+  --cor-texto: #182e22;
+  --cor-texto-suave: #4d5f53;     // ≥ 5,4:1 em todos os fundos
+  --cor-texto-inverso: #fffcf1;
+  // Links de texto (`.link-acao`): o tom escuro (o `--cor-primaria` passa, mas com folga menor).
+  --cor-link: #20503a;
+
+  // --- Tons de cartão ---------------------------------------------------------
+  // Fundos que alternam nos cartões do site público (verde-claro, verde-claro, pêssego).
+  // Texto suave e links passam 4,5:1 sobre todos.
+  --cor-cartao-1: var(--cor-primaria-clara);
+  --cor-cartao-2: #dce9d9;
+  --cor-cartao-3: #f1dfd4;                    // pêssego (seção "Venha nos conhecer")
+
+  // --- Realce -----------------------------------------------------------------
+  // Amarelo de destaque do site público: faixa de fatos, selo "Animais para adoção", botão
+  // "Voltar ao início". Sempre com `--cor-texto` por cima (10:1).
+  --cor-realce: #ffd371;
 
   // --- Estados (status) -------------------------------------------------------
   --cor-sucesso: #5b7a4f;         // musgo
   --cor-sucesso-bg: #e1e9d9;
+  --cor-sucesso-escura: #46562f;  // texto sobre o fundo de sucesso (aviso da ficha) — 6,6:1
   --cor-alerta: #c17d1e;
+  --cor-alerta-escura: #7a4a12;   // número/ícone sobre o fundo de alerta (6,2:1) — KPI do painel
   --cor-alerta-bg: #f6e9d3;
   --cor-perigo: #b23a3a;
   --cor-perigo-bg: #f5dbda;
+  --cor-perigo-escura: #932e35;   // texto sobre o fundo de perigo (erro do login) — 6,1:1
   --cor-info: #3a7bd5;
   --cor-info-bg: #e0ebfb;
 
@@ -45,9 +65,15 @@
   // - mono: dado "carimbado" — idade/porte do animal, badges de status, números
   //   de estatística — reforça o motivo de etiqueta/ticket.
   --fonte-display: 'Fredoka', 'Segoe UI', system-ui, sans-serif;
-  --fonte-base: 'Karla', 'Segoe UI', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
-  --fonte-titulo: 'Karla', 'Segoe UI', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+  --fonte-base: 'Nunito Sans', 'Segoe UI', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+  --fonte-titulo: 'Nunito Sans', 'Segoe UI', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
   --fonte-mono: 'Space Mono', ui-monospace, 'Courier New', monospace;
+  // Site público (home "lúdica" do Figma, dez/2026) — o painel continua com Fredoka/Nunito:
+  // - cartaz: títulos de seção, o título do hero, a faixa de fatos e o título de páginas (/adotar, 404).
+  //   Só em caixa alta e tamanhos grandes (≥ 18px) — é uma fonte condensada de cartaz.
+  // - serifa: nome da ONG, nomes dos animais e frases de destaque.
+  --fonte-cartaz: 'Bebas Neue', 'Arial Narrow', Impact, sans-serif;
+  --fonte-serifa: 'Playfair Display', Georgia, 'Times New Roman', serif;
 
   --texto-xs: 0.75rem;   // 12px
   --texto-sm: 0.875rem;  // 14px
@@ -65,9 +91,14 @@
   --altura-linha: 1.5;
 
   // --- Assinatura visual: "etiqueta de canil" ----------------------------------
-  // Usada pelo padrão `.etiqueta` em `_base.scss` (cards de animal, destaques).
-  // Isolado em token para não repetir valor mágico nos componentes.
-  --etiqueta-furo: 14px;
+  // Usada pelo padrão `.etiqueta` em `_base.scss` (cards de animal, destaques). Medidas do
+  // design do Figma: cantos de cima cortados em diagonal, furo pequeno com aro, sombra leve
+  // na etiqueta que fica "pendurada" sobre a foto.
+  --etiqueta-furo: 9px;            // diâmetro do furo
+  --etiqueta-canto: 16px;          // corte diagonal dos cantos de cima
+  --etiqueta-canto-lateral: 18px;  // corte do canto único (etiqueta --lateral)
+  --etiqueta-sombra: drop-shadow(0 4px 4px rgba(75, 53, 37, 0.1));
+  --etiqueta-sombra-elevada: drop-shadow(0 10px 14px rgba(75, 53, 37, 0.16));
 
   // --- Espaçamento (escala de 4px) -----------------------------------------
   --esp-1: 0.25rem;  // 4px
@@ -86,13 +117,13 @@
   --raio-full: 999px;
 
   // --- Sombras --------------------------------------------------------------
-  --sombra-sm: 0 1px 2px rgba(43, 38, 34, 0.08);
-  --sombra-md: 0 4px 12px rgba(43, 38, 34, 0.10);
-  --sombra-lg: 0 12px 28px rgba(43, 38, 34, 0.14);
+  // Mesmo tom marrom das sombras da etiqueta no design do Figma (não preto).
+  --sombra-sm: 0 1px 2px rgba(75, 53, 37, 0.08);
+  --sombra-md: 0 4px 12px rgba(75, 53, 37, 0.10);
+  --sombra-lg: 0 12px 28px rgba(75, 53, 37, 0.14);
 
   // --- Layout ---------------------------------------------------------------
-  --largura-conteudo: 1120px;
-  --altura-header: 64px;
+  --largura-conteudo: 1280px;      // com o padding do .container: conteúdo de até 1152px (Figma)
 
   // --- Transições -----------------------------------------------------------
   --transicao-rapida: 120ms ease;

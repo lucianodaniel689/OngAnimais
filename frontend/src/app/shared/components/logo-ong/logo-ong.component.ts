@@ -1,38 +1,28 @@
-import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
-import { ConfiguracaoOngService } from '@app/core/config/configuracao-ong.service';
-import { FotoResponsivaDirective } from '../foto-responsiva/foto-responsiva.directive';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
 /**
- * Logo da ONG: a imagem enviada em /admin/configuracoes → Aparência (com `srcset`, como as fotos)
- * ou, sem logo, o símbolo padrão 🐾. Usado no cabeçalho, no rodapé e no menu do painel — sempre
- * ao lado do nome da ONG, por isso é decorativo (`alt=""`) por padrão.
+ * Símbolo da ONG (design do Figma "Home lúdica"): selo redondo na cor escura de destaque com a
+ * pata na cor de realce — o desenho da pata (`public/home/pata.svg`) é usado como máscara, então
+ * as duas cores vêm dos tokens.
+ * Usado no cabeçalho, no menu do painel, no login e na modal do animal — sempre ao lado do nome
+ * da ONG, por isso é decorativo (`aria-hidden`).
  *
  * ```html
  * <app-logo-ong [altura]="32" />
  * ```
- * `altura` em px (até 40): o logo mantém a proporção (um logo largo fica até 4× mais largo que
- * alto). O `sizes` é fixo em 160px — 4× a maior altura usada; o `appFoto` precisa dele estático.
  */
 @Component({
   selector: 'app-logo-ong',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FotoResponsivaDirective],
   template: `
-    @if (logo(); as l) {
-      <img
-        class="logo-ong__imagem"
-        [appFoto]="l.url"
-        [larguras]="l.larguras"
-        sizes="160px"
-        [style.height.px]="altura()"
-        [style.max-width.px]="altura() * 4"
-        [alt]="decorativo() ? '' : 'Logo da ' + nomeOng()"
-        [attr.aria-hidden]="decorativo() ? 'true' : null"
-      />
-    } @else {
-      <span class="logo-ong__simbolo" [style.font-size.px]="altura() * 0.8" aria-hidden="true">🐾</span>
-    }
+    <span
+      class="logo-ong__selo"
+      [style.width.px]="altura()"
+      [style.height.px]="altura()"
+      aria-hidden="true"
+      ><span class="logo-ong__pata"></span
+    ></span>
   `,
   styles: `
     :host {
@@ -41,26 +31,25 @@ import { FotoResponsivaDirective } from '../foto-responsiva/foto-responsiva.dire
       flex-shrink: 0;
     }
 
-    .logo-ong__imagem {
-      display: block;
-      width: auto;
-      object-fit: contain;
+    /* Selo de 40px com a pata de 23px no Figma (57,5%). */
+    .logo-ong__selo {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background-color: var(--cor-primaria-escura);
     }
 
-    .logo-ong__simbolo {
-      line-height: 1;
+    /* A pata do Figma ocupa 85% × 73% da caixa de 23px (proporção do desenho: 19,6 × 16,8). */
+    .logo-ong__pata {
+      width: 49%;
+      height: 42%;
+      background-color: var(--cor-realce);
+      mask: url('/home/pata.svg') center / 100% 100% no-repeat;
     }
   `,
 })
 export class LogoOngComponent {
-  private configuracao = inject(ConfiguracaoOngService);
-
-  /** Altura do logo em px (o símbolo padrão acompanha). */
+  /** Altura (e largura) do selo em px. */
   readonly altura = input(32);
-
-  /** Ao lado do nome da ONG o logo é decorativo (o leitor de tela já lê o nome). */
-  readonly decorativo = input(true);
-
-  readonly logo = this.configuracao.logo;
-  readonly nomeOng = this.configuracao.nomeOng;
 }

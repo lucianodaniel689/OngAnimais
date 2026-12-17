@@ -45,7 +45,18 @@ WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'onganimais_dev')\gexe
 
 -- 7) Configurações da ONG (painel de customização — linha única, idempotente).
 \i 011_criar_tabela_configuracoes_ong.sql
-\i 012_alterar_configuracoes_ong_aparencia.sql
+
+-- 8) Email de funcionário sem diferenciar maiúsculas (idempotente).
+\i 013_alterar_usuarios_email_minusculo.sql
+
+-- 9) Configurações sem aparência e sem página inicial (idempotente).
+\i 015_remover_configuracoes_ong_aparencia_pagina.sql
+
+-- 10) Endereço do adotante (idempotente).
+\i 016_alterar_adotantes_endereco.sql
+
+-- 11) Configurações sem pausa de candidaturas e sem espécies atendidas (idempotente).
+\i 017_remover_configuracoes_ong_pausa_especies.sql
 
 \echo '============================================================='
 \echo 'Banco onganimais_dev e tabelas criados/atualizados com sucesso.'

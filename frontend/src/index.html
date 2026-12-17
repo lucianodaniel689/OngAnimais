@@ -5,7 +5,7 @@
   <title>OngAnimais</title>
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#e2a33b">
+  <meta name="theme-color" content="#20503a">
   <meta name="description" content="OngAnimais — adote um amigo para a vida toda.">
 
   <!-- Open Graph (preview de link no WhatsApp/Facebook/Instagram) — estático, o mesmo pra
@@ -16,16 +16,28 @@
   <meta property="og:site_name" content="OngAnimais">
   <meta property="og:title" content="OngAnimais — Adote um amigo para a vida toda">
   <meta property="og:description" content="Conheça os animais disponíveis pra adoção e as outras formas de ajudar.">
-  <meta property="og:image" content="https://placehold.co/1200x630/e2a33b/2a2018?text=OngAnimais">
+  <meta property="og:image" content="https://placehold.co/1200x630/a52d50/fffcf4?text=OngAnimais">
   <meta name="twitter:card" content="summary_large_image">
 
-  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <!-- Ícone da aba: o selo da ONG (pata amarela no círculo verde — o mesmo do app-logo-ong, com a
+       pata um pouco maior para ser legível em 16px). SVG nos navegadores atuais; .ico (16/32/48)
+       para os antigos; PNG quadrado para a tela inicial do iPhone (o iOS arredonda os cantos). -->
+  <link rel="icon" href="favicon.ico" sizes="48x48">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
-    href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Karla:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Fredoka:wght@500;600;700&family=Nunito+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@700&family=Space+Mono:wght@400;700&display=swap"
     rel="stylesheet"
   >
-  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <!-- Ícones: Material Symbols Outlined, traço fino (wght 300) como no design do Figma, e SÓ os
+       ícones usados (icon_names, ~9 KB em vez de 342 KB). Ícone novo no código → acrescente o nome
+       aqui, em ordem alfabética; o "npm run build" confere (scripts/verificar-icones.mjs) e falha se
+       faltar algum — fora da lista, o ícone apareceria como texto. -->
+  <link
+    href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,300,0,0&icon_names=add,add_circle,admin_panel_settings,arrow_back,arrow_downward,arrow_upward,assignment,autorenew,block,campaign,chat,check,check_circle,chevron_left,chevron_right,close,content_copy,dashboard,delete,delete_sweep,description,edit,error,expand_more,favorite,filter_alt_off,group,inbox,info,location_on,lock,login,logout,menu,north_east,notifications,person,pets,photo_camera,photo_library,schedule,search,search_off,settings,star,star_outline,swap_vert,touch_app,tune,upload,vaccines,visibility,visibility_off,volunteer_activism,warning&display=block"
+    rel="stylesheet"
+  >
 </head>
 <body class="mat-typography">
   <app-root></app-root>

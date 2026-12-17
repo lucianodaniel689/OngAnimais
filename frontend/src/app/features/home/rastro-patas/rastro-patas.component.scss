@@ -1,0 +1,81 @@
+// Camada do rastro: cobre a home inteira, atrás do conteúdo (z-index -1 dentro do contexto de
+// empilhamento da home), sem receber o ponteiro.
+// ⚠️ `overflow: clip`, não `hidden`: `hidden` vira um contêiner de rolagem e a `view()` de cada
+// pegada passaria a seguir esta camada (que nunca rola) em vez da página.
+:host {
+  --pegada-tamanho: 14px;
+  --pegada-margem: 3px; // distância da borda da tela
+  --pegada-passo-lateral: 7px; // o pé direito fica um pouco mais para dentro
+  --pegada-cor: color-mix(in srgb, var(--cor-primaria) 9%, transparent);
+
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: clip;
+  pointer-events: none;
+}
+
+@media (min-width: 768px) {
+  :host {
+    --pegada-tamanho: 20px;
+    --pegada-margem: 8px;
+    --pegada-passo-lateral: 10px;
+    --pegada-cor: color-mix(in srgb, var(--cor-primaria) 10%, transparent);
+  }
+}
+
+@media (min-width: 1024px) {
+  :host {
+    --pegada-tamanho: 24px;
+    --pegada-margem: 12px;
+    --pegada-passo-lateral: 14px;
+  }
+}
+
+// A pata do logo como máscara; dedos para baixo (o bicho anda descendo a página).
+.pegada {
+  position: absolute;
+  left: var(--pegada-margem);
+  width: var(--pegada-tamanho);
+  aspect-ratio: 19.6 / 16.8;
+  background-color: var(--pegada-cor);
+  mask: url('/home/pata.svg') center / contain no-repeat;
+  rotate: calc(180deg + var(--pegada-giro, 0deg));
+}
+
+.pegada--pe-direito {
+  left: calc(var(--pegada-margem) + var(--pegada-passo-lateral));
+}
+
+.pegada--direita {
+  right: var(--pegada-margem);
+  left: auto;
+}
+
+.pegada--direita.pegada--pe-direito {
+  right: calc(var(--pegada-margem) + var(--pegada-passo-lateral));
+}
+
+// Cada pegada surge ao entrar na tela (de baixo): totalmente visível quando chega a ~70% da altura
+// da janela. Só opacidade e escala — o navegador anima isso fora da thread principal.
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .pegada {
+      animation: pegada-surge linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 30%;
+    }
+  }
+}
+
+@keyframes pegada-surge {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
+
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}

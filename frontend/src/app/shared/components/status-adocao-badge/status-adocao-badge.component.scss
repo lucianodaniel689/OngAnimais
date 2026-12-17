@@ -28,3 +28,44 @@
     --mdc-chip-label-text-color: var(--cor-texto-suave);
   }
 }
+
+// --- Variante `ponto` (design do Figma) ---------------------------------------
+// Mesma do selo de status de animal: pílula de 30px, ponto de 6px na cor do status, texto escuro.
+:host(.status--ponto) ::ng-deep {
+  .mat-mdc-chip {
+    --mdc-chip-container-shape-radius: var(--raio-full);
+    --mdc-chip-outline-width: 0;
+    --mdc-chip-label-text-color: var(--cor-texto);
+    --mdc-chip-label-text-size: 13px;
+    --mdc-chip-label-text-weight: 800;
+    min-height: 30px;
+    font-size: 13px;
+    font-weight: 800;
+  }
+
+  .status__ponto {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin-right: 6px;
+    border-radius: var(--raio-full);
+    vertical-align: 2px;
+    background-color: var(--status-cor);
+  }
+
+  .chip--sucesso {
+    --status-cor: var(--cor-sucesso);
+  }
+  .chip--alerta {
+    --status-cor: var(--cor-alerta);
+  }
+  .chip--info {
+    --status-cor: var(--cor-info);
+  }
+  .chip--perigo {
+    --status-cor: var(--cor-perigo);
+  }
+  .chip--neutro {
+    --status-cor: var(--cor-texto-suave);
+  }
+}

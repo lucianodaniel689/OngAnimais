@@ -8,7 +8,8 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 export type StatTileCor = 'primaria' | 'secundaria' | 'alerta' | 'info';
 
 /**
- * Tile de KPI para dashboards: rótulo + valor em destaque + ícone.
+ * Cartão de KPI do painel (design do Figma "Dashboard"): etiqueta lateral com ícone, seta ↗ (quando
+ * é link), número grande em Fredoka e rótulo. `cor="alerta"` pinta o fundo de pêssego.
  * Enquanto `carregando` é true, mostra um spinner no lugar do valor; com `erro`, mostra "—".
  * Uso: `<app-stat-tile titulo="Adoções pendentes" [valor]="5" icone="volunteer_activism" cor="alerta" />`
  */
@@ -20,7 +21,7 @@ export type StatTileCor = 'primaria' | 'secundaria' | 'alerta' | 'info';
   templateUrl: './stat-tile.component.html',
   styleUrl: './stat-tile.component.scss',
   host: {
-    '[class]': '"stat-tile--" + cor()',
+    '[class]': '"stat-tile--" + cor() + (horizontalNoCelular() ? " stat-tile--horizontal" : "")',
   },
 })
 export class StatTileComponent {
@@ -41,6 +42,8 @@ export class StatTileComponent {
    * erro — um zero falso ("0 adoções pendentes") é pior do que admitir que não carregou.
    */
   readonly erro = input(false);
+  /** No celular (< 600px), vira uma faixa horizontal — para o cartão que ocupa a linha toda. */
+  readonly horizontalNoCelular = input(false);
 
   readonly carregando = computed(
     () => !this.erro() && (this.valor() === null || this.valor() === undefined),

@@ -23,6 +23,13 @@ RUN dotnet publish OngAnimais.csproj -c Release -r linux-x64 --self-contained fa
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
 WORKDIR /app
 
+# O Npgsql tenta carregar a GSSAPI (Kerberos) a cada conexão nova; sem a biblioteca, cada
+# tentativa escreve "Cannot load library libgssapi_krb5.so.2" no log. Não usamos Kerberos —
+# instalar a lib só silencia o ruído.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libgssapi-krb5-2 \
+    && rm -rf /var/lib/apt/lists/*
+
 # Kestrel escuta na 8080 dentro do container (padrão das imagens .NET 8+).
 EXPOSE 8080
 ENV ASPNETCORE_URLS=http://+:8080

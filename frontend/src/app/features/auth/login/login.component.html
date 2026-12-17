@@ -1,75 +1,91 @@
+<!-- Login da equipe (design do Figma "Login · Padrão/Erro/Carregando"): etiqueta de canil com a
+     marca, campos com rótulo acima e o "Entrar" na largura toda; "Voltar para o site" embaixo.
+     Sem "criar conta"/"esqueci a senha": quem reseta a senha é um administrador. -->
 <div class="login">
-  <mat-card class="login__card" appearance="outlined">
+  <section class="etiqueta login__etiqueta" aria-labelledby="login-titulo">
     <div class="login__marca">
-      <span class="login__logo" aria-hidden="true">🐾</span>
-      <h1>Entrar</h1>
-      <p>Acesse a área administrativa da ONG.</p>
+      <app-logo-ong [altura]="27" />
+      <span>{{ nomeOng() }}</span>
+    </div>
+
+    <div class="login__apresentacao">
+      <!-- Título só para leitor de tela: a etiqueta continua nomeada, sem o texto na tela. -->
+      <h1 class="sr-only" id="login-titulo">Área da equipe</h1>
+      <p class="login__subtitulo">Entre com o email e a senha cadastrados pela ONG.</p>
     </div>
 
     @if (erro(); as msg) {
-      <p class="mensagem-erro" role="alert">{{ msg }}</p>
+      <p class="login__erro" role="alert">
+        <mat-icon aria-hidden="true">error</mat-icon>{{ msg }}
+      </p>
     }
 
-    <form [formGroup]="form" (ngSubmit)="enviar()" class="form-coluna">
-      <mat-form-field appearance="outline">
-        <mat-label>Email</mat-label>
-        <input
-          matInput
-          type="email"
-          formControlName="email"
-          autocomplete="username"
-          placeholder="voce@exemplo.com"
-        />
-        <mat-icon matSuffix>mail</mat-icon>
-        @if (form.controls.email.hasError('required')) {
-          <mat-error>Informe o email.</mat-error>
-        } @else if (form.controls.email.hasError('email')) {
-          <mat-error>Email inválido.</mat-error>
-        } @else if (form.controls.email.hasError('maxlength')) {
-          <mat-error>Máximo de 255 caracteres.</mat-error>
-        }
-      </mat-form-field>
+    <form [formGroup]="form" (ngSubmit)="enviar()" class="login__form">
+      <div class="campo">
+        <label class="campo__rotulo" for="login-email">Email</label>
+        <mat-form-field appearance="outline">
+          <input
+            matInput
+            id="login-email"
+            type="email"
+            formControlName="email"
+            autocomplete="username"
+            placeholder="seuemail@exemplo.org"
+          />
+          @if (form.controls.email.hasError('required')) {
+            <mat-error>Informe o email.</mat-error>
+          } @else if (form.controls.email.hasError('email')) {
+            <mat-error>Email inválido.</mat-error>
+          } @else if (form.controls.email.hasError('maxlength')) {
+            <mat-error>Máximo de 255 caracteres.</mat-error>
+          }
+        </mat-form-field>
+      </div>
 
-      <mat-form-field appearance="outline">
-        <mat-label>Senha</mat-label>
-        <input
-          matInput
-          [type]="esconderSenha() ? 'password' : 'text'"
-          formControlName="senha"
-          autocomplete="current-password"
-        />
-        <button
-          mat-icon-button
-          matSuffix
-          type="button"
-          (click)="alternarSenha()"
-          [attr.aria-label]="esconderSenha() ? 'Mostrar senha' : 'Ocultar senha'"
-          [attr.aria-pressed]="!esconderSenha()"
-        >
-          <mat-icon>{{ esconderSenha() ? 'visibility_off' : 'visibility' }}</mat-icon>
-        </button>
-        @if (form.controls.senha.hasError('required')) {
-          <mat-error>Informe a senha.</mat-error>
-        } @else if (form.controls.senha.hasError('minlength')) {
-          <mat-error>Mínimo de 6 caracteres.</mat-error>
-        } @else if (form.controls.senha.hasError('maxlength')) {
-          <mat-error>Máximo de 100 caracteres.</mat-error>
-        }
-      </mat-form-field>
+      <div class="campo">
+        <label class="campo__rotulo" for="login-senha">Senha</label>
+        <mat-form-field appearance="outline">
+          <input
+            matInput
+            id="login-senha"
+            [type]="esconderSenha() ? 'password' : 'text'"
+            formControlName="senha"
+            autocomplete="current-password"
+            placeholder="Digite sua senha"
+          />
+          <button
+            mat-icon-button
+            matSuffix
+            type="button"
+            [disabled]="carregando()"
+            (click)="alternarSenha()"
+            [attr.aria-label]="esconderSenha() ? 'Mostrar senha' : 'Ocultar senha'"
+            [attr.aria-pressed]="!esconderSenha()"
+          >
+            <mat-icon>{{ esconderSenha() ? 'visibility' : 'visibility_off' }}</mat-icon>
+          </button>
+          @if (form.controls.senha.hasError('required')) {
+            <mat-error>Informe a senha.</mat-error>
+          } @else if (form.controls.senha.hasError('minlength')) {
+            <mat-error>Mínimo de 6 caracteres.</mat-error>
+          } @else if (form.controls.senha.hasError('maxlength')) {
+            <mat-error>Máximo de 100 caracteres.</mat-error>
+          }
+        </mat-form-field>
+      </div>
 
-      <button
-        mat-flat-button
-        color="primary"
-        type="submit"
-        class="login__enviar"
-        [disabled]="carregando()"
-      >
+      <button mat-flat-button type="submit" class="botao-cta login__entrar" [disabled]="carregando()">
         @if (carregando()) {
           <mat-progress-spinner mode="indeterminate" diameter="20" />
+          Entrando...
         } @else {
           Entrar
         }
       </button>
+
+      <p class="login__dica">Esqueceu a senha? Fale com um administrador da ONG.</p>
     </form>
-  </mat-card>
+  </section>
+
+  <a class="link-acao" routerLink="/">← Voltar para o site</a>
 </div>

@@ -4,6 +4,9 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
  * Avatar circular com as iniciais do nome (até 2 letras: primeiro + último nome) — para
  * pessoas sem foto, como funcionários. `inativo` deixa o avatar acinzentado.
  * Uso: `<app-avatar-iniciais [nome]="usuario.nome" [inativo]="!usuario.ativo" />`
+ *
+ * `[quadrado]="true"`: quadrado kraft com cantos de 8px e as iniciais na cor de destaque (design
+ * do Figma "Meu perfil" — o avatar grande da etiqueta).
  */
 @Component({
   selector: 'app-avatar-iniciais',
@@ -13,6 +16,7 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
   host: {
     'aria-hidden': 'true',
     '[class.avatar--inativo]': 'inativo()',
+    '[class.avatar--quadrado]': 'quadrado()',
     '[style.--avatar-tamanho.px]': 'tamanho()',
   },
   styles: `
@@ -31,6 +35,13 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
       user-select: none;
     }
 
+    :host(.avatar--quadrado) {
+      border-radius: 8px;
+      background-color: var(--cor-superficie-alt);
+      color: var(--cor-link);
+      font-weight: 800;
+    }
+
     :host(.avatar--inativo) {
       background-color: var(--cor-superficie-alt);
       color: var(--cor-texto-suave);
@@ -44,6 +55,8 @@ export class AvatarIniciaisComponent {
   readonly tamanho = input(56);
   /** Conta inativa/desabilitada → tom neutro. */
   readonly inativo = input(false);
+  /** Quadrado kraft (avatar grande de etiqueta) em vez do círculo rosa. */
+  readonly quadrado = input(false);
 
   readonly iniciais = computed(() => {
     const partes = (this.nome() ?? '').trim().split(/\s+/).filter(Boolean);

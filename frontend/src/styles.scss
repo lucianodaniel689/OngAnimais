@@ -6,22 +6,76 @@
 @use 'styles/padroes';
 
 // --- Tema Angular Material (M3) ---------------------------------------------
-// Paleta laranja (família da "mostarda-selo", --cor-primaria) como primária e
-// rosa (família da "framboesa-carimbo", --cor-secundaria) como terciária —
-// ver `_tokens.scss` e a seção "Sistema de design" no CLAUDE.md do frontend.
-// Densidade 0 e tipografia Karla (não Roboto — ver --fonte-base).
+// O `mat.theme()` gera as variáveis `--mat-sys-*` (base: paleta rosa do Material) e, logo
+// abaixo, essas variáveis são **reapontadas para os tokens `--cor-*`** de `_tokens.scss`.
+// Assim botões, campos, abas e checkboxes seguem exatamente a cor do design — mudar um token
+// muda o Material junto.
+// Densidade 0 e tipografia Nunito Sans (não Roboto — ver --fonte-base).
 html {
   @include mat.theme(
     (
       color: (
         theme-type: light,
-        primary: mat.$orange-palette,
+        primary: mat.$rose-palette,
         tertiary: mat.$rose-palette,
       ),
-      typography: Karla,
+      typography: 'Nunito Sans',
       density: 0,
     )
   );
+}
+
+// Sobrescritas num bloco próprio (depois do tema, mesma especificidade → vencem): dentro do
+// bloco acima, declarações depois do `@include` (que gera regras aninhadas) disparam o aviso
+// "mixed-decls" do Sass.
+html {
+  // Cores de ação: primária/secundária do Material = destaque do design; terciária = CTA.
+  // O primário usa o tom ESCURO: é fundo de botão com texto claro (9,2:1 com o `-escura`).
+  --mat-sys-primary: var(--cor-primaria-escura);
+  --mat-sys-on-primary: var(--cor-texto-inverso);
+  --mat-sys-primary-container: var(--cor-primaria-clara);
+  --mat-sys-on-primary-container: var(--cor-texto);
+  --mat-sys-primary-fixed: var(--cor-primaria-clara);
+  --mat-sys-primary-fixed-dim: var(--cor-primaria);
+  --mat-sys-on-primary-fixed: var(--cor-texto);
+  --mat-sys-on-primary-fixed-variant: var(--cor-primaria-escura);
+  --mat-sys-inverse-primary: var(--cor-primaria-clara);
+  --mat-sys-surface-tint: var(--cor-primaria-escura);
+  --mat-sys-secondary: var(--cor-primaria-escura);
+  --mat-sys-on-secondary: var(--cor-texto-inverso);
+  --mat-sys-secondary-container: var(--cor-primaria-clara);
+  --mat-sys-on-secondary-container: var(--cor-texto);
+  --mat-sys-secondary-fixed: var(--cor-primaria-clara);
+  --mat-sys-secondary-fixed-dim: var(--cor-primaria);
+  --mat-sys-on-secondary-fixed: var(--cor-texto);
+  --mat-sys-on-secondary-fixed-variant: var(--cor-primaria-escura);
+  --mat-sys-tertiary: var(--cor-secundaria);
+  --mat-sys-on-tertiary: var(--cor-texto-inverso);
+  --mat-sys-tertiary-container: var(--cor-secundaria-clara);
+  --mat-sys-on-tertiary-container: var(--cor-texto);
+  --mat-sys-tertiary-fixed: var(--cor-secundaria-clara);
+  --mat-sys-tertiary-fixed-dim: var(--cor-secundaria);
+  --mat-sys-on-tertiary-fixed: var(--cor-texto);
+  --mat-sys-on-tertiary-fixed-variant: var(--cor-secundaria-escura);
+
+  // Neutros: fundo de cards, campos, menus e diálogos no papel/kraft do design.
+  --mat-sys-background: var(--cor-superficie);
+  --mat-sys-on-background: var(--cor-texto);
+  --mat-sys-surface: var(--cor-superficie);
+  --mat-sys-surface-bright: var(--cor-superficie);
+  --mat-sys-surface-container-lowest: #ffffff;
+  --mat-sys-surface-container-low: var(--cor-superficie);
+  --mat-sys-surface-container: color-mix(in srgb, var(--cor-superficie) 60%, var(--cor-superficie-alt));
+  --mat-sys-surface-container-high: var(--cor-superficie-alt);
+  --mat-sys-surface-container-highest: color-mix(in srgb, var(--cor-superficie-alt) 80%, var(--cor-borda));
+  --mat-sys-surface-dim: color-mix(in srgb, var(--cor-superficie-alt) 70%, var(--cor-borda));
+  --mat-sys-surface-variant: var(--cor-superficie-alt);
+  --mat-sys-on-surface: var(--cor-texto);
+  --mat-sys-on-surface-variant: var(--cor-texto-suave);
+  --mat-sys-outline: var(--cor-texto-suave);
+  --mat-sys-outline-variant: var(--cor-borda);
+  --mat-sys-inverse-surface: var(--cor-texto);
+  --mat-sys-inverse-on-surface: var(--cor-superficie);
 }
 
 html,
@@ -31,5 +85,5 @@ body {
 
 body {
   margin: 0;
-  font-family: Karla, 'Segoe UI', sans-serif;
+  font-family: 'Nunito Sans', 'Segoe UI', sans-serif;
 }

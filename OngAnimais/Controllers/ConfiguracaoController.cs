@@ -31,7 +31,7 @@ namespace OngAnimais.Controllers
 
         /// <summary>
         /// Obtém as configurações que o site precisa para montar as páginas (identidade,
-        /// contato, conteúdo da home, espécies atendidas, formulário de adoção e módulos).
+        /// contato, espécies atendidas, formulário de adoção e módulos).
         /// Público — não traz as regras internas de adoção.
         /// </summary>
         /// <returns>Configurações públicas da ONG.</returns>
@@ -53,7 +53,7 @@ namespace OngAnimais.Controllers
         /// <summary>
         /// Obtém a configuração completa da ONG para a tela de edição do painel.
         /// </summary>
-        /// <returns>Configuração completa (inclui regras de adoção e formas de ajudar inativas).</returns>
+        /// <returns>Configuração completa (inclui as regras internas de adoção).</returns>
         /// <response code="200">Configuração retornada com sucesso.</response>
         /// <response code="404">Usuário não é Admin (o 403 é respondido como 404 para não revelar o recurso) ou configuração não encontrada.</response>
         [HttpGet]
@@ -88,48 +88,6 @@ namespace OngAnimais.Controllers
                 return NotFound(ApiResponse<ConfiguracaoOngRespostaDto>.Erro("Configuração da ONG não encontrada."));
 
             return Ok(ApiResponse<ConfiguracaoOngRespostaDto>.Ok(configuracao, "Configurações atualizadas com sucesso."));
-        }
-
-        /// <summary>
-        /// Envia (ou troca) o logo da ONG. A imagem vira o logo do site e, a partir dela, o
-        /// backend gera o favicon da aba do navegador e o ícone de atalho do celular. Salvo na
-        /// hora — não depende do <c>PUT</c> da configuração. Fica registrado na auditoria.
-        /// </summary>
-        /// <param name="dto">Imagem do logo (multipart/form-data).</param>
-        /// <returns>Configuração atualizada (com as URLs do logo e dos ícones).</returns>
-        /// <response code="200">Logo salvo com sucesso.</response>
-        /// <response code="400">Arquivo inválido (tipo, tamanho ou resolução).</response>
-        /// <response code="404">Usuário não é Admin (o 403 é respondido como 404 para não revelar o recurso) ou configuração não encontrada.</response>
-        [HttpPost("logo")]
-        [Consumes("multipart/form-data")]
-        [ProducesResponseType(typeof(ApiResponse<ConfiguracaoOngRespostaDto>), StatusCodes.Status200OK)]
-        [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status400BadRequest)]
-        [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
-        public async Task<IActionResult> AtualizarLogo([FromForm] ConfiguracaoLogoUploadDto dto)
-        {
-            var configuracao = await _modulo.AtualizarLogoAsync(dto.Arquivo!);
-            if (configuracao is null)
-                return NotFound(ApiResponse<ConfiguracaoOngRespostaDto>.Erro("Configuração da ONG não encontrada."));
-
-            return Ok(ApiResponse<ConfiguracaoOngRespostaDto>.Ok(configuracao, "Logo atualizado com sucesso."));
-        }
-
-        /// <summary>
-        /// Remove o logo da ONG — o site volta ao símbolo e ao favicon padrão. Fica registrado na auditoria.
-        /// </summary>
-        /// <returns>Configuração atualizada.</returns>
-        /// <response code="200">Logo removido com sucesso.</response>
-        /// <response code="404">Usuário não é Admin (o 403 é respondido como 404 para não revelar o recurso) ou configuração não encontrada.</response>
-        [HttpDelete("logo")]
-        [ProducesResponseType(typeof(ApiResponse<ConfiguracaoOngRespostaDto>), StatusCodes.Status200OK)]
-        [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
-        public async Task<IActionResult> RemoverLogo()
-        {
-            var configuracao = await _modulo.RemoverLogoAsync();
-            if (configuracao is null)
-                return NotFound(ApiResponse<ConfiguracaoOngRespostaDto>.Erro("Configuração da ONG não encontrada."));
-
-            return Ok(ApiResponse<ConfiguracaoOngRespostaDto>.Ok(configuracao, "Logo removido."));
         }
     }
 }

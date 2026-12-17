@@ -1,18 +1,18 @@
-// Estrutura da página (cabeçalho, card, filtros, tabela, erro, vazio) vem das classes
-// globais de `styles/_padroes.scss`. Aqui fica só o que é desta lista.
+// "Auditoria" no modelo de "Animais cadastrados" (só leitura): cabeçalho, filtros, tabela,
+// cartões do celular, estado vazio e paginação vêm dos padrões globais `.lista-*` e `.campo`
+// (`styles/_padroes.scss`). Aqui fica só o que é desta lista.
 
-// Mais campos de filtro que as outras listas (busca, categoria, funcionário, datas) —
-// campos um pouco mais estreitos para caber numa linha no desktop.
+// Busca + Categoria + De + Até + "Limpar".
 .auditoria-lista__filtros {
-  --filtro-largura: 190px;
+  --lista-filtros-colunas: minmax(0, 2fr) minmax(0, 1.2fr) repeat(2, minmax(0, 1fr)) auto;
 }
 
-// Detalhes podem ser longos — truncar na célula, texto completo no tooltip.
-.auditoria-lista__detalhes {
-  max-width: 320px;
-  overflow: hidden;
-  text-overflow: ellipsis;
+.auditoria-lista__data {
   white-space: nowrap;
+}
+
+.auditoria-lista__acao {
+  font-weight: 800;
 }
 
 .auditoria-lista__ip {
@@ -24,4 +24,13 @@
 .auditoria-lista__publico {
   color: var(--cor-texto-suave);
   font-style: italic;
+}
+
+// Detalhes no cartão do celular: até 2 linhas.
+.auditoria-lista__detalhes-cartao {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
 }

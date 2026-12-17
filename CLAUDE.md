@@ -54,6 +54,28 @@ API em `http://localhost:8080` (Swagger em `/swagger`), Postgres em `localhost:5
 sobrescreve `ConnectionStrings__DefaultConnection` para apontar para o serviço `db` e liga
 `SeedDatabase` — ver `docker-compose.yml` e `OngAnimais/Dockerfile`.
 
+### Publicação (produção / protótipo)
+
+`docker-compose.prod.yml` + `.env` (fora do git; modelo em `.env.example`) — passo a passo
+completo em **`PUBLICACAO.md`** (túnel rápido da Cloudflare → túnel fixo → servidor). O Caddy
+(`frontend/Dockerfile` + `frontend/Caddyfile`) serve o Angular e repassa `/api` e `/uploads` para
+a API: **um endereço só**, banco e API sem porta no host, cabeçalhos de segurança (CSP, HSTS...)
+no Caddy. Configurações da API que só a produção liga:
+- **`ProxyReverso:Habilitado`** (`Configurations/ProxyReversoConfig.cs`): `UseForwardedHeaders`
+  como **primeiro** middleware (antes do rate limiter), aceitando só um salto de rede privada —
+  o Caddy manda o IP real já resolvido em `X-Forwarded-For`. Também desliga o
+  `UseHttpsRedirection` (o HTTPS termina no proxy). Sem isso o rate limit do login e a
+  auditoria veriam o IP do proxy.
+- **`AdminInicial:Nome/Email/Senha`** (`Configurations/AdminInicialConfig.cs` →
+  `UsuarioModulo.CriarAdminInicialAsync`): cria o primeiro Admin **só se `usuarios` estiver
+  vazia** (o seed não roda fora de Development). Sem senha configurada, não faz nada.
+- **CORS é *fail-closed*:** `Cors:AllowedOrigins` vazio = nenhuma origem liberada (antes liberava
+  todas). O compose de produção anula o `localhost:4200` do appsettings.
+
+⚠️ Mudou a imagem/compose de produção? Teste numa pilha isolada
+(`docker compose -p <outro-nome> --env-file <env de teste> -f docker-compose.prod.yml ...` com
+outra `SITE_PORTA_HTTP`) — nunca com o nome `onganimais-prod` de quem já publicou.
+
 Não há projeto de testes no momento, só sera utilizado testes nos utlimos passos, por enquanto nao sera criado.
 
 ## Arquitetura: Model → Modulo → Controller
@@ -174,6 +196,12 @@ Entidades completas (Script + Model + DTOs + Modulo + Controller + DI em `Progra
   `GET /api/usuario/me`, `PUT /api/usuario/me` (`UsuarioMeUpdateDto` só nome/email — sem
   `perfil`/`ativo`, de propósito, para um Comum não se promover/reativar) e `PUT /api/usuario/me/senha`
   (exige a senha atual). Ver Roadmap Fases 12 e 14.
+  **Email sem diferenciar maiúsculas:** o módulo grava `Trim().ToLowerInvariant()` e compara por
+  `LOWER(email)` (login, cadastro e as duas atualizações); o script `013` passou os emails antigos
+  para minúsculas e criou o índice único `uq_usuarios_email_minusculo` em `LOWER(email)`.
+  **Proteção da conta Admin no backend** (não só na tela): `PUT/{id}` e `DELETE/{id}` recebem o id
+  do operador (claims) e recusam (400) rebaixar, desativar ou excluir **a própria** conta e tirar o
+  acesso do **último administrador ativo** (`GarantirOutroAdminAtivoAsync`).
 - `animais` — CRUD + `GET /api/animal/disponiveis` e `GET /api/animal/{id}` (públicos). Campos de
   saúde `castrado`/`vermifugado` (booleanos — Fase 14) + filtro `castrado` na listagem.
   `AnimalRespostaDto` traz `fotoPrincipalUrl` (computado via subquery correlacionada em `fotos`,
@@ -183,9 +211,12 @@ Entidades completas (Script + Model + DTOs + Modulo + Controller + DI em `Progra
   Também traz `candidaturasPendentes` (subquery de `COUNT` em `adocoes` com status `Pendente` —
   populado **só** em `ListarPaginadoAsync`, a listagem administrativa; `0` nas respostas públicas
   e em criar/atualizar) — a lista do admin mostra quais animais têm interessados aguardando.
-- `adotantes` — **sem controller/model próprio de CRUD**; nome/email/telefone de quem solicita
-  adoção pelo site público (sem login). Criado implicitamente por `POST /api/adocao`, **com dedup
-  por email** (case-insensitive; reutiliza o registro e atualiza nome/telefone — Fase 14).
+- `adotantes` — **sem controller/model próprio de CRUD**; nome/email/telefone/**endereço** de quem
+  solicita adoção pelo site público (sem login). Criado implicitamente por `POST /api/adocao`, **com
+  dedup por email** (case-insensitive; reutiliza o registro e atualiza nome/telefone/endereço —
+  Fase 14). `endereco` (script **`016`**, `VARCHAR(255)` **nulo** — adotantes antigos não têm) é
+  obrigatório no `AdocaoCreateDto` (`[Required]`, recusa só espaços) e volta em
+  `AdocaoRespostaDto.EnderecoAdotante`. Fora da auditoria e dos logs (dado pessoal — LGPD).
 - `adocoes` — máquina de status com whitelist de transições e efeitos no animal; **sem DELETE**
   (histórico permanente — Fase 14; **única exceção**: a exclusão em cascata de um animal
   confirmada pelo admin, Fase 19). `POST` é público (`[AllowAnonymous]`, adotante não loga) e
@@ -208,8 +239,9 @@ Entidades completas (Script + Model + DTOs + Modulo + Controller + DI em `Progra
   constantes em `Common/Auditoria/AcoesAuditoria`. `usuario_nome` é snapshot (FK
   `ON DELETE SET NULL`). Script `009` (no `000`). Tela: `/admin/auditoria` (Admin-only).
 - `configuracoes_ong` — **Fase 24**: o que cada ONG customiza sem mexer em código. Tela
-  `/admin/configuracoes` (Admin) cobre por enquanto identidade/contato, a página inicial e a
-  aparência (logo + paleta de cores) — ver `frontend/CLAUDE.md`. Ver seção "Configurações da ONG"
+  `/admin/configuracoes` (Admin) cobre por enquanto identidade/contato — ver `frontend/CLAUDE.md`.
+  Os textos e as cores da página inicial são fixos no frontend (não há logo, paleta nem conteúdo
+  da home na configuração). Ver seção "Configurações da ONG"
   abaixo.
 
 ### Configurações da ONG (painel de customização — Fase 24)
@@ -218,15 +250,13 @@ Entidades completas (Script + Model + DTOs + Modulo + Controller + DI em `Progra
   deliberada ao `SERIAL`. O módulo só faz `SELECT`/`UPDATE ... WHERE id = 1`. O script insere a
   linha inicial com o comportamento de antes (`ON CONFLICT DO NOTHING`) e recria o `CHECK` de
   `auditoria.categoria` com a categoria nova `Configuracao`.
-- Grupos de colunas: identidade (nome, logo, imagem padrão), contato (WhatsApp só dígitos,
-  Instagram sem "@", email, endereço, horário, textos), página pública (hero, destaque, passos e
-  formas de ajudar em **`JSONB`**, doação/PIX), animais (`especies_habilitadas`/`especies_com_porte`
-  **`VARCHAR[]`** restritos ao enum por `CHECK`, selos de saúde), adoção (pausar candidaturas,
-  várias candidaturas, auto-recusa, status do devolvido `EmTratamento`/`Disponivel`, telefone
+- Grupos de colunas: identidade (nome, imagem padrão), contato (WhatsApp só dígitos,
+  Instagram sem "@", email, endereço, horário, textos), animais (`especies_com_porte`
+  **`VARCHAR[]`** restrito ao enum por `CHECK`, selos de saúde), adoção (várias candidaturas, auto-recusa, status do devolvido `EmTratamento`/`Disponivel`, telefone
   obrigatório, consentimento LGPD, WhatsApp na página do animal) e módulos (vacinas, dias do alerta).
 - Endpoints (`ConfiguracaoController`, `[Authorize(Roles = Admin)]` na classe):
-  `GET /api/configuracao/publica` (`[AllowAnonymous]` → `ConfiguracaoOngPublicaDto`, só formas de
-  ajudar ativas, **sem** as regras internas de adoção); `GET /api/configuracao` e
+  `GET /api/configuracao/publica` (`[AllowAnonymous]` → `ConfiguracaoOngPublicaDto`, **sem** as
+  regras internas de adoção); `GET /api/configuracao` e
   `PUT /api/configuracao` (Admin → `ConfiguracaoOngRespostaDto`, que herda o público + regras
   internas + `DataAtualizacao`).
 - **Permissão em duas camadas:** além do `[Authorize]` (perfil do JWT, que vale até expirar), o
@@ -237,25 +267,20 @@ Entidades completas (Script + Model + DTOs + Modulo + Controller + DI em `Progra
 - `PUT` substitui a configuração inteira: bool/int do `ConfiguracaoOngUpdateDto` são `Nullable` +
   `[Required]` (campo esquecido → 400, nunca vira `false` — ex.: pausar adoções sem querer). O
   módulo normaliza (texto vazio → `NULL`, "@" fora do Instagram, espécies sem repetição) e valida
-  o que DataAnnotations não cobre (email, status do devolvido, card com **exatamente um** destino
-  `rota`/`ancora`). `rota` só aceita caminho interno (`^/([a-z0-9-]+(/[a-z0-9-]+)*)?$` — barra
-  `//host` e `javascript:`). Grava com `FOR UPDATE` na linha de configuração e audita
+  o que DataAnnotations não cobre (email, status do devolvido). Grava com `FOR UPDATE` na linha de configuração e audita
   (`Configuracao/ConfiguracaoAtualizada`) só os campos que mudaram.
-- JSONB + Dapper: lido como texto (`passos_adocao::text`), gravado com `CAST(@X AS jsonb)`,
-  serializado em camelCase (mesmo contrato da API). Arrays vão como `string[]` nativo.
-- **Aparência (script `012`):** `paleta` (enum `PaletaCores` — Kraft/Floresta/Oceano/Lavanda/Terra;
-  os tons ficam no **frontend**, o banco só guarda qual) vai no `PUT`. O **logo não vai no `PUT`**:
-  `POST /api/configuracao/logo` (multipart, `ConfiguracaoLogoUploadDto`) e `DELETE
-  /api/configuracao/logo` (Admin + mesma revalidação no banco, **antes** de gravar qualquer arquivo).
-  `IArmazenamentoArquivos.SalvarLogoAsync` grava com **um GUID** a escada WebP do logo
-  (`logo_url`/`logo_larguras`, transparência preservada) + `OtimizadorImagens.GerarIconesAsync`:
-  favicon PNG 64×64 e ícone de atalho PNG 180×180 (`favicon_url`/`icone_app_url`), quadrados com
-  fundo transparente, sem cortar o logo. Os 4 campos mudam juntos numa transação; os arquivos do
-  logo anterior só são apagados **depois do commit** (falha de disco aí só vira `Warning` — nunca
-  desfaz nem dá 500); se o banco falhar, os arquivos novos são apagados. Auditoria
-  `LogoAtualizado`/`LogoRemovido` (remover sem logo não audita).
+- Arrays (espécies) vão como `string[]` nativo — o Dapper não expande arrays com o Npgsql.
+- **Aparência e página inicial saíram (dez/2026):** não há mais logo, paleta, título/subtítulo da
+  home, passos, formas de ajudar nem doação/PIX na configuração. Scripts `012`/`014` apagados; o
+  `011` já não cria essas colunas e o **`015`** as remove de banco existente (idempotente — rode
+  à mão).
+- **Sem pausa de candidaturas nem espécies atendidas (dez/2026):** decisão de produto — o site
+  **sempre** aceita candidaturas e **todas** as espécies do enum ficam disponíveis. As colunas
+  `aceitar_candidaturas`, `aviso_candidaturas_pausadas` e `especies_habilitadas` saíram (o `011`
+  já não as cria; o **`017`** as remove de banco existente — idempotente, rode à mão). Não
+  recrie essas opções.
 - ⚠️ **Ainda não aplicado nas regras:** nenhum outro módulo lê a configuração ainda (ex.:
-  `AnimalModulo` não recusa espécie desativada, `AdocaoModulo` não respeita `aceitar_candidaturas`).
+  `AdocaoModulo` não respeita `multiplas_candidaturas`/`telefone_obrigatorio`).
   Esconder porte também exige `animais.porte` aceitar `NULL` (hoje `NOT NULL` + `[Required]`).
 
 **Fases 1–6 do Roadmap concluídas.** Fase 5: JWT endurecido, tratamento de erros centralizado,
@@ -346,7 +371,7 @@ Core, Kestrel, rate limiter, pool do Npgsql, runtime) e logs, exportados por **O
 - Em Docker, `wwwroot/uploads` é um **volume nomeado** (`onganimais_uploads`) para persistir os
   arquivos entre rebuilds — ver `docker-compose.yml`. O `.dockerignore` exclui `wwwroot/uploads/`
   (antes as fotos do desenvolvimento iam parar dentro da imagem).
-- `docker-compose.yml` monta **001–012** no `docker-entrypoint-initdb.d` (antes só 001–006: um
+- `docker-compose.yml` (e o `.prod.yml`) monta **001–011, 013 e 016** no `docker-entrypoint-initdb.d` (antes só 001–006: um
   banco Docker novo nascia sem perfil de usuário, saúde do animal, auditoria e larguras). Banco
   já existente: rode os incrementais à mão (são idempotentes).
 - Se algum dia trocar de armazenamento local para um provedor de objeto (S3/Azure Blob), a troca é

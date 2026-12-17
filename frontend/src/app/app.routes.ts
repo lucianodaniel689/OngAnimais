@@ -1,7 +1,8 @@
 import { Routes } from '@angular/router';
-import { provideNativeDateAdapter } from '@angular/material/core';
+import { provideDataBr } from '@app/core/forms/data-br.adapter';
 import { adminGuard } from '@app/core/auth/admin.guard';
 import { authGuard, loginGuard } from '@app/core/auth/auth.guard';
+import { ROTAS_DESENVOLVIMENTO } from './rotas-desenvolvimento';
 
 export const routes: Routes = [
   {
@@ -26,16 +27,8 @@ export const routes: Routes = [
       ),
     title: 'Detalhes do animal',
   },
-  {
-    path: 'styleguide',
-    // Só essa rota (fora do /admin) usa mat-datepicker no catálogo — escopado
-    // aqui em vez de global em app.config.ts pra não pesar no bundle inicial
-    // do site público, que nunca usa datepicker.
-    providers: [provideNativeDateAdapter()],
-    loadComponent: () =>
-      import('@app/features/styleguide/styleguide.component').then((m) => m.StyleguideComponent),
-    title: 'Styleguide',
-  },
+  // Só fora de produção (hoje: /styleguide) — no build de produção a lista vem vazia.
+  ...ROTAS_DESENVOLVIMENTO,
   {
     path: 'login',
     canActivate: [loginGuard],
@@ -48,7 +41,7 @@ export const routes: Routes = [
     canActivate: [authGuard],
     // Datepicker (Vacinas, Auditoria) só existe aqui dentro — escopado no
     // /admin em vez de global, pra não pesar no bundle inicial do site público.
-    providers: [provideNativeDateAdapter()],
+    providers: [provideDataBr()],
     loadComponent: () =>
       import('@app/features/admin/admin-layout/admin-layout.component').then(
         (m) => m.AdminLayoutComponent,
@@ -60,7 +53,7 @@ export const routes: Routes = [
           import('@app/features/admin/dashboard/dashboard.component').then(
             (m) => m.DashboardComponent,
           ),
-        title: 'Painel',
+        title: 'Dashboard',
       },
       {
         path: 'animais',
@@ -103,7 +96,7 @@ export const routes: Routes = [
           import('@app/features/admin/adocoes/adocao-form/adocao-form.component').then(
             (m) => m.AdocaoFormComponent,
           ),
-        title: 'Nova adoção',
+        title: 'Registrar candidatura',
       },
       {
         path: 'adocoes/:id',

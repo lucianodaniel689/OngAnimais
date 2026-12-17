@@ -1,35 +1,24 @@
-<section class="animal-fotos">
-  <h2 class="animal-fotos__titulo">Fotos</h2>
-
-  <app-upload-imagens
-    [multiplo]="true"
-    (arquivosSelecionados)="aoSelecionarArquivos($event)"
-    (arquivosRejeitados)="aoRejeitarArquivos($event)"
-  />
-
-  @if (progresso(); as p) {
-    <p class="animal-fotos__progresso">
-      <mat-progress-spinner mode="indeterminate" diameter="20" />
-      Enviando {{ p.atual }} de {{ p.total }}...
-    </p>
-  }
-
+<!-- Galeria da aba Fotos da ficha (design do Figma): grade de miniaturas (2 → 3 colunas) com a
+     pílula "Principal" e a dropzone de envio embaixo. O título fica no painel da ficha. -->
+<section class="animal-fotos" aria-label="Galeria de fotos">
   @if (carregando()) {
     <app-loading [tamanho]="36" />
-  } @else if (fotos().length === 0) {
-    <p class="animal-fotos__vazio">Nenhuma foto cadastrada ainda.</p>
-  } @else {
-    <div class="animal-fotos__grade">
+  } @else if (fotos().length > 0) {
+    <ul class="animal-fotos__grade">
       @for (foto of fotos(); track foto.id) {
-        <div class="animal-fotos__item">
-          <img class="animal-fotos__imagem" [appFoto]="foto.url"
+        <li class="animal-fotos__item">
+          <img
+            class="animal-fotos__imagem"
+            [appFoto]="foto.url"
             [larguras]="foto.larguras"
-            sizes="(min-width: 960px) 240px, (min-width: 640px) 33vw, 50vw" [alt]="foto.descricao || 'Foto do animal'" />
+            sizes="(min-width: 769px) calc((100vw - 410px) / 3), calc(50vw - 46px)"
+            [alt]="foto.descricao || 'Foto do animal'"
+          />
 
           @if (foto.principal) {
-            <mat-chip-set class="animal-fotos__chip">
-              <mat-chip color="primary" highlighted>Principal</mat-chip>
-            </mat-chip-set>
+            <span class="animal-fotos__principal">
+              <mat-icon aria-hidden="true">star</mat-icon>Principal
+            </span>
           }
 
           <div class="animal-fotos__acoes">
@@ -54,8 +43,22 @@
               <mat-icon>delete</mat-icon>
             </button>
           </div>
-        </div>
+        </li>
       }
-    </div>
+    </ul>
   }
+
+  @if (progresso(); as p) {
+    <p class="animal-fotos__progresso" role="status">
+      <mat-progress-spinner mode="indeterminate" diameter="20" />
+      Enviando {{ p.atual }} de {{ p.total }}...
+    </p>
+  }
+
+  <app-upload-imagens
+    [multiplo]="true"
+    rotulo="Arraste fotos ou clique para enviar"
+    (arquivosSelecionados)="aoSelecionarArquivos($event)"
+    (arquivosRejeitados)="aoRejeitarArquivos($event)"
+  />
 </section>

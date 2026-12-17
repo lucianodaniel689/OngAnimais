@@ -24,10 +24,6 @@ export interface ConfiguracaoAtualizarRequestParams {
     configuracaoOngUpdateDto?: ConfiguracaoOngUpdateDto;
 }
 
-export interface ConfiguracaoAtualizarLogoRequestParams {
-    arquivo: Blob;
-}
-
 
 export interface ConfiguracaoServiceInterface {
     defaultHeaders: HttpHeaders;
@@ -41,28 +37,15 @@ export interface ConfiguracaoServiceInterface {
     configuracaoAtualizar(requestParameters: ConfiguracaoAtualizarRequestParams, extraHttpRequestParams?: any): Observable<ApiResponseOfConfiguracaoOngRespostaDto>;
 
     /**
-     * Envia (ou troca) o logo da ONG. A imagem vira o logo do site e, a partir dela, o  backend gera o favicon da aba do navegador e o ícone de atalho do celular. Salvo na  hora — não depende do &#x60;PUT&#x60; da configuração. Fica registrado na auditoria.
-     * 
-* @param requestParameters
-     */
-    configuracaoAtualizarLogo(requestParameters: ConfiguracaoAtualizarLogoRequestParams, extraHttpRequestParams?: any): Observable<ApiResponseOfConfiguracaoOngRespostaDto>;
-
-    /**
      * Obtém a configuração completa da ONG para a tela de edição do painel.
      * 
 */
     configuracaoObter(extraHttpRequestParams?: any): Observable<ApiResponseOfConfiguracaoOngRespostaDto>;
 
     /**
-     * Obtém as configurações que o site precisa para montar as páginas (identidade,  contato, conteúdo da home, espécies atendidas, formulário de adoção e módulos).  Público — não traz as regras internas de adoção.
+     * Obtém as configurações que o site precisa para montar as páginas (identidade,  contato, espécies atendidas, formulário de adoção e módulos).  Público — não traz as regras internas de adoção.
      * 
 */
     configuracaoObterPublica(extraHttpRequestParams?: any): Observable<ApiResponseOfConfiguracaoOngPublicaDto>;
-
-    /**
-     * Remove o logo da ONG — o site volta ao símbolo e ao favicon padrão. Fica registrado na auditoria.
-     * 
-*/
-    configuracaoRemoverLogo(extraHttpRequestParams?: any): Observable<ApiResponseOfConfiguracaoOngRespostaDto>;
 
 }

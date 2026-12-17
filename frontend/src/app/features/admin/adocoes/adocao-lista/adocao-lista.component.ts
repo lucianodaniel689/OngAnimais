@@ -1,27 +1,36 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { DatePipe } from '@angular/common';
+import { DatePipe, NgTemplateOutlet } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { catchError, debounceTime, map, of } from 'rxjs';
-import { MatTableModule } from '@angular/material/table';
-import { MatSortModule, Sort } from '@angular/material/sort';
-import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
+import { catchError, map, of } from 'rxjs';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { MatTooltipModule } from '@angular/material/tooltip';
-import { MatCardModule } from '@angular/material/card';
 import { AdocaoRespostaDto, AdocaoService, StatusAdocao } from '@app/core/api';
 import { ROTULO_STATUS_ADOCAO, STATUS_ADOCAO } from '@app/core/models';
-import { LoadingComponent, StatusAdocaoBadgeComponent } from '@app/shared/components';
+import {
+  FotoResponsivaDirective,
+  LoadingComponent,
+  MudancaPagina,
+  PaginacaoComponent,
+  StatusAdocaoBadgeComponent,
+} from '@app/shared/components';
 import { telaPequena } from '@app/core/layout/breakpoint.util';
-import { FotoResponsivaDirective } from '@app/shared/components/foto-responsiva/foto-responsiva.directive';
+import { OrdenacaoLista } from '@app/core/listas/ordenacao-lista';
 
 const TAMANHOS_PAGINA = [10, 20, 50];
 
-/** Lista de manutenção das solicitações de adoção: filtro por status, paginação, ordenação e ações. */
+/** Colunas ordenáveis (whitelist do backend: `dataSolicitacao`, `status`). */
+type ColunaOrdenavel = 'dataSolicitacao' | 'status';
+
+/**
+ * Solicitações de adoção no modelo de "Animais cadastrados": filtro por status (sempre visível),
+ * resumo do filtro, tabela com linha clicável no desktop e cartões no celular, ordenação pelos
+ * cabeçalhos (padrão: mais recentes primeiro) e paginação. A linha abre a ficha da candidatura;
+ * o nome do animal abre a ficha dele na aba Candidaturas.
+ */
 @Component({
   selector: 'app-adocao-lista',
   standalone: true,
@@ -30,17 +39,14 @@ const TAMANHOS_PAGINA = [10, 20, 50];
     FotoResponsivaDirective,
     RouterLink,
     DatePipe,
+    NgTemplateOutlet,
     ReactiveFormsModule,
-    MatCardModule,
-    MatTableModule,
-    MatSortModule,
-    MatPaginatorModule,
     MatFormFieldModule,
     MatSelectModule,
     MatButtonModule,
     MatIconModule,
-    MatTooltipModule,
     LoadingComponent,
+    PaginacaoComponent,
     StatusAdocaoBadgeComponent,
   ],
   templateUrl: './adocao-lista.component.html',
@@ -52,30 +58,9 @@ export class AdocaoListaComponent {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
 
-  /** True em telas pequenas (≤ 768px). */
+  /** True em telas pequenas (≤ 768px): cartões em vez de tabela. */
   protected readonly mobile = telaPequena();
 
-  /** No celular os filtros começam recolhidos — a tabela aparece primeiro. */
-  readonly filtrosAbertos = signal(false);
-
-  /**
-   * No celular a tabela mostra só o essencial — o restante fica na ficha.
-   * Sem coluna de ações: a linha inteira é clicável e leva à ficha da candidatura.
-   */
-  readonly colunas = computed(() =>
-    this.mobile()
-      ? ['foto', 'nomeAnimal', 'status']
-      : [
-          'foto',
-          'nomeAnimal',
-          'nomeAdotante',
-          'status',
-          'dataSolicitacao',
-          'dataConclusao',
-          'observacoes',
-        ],
-  );
-  /** Resolve a URL da miniatura (foto do animal já vem na listagem, sem N+1). */
   readonly tamanhosPagina = TAMANHOS_PAGINA;
   readonly statusOpcoes = STATUS_ADOCAO;
   readonly rotuloStatus = ROTULO_STATUS_ADOCAO;
@@ -84,6 +69,9 @@ export class AdocaoListaComponent {
     status: [null as StatusAdocao | null],
   });
 
+  /** Valor do filtro como signal (para o resumo). */
+  private readonly statusFiltro = signal<StatusAdocao | null>(null);
+
   readonly adocoes = signal<AdocaoRespostaDto[]>([]);
   readonly total = signal(0);
   readonly carregando = signal(true);
@@ -91,19 +79,26 @@ export class AdocaoListaComponent {
 
   readonly pagina = signal(1);
   readonly tamanhoPagina = signal(10);
-  readonly ordenarPor = signal('dataSolicitacao');
-  readonly descendente = signal(true);
+  /** Ordenação pelos cabeçalhos — padrão: mais recentes primeiro. */
+  readonly ordenacao = new OrdenacaoLista<ColunaOrdenavel>('dataSolicitacao', true, ['dataSolicitacao']);
 
-  readonly semResultados = computed(() => !this.carregando() && this.adocoes().length === 0);
+  /** "Pendente" — só com o filtro em uso. */
+  readonly resumoFiltros = computed(() => {
+    const status = this.statusFiltro();
+    return status ? ROTULO_STATUS_ADOCAO[status] : null;
+  });
 
   constructor() {
     // Filtro pré-aplicado via query param (ex.: KPI "Adoções pendentes" do dashboard).
     const statusInicial = this.route.snapshot.queryParamMap.get('status') as StatusAdocao | null;
     if (statusInicial && Object.values(StatusAdocao).includes(statusInicial)) {
       this.filtros.patchValue({ status: statusInicial }, { emitEvent: false });
+      this.statusFiltro.set(statusInicial);
     }
 
-    this.filtros.valueChanges.pipe(debounceTime(300), takeUntilDestroyed()).subscribe(() => {
+    // Seletor (sem digitação): busca na hora.
+    this.filtros.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.statusFiltro.set(this.filtros.getRawValue().status);
       this.pagina.set(1);
       this.carregar();
     });
@@ -111,15 +106,14 @@ export class AdocaoListaComponent {
     this.carregar();
   }
 
-  aoPaginar(evento: PageEvent): void {
-    this.pagina.set(evento.pageIndex + 1);
-    this.tamanhoPagina.set(evento.pageSize);
+  aoPaginar(evento: MudancaPagina): void {
+    this.pagina.set(evento.pagina);
+    this.tamanhoPagina.set(evento.tamanhoPagina);
     this.carregar();
   }
 
-  aoOrdenar(evento: Sort): void {
-    this.ordenarPor.set(evento.direction ? evento.active : 'dataSolicitacao');
-    this.descendente.set(evento.direction ? evento.direction === 'desc' : true);
+  ordenar(coluna: ColunaOrdenavel): void {
+    this.ordenacao.alternar(coluna);
     this.pagina.set(1);
     this.carregar();
   }
@@ -145,8 +139,8 @@ export class AdocaoListaComponent {
         status: f.status ?? undefined,
         pagina: this.pagina(),
         tamanhoPagina: this.tamanhoPagina(),
-        ordenarPor: this.ordenarPor(),
-        descendente: this.descendente(),
+        ordenarPor: this.ordenacao.coluna(),
+        descendente: this.ordenacao.descendente(),
       })
       .pipe(
         map((r) => r.dados),

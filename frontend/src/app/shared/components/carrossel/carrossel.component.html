@@ -5,11 +5,21 @@
   [attr.aria-label]="rotulo()"
 >
   <div
+    #janela
     class="carrossel__janela"
-    (pointerdown)="aoIniciarSwipe($event)"
-    (pointerup)="aoFinalizarSwipe($event)"
+    [class.carrossel__janela--arrastavel]="slides().length > 1"
+    [class.carrossel__janela--arrastando]="arrastando()"
+    (pointerdown)="aoIniciarArrasto($event)"
+    (pointerup)="aoFinalizarArrasto($event)"
+    (pointercancel)="cancelarArrasto()"
+    (dragstart)="$event.preventDefault()"
   >
-    <div class="carrossel__trilha" [style.transform]="'translateX(' + -indiceAtual() * 100 + '%)'">
+    <div
+      #trilha
+      class="carrossel__trilha"
+      [class.carrossel__trilha--arrastando]="arrastando()"
+      [style.transform]="transformTrilha()"
+    >
       @for (slide of slides(); track $index) {
         <div
           class="carrossel__slide"
@@ -27,22 +37,24 @@
   </div>
 
   @if (slides().length > 1) {
-    <button
-      type="button"
-      class="carrossel__seta carrossel__seta--anterior"
-      aria-label="Slide anterior"
-      (click)="anterior()"
-    >
-      ‹
-    </button>
-    <button
-      type="button"
-      class="carrossel__seta carrossel__seta--proximo"
-      aria-label="Próximo slide"
-      (click)="proximo()"
-    >
-      ›
-    </button>
+    @if (setas()) {
+      <button
+        type="button"
+        class="carrossel__seta carrossel__seta--anterior alvo-toque"
+        aria-label="Slide anterior"
+        (click)="anterior()"
+      >
+        <mat-icon aria-hidden="true">chevron_left</mat-icon>
+      </button>
+      <button
+        type="button"
+        class="carrossel__seta carrossel__seta--proximo alvo-toque"
+        aria-label="Próximo slide"
+        (click)="proximo()"
+      >
+        <mat-icon aria-hidden="true">chevron_right</mat-icon>
+      </button>
+    }
 
     <div class="carrossel__indicadores" role="tablist" aria-label="Escolher slide">
       @for (slide of slides(); track $index) {

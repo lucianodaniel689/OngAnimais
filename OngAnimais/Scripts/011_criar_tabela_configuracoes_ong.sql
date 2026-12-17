@@ -5,8 +5,8 @@
 -- =============================================================
 --
 -- Guarda o que cada ONG pode customizar sem mexer em código: identidade
--- (nome, logo, contato), conteúdo da página pública, espécies atendidas,
--- regras de adoção e módulos do painel.
+-- (nome, contato), espécies atendidas, regras de adoção e módulos do painel.
+-- Os textos e as cores da página inicial são fixos no frontend.
 --
 -- LINHA ÚNICA: a ONG tem uma configuração só. Por isso o `id` NÃO é SERIAL
 -- (exceção à convenção) — é fixo em 1 e o CHECK impede uma segunda linha.
@@ -28,7 +28,6 @@ CREATE TABLE IF NOT EXISTS configuracoes_ong (
 
     -- ---------- Identidade ----------
     nome_ong                        VARCHAR(150)    NOT NULL,
-    logo_url                        VARCHAR(500),               -- NULL = usa o símbolo padrão (🐾)
     imagem_padrao_url               VARCHAR(500),               -- foto de reserva (animal sem foto / vitrine vazia)
 
     -- ---------- Contato (NULL = item não aparece no site) ----------
@@ -40,29 +39,13 @@ CREATE TABLE IF NOT EXISTS configuracoes_ong (
     texto_contato                   TEXT,                       -- parágrafo da seção "Venha nos conhecer"
     mensagem_whatsapp               VARCHAR(500),               -- mensagem pré-preenchida do link wa.me
 
-    -- ---------- Página pública ----------
-    hero_titulo                     VARCHAR(150)    NOT NULL,
-    hero_subtitulo                  TEXT            NOT NULL,
-    quantidade_destaque             INT             NOT NULL DEFAULT 6,   -- animais no carrossel da home
-    -- [{ "icone", "titulo", "descricao" }] — os passos de "Como adotar", na ordem
-    passos_adocao                   JSONB           NOT NULL DEFAULT '[]',
-    -- [{ "icone", "titulo", "descricao", "rotuloAcao", "rota"?, "ancora"?, "ativo" }] — cards de "Formas de ajudar"
-    formas_ajudar                   JSONB           NOT NULL DEFAULT '[]',
-    doacao_pix_chave                VARCHAR(150),               -- NULL = card de doação não aparece
-    doacao_texto                    TEXT,                       -- dados bancários / instruções de doação
-
     -- ---------- Animais ----------
-    -- Subconjunto do enum EspecieAnimal (CHECK abaixo). Espécie desativada some dos
-    -- selects de cadastro/filtro; animais já cadastrados com ela continuam existindo.
-    especies_habilitadas            VARCHAR(20)[]   NOT NULL DEFAULT '{Cachorro,Gato,Ave,Roedor,Reptil,Outro}',
     -- Espécies em que o campo "porte" faz sentido (ex.: ONG de gatos deixa vazio).
     especies_com_porte              VARCHAR(20)[]   NOT NULL DEFAULT '{Cachorro,Gato,Ave,Roedor,Reptil,Outro}',
     exibir_castrado                 BOOLEAN         NOT NULL DEFAULT TRUE,   -- selo na página pública
     exibir_vermifugado              BOOLEAN         NOT NULL DEFAULT TRUE,
 
     -- ---------- Adoção ----------
-    aceitar_candidaturas            BOOLEAN         NOT NULL DEFAULT TRUE,   -- FALSE = POST /api/adocao recusa (adoções pausadas)
-    aviso_candidaturas_pausadas     TEXT,                                    -- mensagem exibida quando pausado
     multiplas_candidaturas          BOOLEAN         NOT NULL DEFAULT TRUE,   -- FALSE = a 1ª candidatura já reserva o animal
     recusar_pendentes_ao_concluir   BOOLEAN         NOT NULL DEFAULT TRUE,   -- auto-recusa das demais ao concluir
     status_animal_devolvido         VARCHAR(30)     NOT NULL DEFAULT 'EmTratamento',
@@ -79,13 +62,6 @@ CREATE TABLE IF NOT EXISTS configuracoes_ong (
 
     CONSTRAINT chk_configuracoes_ong_linha_unica    CHECK (id = 1),
     CONSTRAINT chk_configuracoes_ong_whatsapp       CHECK (whatsapp IS NULL OR whatsapp ~ '^[0-9]{10,15}$'),
-    CONSTRAINT chk_configuracoes_ong_destaque       CHECK (quantidade_destaque BETWEEN 1 AND 20),
-    CONSTRAINT chk_configuracoes_ong_passos         CHECK (jsonb_typeof(passos_adocao) = 'array'),
-    CONSTRAINT chk_configuracoes_ong_formas         CHECK (jsonb_typeof(formas_ajudar) = 'array'),
-    CONSTRAINT chk_configuracoes_ong_especies       CHECK (
-        cardinality(especies_habilitadas) >= 1
-        AND especies_habilitadas <@ ARRAY['Cachorro', 'Gato', 'Ave', 'Roedor', 'Reptil', 'Outro']::VARCHAR(20)[]
-    ),
     CONSTRAINT chk_configuracoes_ong_especies_porte CHECK (
         especies_com_porte <@ ARRAY['Cachorro', 'Gato', 'Ave', 'Roedor', 'Reptil', 'Outro']::VARCHAR(20)[]
     ),
@@ -96,8 +72,7 @@ CREATE TABLE IF NOT EXISTS configuracoes_ong (
 -- Linha inicial = comportamento atual do site (ON CONFLICT: não sobrescreve o que o Admin já editou).
 INSERT INTO configuracoes_ong (
     id, nome_ong,
-    whatsapp, instagram, endereco, horario_atendimento, texto_contato, mensagem_whatsapp,
-    hero_titulo, hero_subtitulo, passos_adocao, formas_ajudar
+    whatsapp, instagram, endereco, horario_atendimento, texto_contato, mensagem_whatsapp
 ) VALUES (
     1,
     'OngAnimais',
@@ -106,20 +81,7 @@ INSERT INTO configuracoes_ong (
     'Rua das Acácias, 245 — Jardim Primavera, São Paulo/SP',
     'Terça a domingo, das 9h às 17h',
     'Atendemos com hora marcada — chame no WhatsApp antes de aparecer, assim garantimos alguém disponível pra te receber.',
-    'Olá! Vim pelo site da OngAnimais.',
-    'Adote um amigo para a vida toda',
-    'Todos já foram resgatados, estão com a saúde em dia e esperam por um lar. Escolha, converse com a nossa equipe e leve seu novo companheiro pra casa.',
-    '[
-        { "icone": "search",   "titulo": "Conheça",        "descricao": "Navegue pelos animais disponíveis e veja fotos, idade e temperamento de cada um." },
-        { "icone": "favorite", "titulo": "Solicite",       "descricao": "Encontrou um match? Preencha o formulário com seus dados na página do animal." },
-        { "icone": "home",     "titulo": "Leve para casa", "descricao": "Nossa equipe entra em contato para combinar os próximos passos da adoção." }
-    ]',
-    '[
-        { "icone": "pets",               "titulo": "Adote",           "descricao": "Já é possível agora: veja quem está disponível e comece pela página do animal.",          "rotuloAcao": "Ver animais disponíveis",    "rota": "/adotar",     "ativo": true },
-        { "icone": "volunteer_activism", "titulo": "Apadrinhe",       "descricao": "Contribua mensalmente com ração e cuidados de um animal, mesmo sem levá-lo pra casa.",    "rotuloAcao": "Falar sobre apadrinhamento", "ancora": "#contato", "ativo": true },
-        { "icone": "groups",             "titulo": "Seja voluntário", "descricao": "Passeios, banho e tosa, transporte ou apoio em feiras de adoção — toda ajuda conta.",      "rotuloAcao": "Quero ser voluntário",       "ancora": "#contato", "ativo": true },
-        { "icone": "campaign",           "titulo": "Divulgue",        "descricao": "Compartilhe o perfil de um animal com quem você conhece — não custa nada e alcança longe.", "rotuloAcao": "Escolher quem divulgar",     "rota": "/adotar",     "ativo": true }
-    ]'
+    'Olá! Vim pelo site da OngAnimais.'
 )
 ON CONFLICT (id) DO NOTHING;
 

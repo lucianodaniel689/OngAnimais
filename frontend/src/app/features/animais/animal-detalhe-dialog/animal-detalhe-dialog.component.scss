@@ -1,18 +1,153 @@
-:host {
-  display: block;
-  position: relative;
+// Modal de detalhe do animal (design do Figma "Amora · Desktop/Celular"). Sem encapsulamento
+// (ver o componente): toda regra começa por `.detalhe-animal`.
+
+// Painel do Material: fundo marfim e cantos de 16px no desktop; reto na tela inteira do celular.
+.detalhe-animal-painel {
+  --mdc-dialog-container-color: var(--cor-fundo);
+  --mdc-dialog-container-shape: 16px;
 }
 
-.animal-detalhe-dialog__fechar {
+// Fundo da modal: a página fica levemente desfocada atrás de um véu escuro (mais claro que o
+// padrão, para o desfoque aparecer). O desfoque entra e sai junto com a opacidade do fundo (a
+// transição do próprio CDK).
+.detalhe-animal-fundo {
+  background-color: color-mix(in srgb, var(--cor-texto) 45%, transparent);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+// Cabeçalho fixo + conteúdo rolando dentro da altura do painel.
+.detalhe-animal {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  max-height: inherit;
+}
+
+.detalhe-animal__cabecalho {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-4);
+  height: 72px;
+  padding-inline: var(--esp-5);
+  background-color: var(--cor-fundo);
+}
+
+.detalhe-animal__marca {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.detalhe-animal__marca-nome {
+  overflow: hidden;
+  font-family: var(--fonte-serifa);
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--cor-texto);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+// O título "Conheça {nome}" só aparece no desktop; no celular fica só para leitores de tela
+// (o `mat-dialog-title` continua nomeando a modal).
+.detalhe-animal .detalhe-animal__titulo {
   position: absolute;
-  top: var(--esp-2);
-  right: var(--esp-2);
-  z-index: 1;
-  background-color: var(--cor-superficie);
-  box-shadow: var(--sombra-sm);
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
 
-.animal-detalhe-dialog__conteudo {
-  max-height: 85vh;
-  padding-top: var(--esp-6);
+// Fechar: quadrado com borda, como o botão de menu do cabeçalho do site.
+.detalhe-animal__fechar {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-md);
+  background-color: var(--cor-superficie);
+  color: var(--cor-texto);
+  cursor: pointer;
+  transition: background-color var(--transicao-rapida);
+}
+
+.detalhe-animal__fechar:hover {
+  background-color: var(--cor-superficie-alt);
+}
+
+.detalhe-animal__fechar mat-icon {
+  width: 24px;
+  height: 24px;
+  font-size: 24px;
+}
+
+.detalhe-animal__corpo {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  // Celular: a galeria vai de borda a borda; a etiqueta e o formulário recuam 24px.
+  --detalhe-margem: var(--esp-5);
+  padding-bottom: var(--esp-6);
+}
+
+@media (max-width: 767.98px) {
+  .detalhe-animal-painel {
+    --mdc-dialog-container-shape: 0;
+  }
+
+  // Com a barra fixa de "Quero adotar" no pé, o respiro de baixo é a própria barra — sem isso
+  // ela pararia 32px acima da borda no fim da rolagem.
+  .detalhe-animal__corpo:has(.detalhe__barra) {
+    padding-bottom: 0;
+  }
+}
+
+// --- Desktop: barra de título com linha embaixo, conteúdo com 32px de margem --------------
+@media (min-width: 768px) {
+  .detalhe-animal__cabecalho {
+    padding-inline: 32px var(--esp-5);
+    border-bottom: 1px solid var(--cor-borda);
+  }
+
+  .detalhe-animal__marca {
+    display: none;
+  }
+
+  .detalhe-animal .detalhe-animal__titulo {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    clip: auto;
+    font-family: var(--fonte-serifa);
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--cor-texto);
+    white-space: normal;
+
+    // O `mat-dialog-title` do Material põe padding/altura próprios — zera.
+    &::before {
+      display: none;
+    }
+  }
+
+  .detalhe-animal__corpo {
+    --detalhe-margem: 0px;
+    padding: 32px;
+  }
 }

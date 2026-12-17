@@ -13,6 +13,7 @@ import {
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { MAT_FORM_FIELD_DEFAULT_OPTIONS } from '@angular/material/form-field';
+import { MatIconRegistry } from '@angular/material/icon';
 
 import { environment } from '@env/environment';
 import { BASE_PATH } from '@app/core/api';
@@ -39,6 +40,11 @@ export const appConfig: ApplicationConfig = {
     // site abrir com o texto padrão e "piscar" para o da ONG. Tem tempo limite e nunca falha
     // (ver ConfiguracaoOngService.carregar).
     provideAppInitializer(() => inject(ConfiguracaoOngService).carregar()),
+    // Ícones: Material Symbols Outlined (traço fino do design), carregado no index.html só com
+    // os ícones usados — o <mat-icon> passa a usar essa fonte em vez da Material Icons.
+    provideAppInitializer(() => {
+      inject(MatIconRegistry).setDefaultFontSetClass('material-symbols-outlined');
+    }),
     { provide: TitleStrategy, useClass: TituloOngStrategy },
     // URL base dos services gerados pelo openapi-generator.
     // Em dev é '' (caminhos relativos passam pelo proxy); em prod, a URL da API.

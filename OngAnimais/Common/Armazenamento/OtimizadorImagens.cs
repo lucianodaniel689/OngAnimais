@@ -153,56 +153,6 @@ namespace OngAnimais.Common.Armazenamento
         }
 
         /// <summary>
-        /// Gera ícones quadrados em PNG a partir da imagem (ex.: favicon da aba do navegador e
-        /// ícone de atalho do celular), gravados como <c>{caminhoBase}-icone-{lado}.png</c>. A imagem
-        /// inteira cabe no quadrado (sem cortar — um logo largo fica com faixas transparentes em cima
-        /// e embaixo) e o fundo é transparente. PNG e não WebP: é o formato de favicon que todo
-        /// navegador aceita. Amplia se o logo for menor que o ícone (melhor que um ícone minúsculo).
-        /// </summary>
-        /// <param name="conteudo">Conteúdo da imagem original (já validada por quem chama ou aqui).</param>
-        /// <param name="caminhoBase">Caminho físico sem sufixo/extensão.</param>
-        /// <param name="lados">Tamanhos (px) dos ícones quadrados.</param>
-        /// <param name="cancellationToken">Token de cancelamento.</param>
-        /// <returns>Caminho físico de cada ícone, na ordem de <paramref name="lados"/>.</returns>
-        /// <exception cref="RegraDeNegocioException">O conteúdo não é uma imagem aceita.</exception>
-        public async Task<string[]> GerarIconesAsync(
-            byte[] conteudo, string caminhoBase, IReadOnlyList<int> lados, CancellationToken cancellationToken = default)
-        {
-            ValidarCabecalho(conteudo);
-
-            var icones = new List<(string Caminho, byte[] Png)>();
-            try
-            {
-                foreach (var lado in lados)
-                {
-                    using var reduzida = Image.ThumbnailBuffer(
-                        conteudo, width: lado, height: lado, optionString: "fail_on=truncated", outputProfile: "srgb");
-                    // sRGB com canal alfa (logo em tons de cinza ou JPEG sem transparência) para o
-                    // fundo do quadrado poder ser transparente.
-                    using var cores = reduzida.Interpretation == VipsEnums.Interpretation.Srgb
-                        ? reduzida.Copy()
-                        : reduzida.Colourspace(VipsEnums.Interpretation.Srgb);
-                    using var comAlfa = cores.HasAlpha() ? cores.Copy() : cores.BandjoinConst([255]);
-                    using var quadrado = comAlfa.Gravity(
-                        VipsEnums.CompassDirection.Centre, lado, lado,
-                        extend: VipsEnums.Extend.Background, background: [0, 0, 0, 0]);
-
-                    icones.Add(($"{caminhoBase}-icone-{lado}.png",
-                        quadrado.PngsaveBuffer(compression: 9, keep: VipsEnums.ForeignKeep.None)));
-                }
-            }
-            catch (VipsException)
-            {
-                throw new RegraDeNegocioException("O arquivo enviado não é uma imagem válida.");
-            }
-
-            foreach (var (caminho, png) in icones)
-                await File.WriteAllBytesAsync(caminho, png, cancellationToken);
-
-            return icones.Select(i => i.Caminho).ToArray();
-        }
-
-        /// <summary>
         /// Caminho/URL de uma versão: <c>{base}-{largura}.webp</c>. Mesma convenção que o front usa
         /// para montar o <c>srcset</c> a partir da URL da foto e das larguras.
         /// </summary>

@@ -891,6 +891,14 @@ psql -U postgres -d onganimais_dev -f Scripts/009_criar_tabela_auditoria.sql
 - ✅ **Admin não reseta a própria senha pela API**: `ResetarSenhaAsync` recebe o id do operador
   (claims do JWT) e recusa (400) `id == operador` — senão um token de admin roubado trocaria a
   senha sem conhecer a atual, contornando o `PUT /me/senha`. A própria senha só muda por esse fluxo.
+- ✅ **Admin não rebaixa, desativa nem exclui a própria conta pela API** (dez/2026, achado da
+  bateria de testes): antes só a tela impedia. `AtualizarAsync`/`ExcluirAsync` recebem o id do
+  operador e recusam (400) a própria conta; também recusam tirar o acesso do **último
+  administrador ativo** (cobre o Admin rebaixado que ainda tem token válido).
+- ✅ **Email de funcionário sem diferenciar maiúsculas** (dez/2026, achado da bateria de testes):
+  `Ana@ong.org` e `ana@ong.org` viravam duas contas, e o login com a 1ª letra maiúscula (teclado
+  do celular) falhava. O módulo grava em minúsculas e compara por `LOWER(email)`; script `013`
+  normaliza os emails existentes e cria o índice único em `LOWER(email)`.
 - ✅ **Chave JWT de exemplo barrada fora de Development**: `AddJwtAuthentication` recebe o ambiente
   e não sobe com `JwtSettings:SecretKey` começando em `SuaChave` (o placeholder do
   `appsettings.json`, que é público no repositório). Em produção, definir `JwtSettings__SecretKey`.
@@ -1086,11 +1094,15 @@ atendidas, sem porte), dados reais de contato/identidade, textos da home, regras
   (`GET /publica` público; `GET`/`PUT` Admin). Permissão em **duas camadas**: `[Authorize(Roles =
   Admin)]` + revalidação do perfil **no banco** (`AcessoNegadoException` → 404, auditado como
   `AcessoAdminNegado`). Alterações auditadas campo a campo (`ConfiguracaoAtualizada`).
-- ⏳ **Aplicar nas regras:** `AnimalModulo` recusar espécie desativada; `animais.porte` aceitar
-  `NULL` para espécies sem porte; `AdocaoModulo` respeitar `aceitar_candidaturas`,
+- ✅ **Removidas (dez/2026, script `017`):** pausa de candidaturas (`aceitar_candidaturas` +
+  `aviso_candidaturas_pausadas`) e espécies atendidas (`especies_habilitadas`) — o site sempre
+  aceita candidaturas e oferece todas as espécies.
+- ⏳ **Aplicar nas regras:** `animais.porte` aceitar
+  `NULL` para espécies sem porte; `AdocaoModulo` respeitar
   `multiplas_candidaturas`, `recusar_pendentes_ao_concluir`, `status_animal_devolvido` e
   `telefone_obrigatorio`.
-- ✅ **Frontend (1ª etapa — Identidade/contato + Página inicial):** client regenerado;
+- ✅ **Frontend (1ª etapa — Identidade/contato + Página inicial — a parte da página inicial foi
+  removida em dez/2026, ver o fim desta fase):** client regenerado;
   `ConfiguracaoOngService` carregado no `provideAppInitializer` (substitui o `ong.config.ts`,
   removido) + `TituloOngStrategy` (nome da ONG no título das abas); home, cabeçalho, rodapé,
   sidenav e página do animal leem a configuração (contato vazio some; bloco **"Doe"** com PIX e
@@ -1099,7 +1111,7 @@ atendidas, sem porte), dados reais de contato/identidade, textos da home, regras
   Testado em ambiente isolado com Chrome headless (22 verificações: carregar, editar, salvar,
   validação levando à aba com erro, desfazer, reflexo na home desktop/celular, sem erro de JS).
 - ✅ **Máscara de telefone** (`appTelefone` + `telefoneValidator`) nos 3 campos de telefone.
-- ✅ **Aparência (2ª etapa):** script `012` (`paleta`, `logo_larguras`, `favicon_url`,
+- ✅ **Aparência (2ª etapa — removida em dez/2026, ver o fim desta fase):** script `012` (`paleta`, `logo_larguras`, `favicon_url`,
   `icone_app_url`); enum `PaletaCores`; logo por upload (`POST`/`DELETE /api/configuracao/logo`,
   Admin + revalidação no banco antes de gravar arquivo) — escada WebP + favicon PNG 64 + ícone de
   atalho PNG 180 gerados pela libvips (`GerarIconesAsync`: quadrado, fundo transparente, sem
@@ -1111,11 +1123,139 @@ atendidas, sem porte), dados reais de contato/identidade, textos da home, regras
   órfão, Admin rebaixado não grava arquivo) + 23 no navegador (upload, favicon, prévia e
   descarte ao sair, salvar, recarregar, remover). Decisão: **paletas prontas** em vez de cor livre
   (garante contraste e identidade); título do site = nome da ONG.
-- ⚠️ **Contraste da Kraft (anterior):** `--cor-primaria-escura` #b97d1f como texto tem 3,4:1 sobre o
-  fundo (mínimo 4,5) — não alterado para não mudar a identidade sem decisão.
+- ✅ **Novo estilo do Figma (branch `novo-estilo`, out/2026)** — importado pelo MCP do Figma
+  (frames "Home desktop"/"Home mobile"), em 3 etapas:
+  1. **Tokens:** paleta framboesa (destaque único) + marfim/kraft, Nunito Sans, tema do Material
+     reapontado para os tokens (acompanha as 5 paletas), contraste WCAG conferido em todas.
+  2. **Componentes compartilhados:** `.etiqueta` redesenhada (cantos cortados, furo com aro,
+     variantes `--lateral`/`--pendurada`/`--destaque`/`--tom-N`), `app-carimbo` (passos),
+     `.link-acao`, botões com cantos de 12px, ícones **Material Symbols** finos baixando só os
+     usados (`icon_names`, ~9 KB) com checagem no build (`scripts/verificar-icones.mjs`).
+  3. **Layout:** cabeçalho (atalhos das seções da home + menu; offset da rolagem por âncora),
+     rodapé e home (hero em duas colunas com a etiqueta pendurada por um barbante, carimbos em
+     "Como adotar", cards-etiqueta + "Doe", contato com rótulos). Testado em ambiente isolado com
+     Chrome headless (1280, 1000, 820, 390 e 320px): 35 verificações — medidas do Figma, nenhum
+     ícone como texto, sem rolagem horizontal, atalhos, copiar PIX, modal do animal, sem erro de JS.
+  4. **Modal do animal** (frames "Amora · Desktop/Celular", 4 estados): tela inteira no celular,
+     900px no desktop; galeria + etiqueta com os dados; formulário, confirmação e aviso de
+     indisponível (com link "Conhecer outros animais"); selo de status com ponto (texto escuro —
+     resolve o contraste baixo do selo colorido no site público). A página `/animais/:id` herda
+     o mesmo conteúdo. Testado: 35 verificações (4 estados × desktop/celular, X e link fecham a
+     modal, sem erro de JS). Implementado só com 3 das 8 capturas (limite do MCP do Figma no
+     plano Starter) + a estrutura do arquivo.
+     Revisada depois com as 5 capturas que faltavam (plano do Figma subiu para Pro): linha
+     acima do formulário, rótulos acima dos campos, confirmação com check fino em verde.
+  5. **Quero adotar** (`/adotar`, frames "Quero adotar · Desktop/Celular", 3 estados): contagem,
+     filtros em pílulas (`app-filtro-pilulas`, novo componente compartilhado) com resumo dos
+     filtros ativos, card de animal redesenhado (idade/sexo, porte com acento — antes saía o
+     valor cru do enum), estados "filtro sem resultado" (Limpar filtros) e "lista vazia" (Outras
+     formas de ajudar). Corrigido junto: o contorno da `.etiqueta` sumia em `mat-card` (o
+     `::after` do Material sobrescrevia). Testado: 42 verificações na página + regressão.
+  6. **Painel — layout + Dashboard** (frames "Dashboard · Desktop/Celular" + gaveta, 3 estados:
+     Admin, Comum, sem pendências): menu lateral novo (conta conectada, Ver site, Sair), barra
+     com o caminho da página, gaveta no celular — herdado por todas as telas do admin; KPIs
+     `app-stat-tile` redesenhados (etiqueta, alerta em pêssego, horizontal no celular) e lista de
+     pendências com a foto do animal. Testado: 31 verificações (perfis, gaveta, navegação, estado
+     vazio) + regressão das telas do admin.
+  7. **Animais cadastrados** (frames "Animais cadastrados · Desktop/Celular", padrão + filtro sem
+     resultado): a lista modelo do painel — filtros com rótulo acima, resumo dos filtros, tabela
+     com ordenação pelos cabeçalhos (padrão: mais recentes primeiro), cartões no celular com
+     "Filtros (N)", inativo esmaecido. Peças novas reutilizáveis: padrões globais `.campo` e
+     `.lista*` (`_padroes.scss`) e o componente `app-paginacao`. Testado: 30 verificações +
+     regressão.
+  8. **Adoções, Funcionários e Auditoria** no modelo de "Animais cadastrados" (sem design próprio):
+     os padrões da página de lista viraram globais (`.lista-cabecalho`, `.lista-filtros`,
+     `.lista-cartao`…) e a ordenação virou `OrdenacaoLista`; as quatro listas usam os mesmos.
+     Selo de status de adoção ganhou a variante com ponto.
+  9. **Ficha do animal** (frames "Ficha do animal · Desktop/Celular": leitura, edição, fotos,
+     vacinas e candidaturas): etiqueta de identidade em grade (leitura e edição in-place nas
+     mesmas áreas), abas próprias com contagem (2 por linha no celular), carteira de vacinas com
+     selo de prazo, candidaturas em linhas com "Alterar status", galeria 2 → 3 colunas com a
+     dropzone redesenhada. Peças novas reutilizáveis: padrões `.ficha-*`, `.dado`,
+     `.selos-cuidado` e `app-selo [ponto]`.
+  10. **Ficha da candidatura** (frames "Ficha da candidatura · Desktop/Celular": padrão, aba
+      Adotante, Aprovada, Concluída, Recusada): mesma etiqueta da ficha do animal (`.ficha-id`
+      virou global), aviso de próximo passo por status (`.ficha-aviso`, token novo
+      `--cor-sucesso-escura`), abas Candidatura/Adotante, atalhos de email e WhatsApp, histórico
+      do adotante com miniaturas. "Alterar status" some nos status finais.
+      Testado junto com a ficha do animal (9) e as listas do item 8: 138 verificações em
+      desktop e celular (medidas, abas por teclado, edição in-place, 5 estados da candidatura,
+      links de email/WhatsApp, sem ícone como texto nem rolagem horizontal, sem erro de JS) +
+      regressão (lista de animais, dashboard, modal, home, /adotar, aparência).
+  11. **Diálogos** (frames "Alterar status da adoção", "Ficha do funcionário · Leitura/Edição",
+      "Resetar senha · Erro", "Excluir animal e vínculos"/"Sem vínculos", desktop e celular): padrão
+      global `.dialogo` (440px; quase tela cheia no celular com as ações empilhadas), cartões de
+      escolha `.opcoes-cartao` no status (só transições válidas, com o efeito no animal, nenhuma
+      pré-selecionada), botões `.botao-neutro`/`.botao-perigo-contorno`. A checagem de ícones passou
+      a ler templates inline — achou o ícone da página 404 (`travel_explore`) aparecendo como texto.
+      Testado: 95 verificações + regressão das fichas e da modal pública.
+  12. **Login e Página 404** (frames "Login · Padrão/Erro/Carregando" e "Página 404", desktop e
+      celular): login numa etiqueta de canil com a marca da ONG, erro em faixa e estado
+      "Entrando..." com os campos desabilitados; 404 com a etiqueta rosa pendurada por um barbante
+      ondulado (continua sem mencionar o painel). Token novo `--cor-perigo-escura`. Testado: 47
+      verificações (inclui login errado/certo e `/admin` sem sessão → a mesma 404).
+  13. **Cadastrar animal** (frames "Cadastrar animal · Desktop/Celular": padrão, erros de
+      validação, salvando) — **o modelo dos formulários do painel**: padrão global `.formulario__*`
+      (seções numeradas, obrigatórios com `*`, resumo "Confira os N campos destacados", aviso,
+      ações), Sim/Não em caixas (`.opcoes-caixa`) e o `.campo` com erro/dica no estilo do design
+      (vale também para os campos das fichas). Testado: 41 verificações (inclui cadastro de
+      verdade até a ficha) + regressão das fichas.
+  14. **Cadastrar funcionário** (frames "Cadastrar funcionário": padrão, erros de validação, erro
+      do servidor): modelo `.formulario__*`, perfil em cartões lado a lado e "Confirmar senha" na
+      tela. Testado: 41 verificações (inclui email repetido recusado pelo servidor e cadastro de
+      verdade como Administrador) + regressão.
+  15. **Meu perfil** (frames "Meu perfil": padrão, sucesso, erro, salvando): etiqueta da conta
+      com avatar quadrado (variante nova do `app-avatar-iniciais`), cartões "Dados pessoais" e
+      "Trocar senha" independentes com confirmação verde (`.formulario__sucesso`), "Senha atual
+      incorreta." no próprio campo; validador compartilhado `igualAoCampo`. Testado: 41
+      verificações (troca de senha de verdade + login com a nova).
+  16. **Configurações** (frames "Configurações · Identidade/Página inicial/Aparência", desktop e
+      celular, + Identidade salvando/sucesso/erro): abas próprias (`.ficha-abas`, no lugar do
+      `mat-tab-group`) com pontinho na aba com erro, um cartão `.formulario__cartao` por aba,
+      campos `.campo` (Instagram com prefixo "@" fixo), passos com carimbo numerado e cards com
+      chave "Mostrar no site" (`mat-slide-toggle`, novo no styleguide) e selo "Oculto", prévia do
+      logo como aba do navegador + cabeçalho, paletas em cartões com 4 amostras (fundo, texto,
+      destaque, apoio) e a barra fixa com o estado ("Alterações não salvas" / "Salvando..." /
+      "Todas as alterações salvas"). O "Desfazer alterações" e a data da última alteração saíram
+      (não estão no design). Testado: 105 verificações (inclui gravação real, logo e paleta).
+  17. **Registrar candidatura e Registrar/editar vacina** (sem design próprio — modelo
+      `.formulario__*`): link de volta para a origem ("Ficha de {animal}"), seções numeradas,
+      resumo de validação, campos travados enquanto salva, Excluir com contorno na edição da
+      vacina e validador `naoAntesDoCampo` (próxima dose não antes da aplicação). De quebra, o
+      datepicker do painel passou a pt-BR (`provideDataBr`): antes exibia mm/dd e recusava data
+      digitada em dd/mm/aaaa (afetava também os filtros da auditoria). Testado: 82 verificações
+      (gravação real, erro do servidor, edição, exclusão, Reaplicar) + regressão das fichas.
+  - ✅ Todas as telas do site e do painel estão no estilo novo.
+  - ⚠️ **Contraste dos selos coloridos do painel** (variante padrão do `app-status-animal-badge`):
+    texto colorido sobre o fundo claro do status fica entre 2,8:1 (Reservado) e 3,9:1 — abaixo
+    de 4,5. Problema anterior; a variante `[ponto]` do site público já resolve.
+- ✅ **Contraste da Kraft (anterior):** o problema do `--cor-primaria-escura` #b97d1f (3,4:1) deixou
+  de existir com a paleta nova do Figma.
 - ⏳ **Próximas abas:** página do animal (selos, WhatsApp, consentimento LGPD), painel (módulo de
   vacinas, dias do alerta), animais/adoção (dependem do item "Aplicar nas regras"), imagem padrão
   por upload.
+- ✅ **Home lúdica (design do Figma de dez/2026):** home pública redesenhada — hero com o título
+  de cartaz e o carrossel de **fichas de adoção** (`app-carrossel-fichas` — começou como selos postais
+  do Figma e virou ficha, com 60% da largura do hero), faixa de campanha, mural
+  com 3 cartões, "Como adotar" com trilha pontilhada, formas de ajudar em pílulas +
+  cartão "Doe" que copia o PIX, contato em cartões. Cabeçalho, rodapé (com "Área da equipe" e
+  "Voltar ao início") e fontes novas (Bebas Neue + Playfair Display) em todo o **site público**;
+  o painel não muda. Paleta nova **Patas** (verde-floresta + amarelo, token `--cor-realce`) vira
+  o padrão. Textos novos fixos no código. Desvios do design: verde escurecido para passar AA
+  (`#267349`), acesso da equipe no rodapé, rótulo da ação nas pílulas de "Formas de ajudar" e
+  botão de menu mantido no celular.
+- ✅ **Configurações só com Identidade (dez/2026):** saíram as abas **Aparência** (logo e paleta) e
+  **Página inicial** (título/subtítulo do hero, animais em destaque, passos de "Como adotar",
+  "Formas de ajudar" e doação/PIX). O site fica com uma paleta só (Patas, agora os valores do
+  `_tokens.scss`), o selo da patinha no lugar do logo e o `favicon.ico` fixo; a home tem título,
+  subtítulo e os 4 cards de "Formas de ajudar" fixos no código, e "Como adotar" e "Doe" saíram
+  (estavam vazios na instalação). Backend: colunas, DTOs (`PassoAdocaoDto`, `FormaAjudarDto`,
+  `ConfiguracaoLogoUploadDto`), enum `PaletaCores`, `POST`/`DELETE /api/configuracao/logo`,
+  `SalvarLogoAsync`/`GerarIconesAsync` e as ações `LogoAtualizado`/`LogoRemovido` removidos;
+  scripts `012`/`014` apagados e o `011` já não cria essas colunas; **`015`** remove as colunas de
+  banco existente. Front: `paletas.ts`, `app-carimbo`, a trilha pontilhada e o
+  `mat-slide-toggle` do styleguide removidos; ícones que só serviam aos passos/cards saíram do
+  `icon_names`.
 - ⚠️ **Fuso horário (problema anterior a esta fase):** colunas `TIMESTAMP` sem fuso + Postgres do
   Docker em UTC → datas com hora aparecem 3h adiantadas no front (auditoria, "última alteração"
   das configurações).
@@ -1135,6 +1275,69 @@ válido** → 404 e configuração intacta, 3 eventos `AcessoAdminNegado` na aud
   `appsettings.json` com quem hospeda.
 - `og:*` do `index.html` são estáticas: trocar nome/imagem pelo painel não muda o preview de link
   no WhatsApp/Facebook sem SSR.
+
+---
+
+## Fase 25 - Publicação (protótipo → produção) ✅ CONCLUÍDA
+
+Objetivo: colocar o sistema no ar para validar o produto (de graça, por túnel) com o mesmo
+pacote que serve depois para um servidor definitivo. Passo a passo: `PUBLICACAO.md` (raiz).
+
+### Entregáveis
+- `frontend/Dockerfile` (Node → Caddy) + `frontend/Caddyfile`: o Caddy serve o Angular (fallback
+  para `index.html`) e repassa `/api` e `/uploads` para a API — **um endereço só**, sem CORS.
+  Cache de 1 ano para arquivos com hash, `no-cache` no resto, compressão zstd/gzip, cabeçalhos
+  de segurança (HSTS, CSP, nosniff, frame DENY, Referrer/Permissions-Policy, sem `Server`).
+- `docker-compose.prod.yml` (projeto `onganimais-prod`, não colide com o de dev): Production
+  (sem Swagger/seed), segredos só do `.env` (obrigatórios), banco e API sem porta no host, site
+  em `127.0.0.1:8088` por padrão; perfis `tunel` (túnel rápido da Cloudflare, sem conta) e
+  `tunel-fixo` (túnel nomeado, `TUNNEL_TOKEN`). `.env.example` só com nomes/exemplos.
+- API: CORS *fail-closed*; `ProxyReverso:Habilitado` (Forwarded Headers de rede privada, um
+  salto — IP real no rate limit e na auditoria; sem `UseHttpsRedirection` atrás do proxy);
+  `AdminInicial:*` cria o primeiro Admin só com a tabela de usuários vazia (auditoria
+  `AdminInicialCriado`); `libgssapi-krb5-2` na imagem (o Npgsql logava erro a cada conexão).
+- Front: `environment.production.ts` com `apiUrl: ''` (mesma origem); build de produção sem
+  `inlineCritical` (o `onload` inline seria bloqueado pela CSP); `/styleguide` fora do pacote.
+- `package-lock.json`: faltavam os binários do esbuild aninhado no vite (lock gerado no
+  Windows) — `npm ci` num container Linux falhava.
+
+### Como foi testado
+Pilha isolada (outro nome de projeto e porta, `.env` de teste) com as imagens de produção:
+cabeçalhos/cache/compressão; `/styleguide` → página 404; Swagger 404 na API; CORS de origem
+externa sem `Access-Control-Allow-Origin`; admin inicial criado e não duplicado ao recriar;
+login com email em maiúsculas; rate limit por IP real (6º erro → 429, outro IP livre) e IP na
+auditoria; upload de foto (escada de larguras gerada no Linux) e persistência no volume;
+Playwright em 1280/390px (home, modal, `/adotar`, página do animal, login e 8 telas do painel,
+datepicker) **sem nenhuma violação de CSP** nem erro de console; backup/restauração com os
+comandos do passo a passo. O túnel público **não** foi aberto no teste.
+
+### Decisões de projeto
+- Caddy (não nginx): HTTPS automático quando houver domínio, configuração curta.
+- O IP real é resolvido no Caddy (`trusted_proxies` + `client_ip_headers`) e a API confia num
+  salto só — evita lógica de cadeia de proxies em dois lugares.
+- Cabeçalhos de segurança no proxy, não na API: valem também para o site estático.
+- Primeiro admin por configuração (e não por script SQL com hash): sem BCrypt manual e
+  idempotente.
+
+---
+
+## Fase 26 - Endereço do adotante ✅ CONCLUÍDA
+
+- Script `016_alterar_adotantes_endereco.sql` (idempotente): `adotantes.endereco VARCHAR(255)`
+  **nulo** (adotantes antigos não têm). Montado no `docker-entrypoint-initdb.d` dos dois composes
+  e no `000`. ⚠️ Banco já existente (dev **e** produção publicada): rodar à mão **antes** de subir a
+  API nova — ela lê/grava a coluna em toda adoção.
+- `AdocaoCreateDto.EnderecoAdotante` obrigatório (≤255) — vale para o site público e para o
+  "Registrar candidatura" do painel; dedup por email também atualiza o endereço;
+  `AdocaoRespostaDto.EnderecoAdotante`. Não entra na auditoria (dado pessoal).
+- Front: campo no "Quero adotar" (depois do telefone, `autocomplete="street-address"`, Enter leva
+  às observações), no "Registrar candidatura" e na aba Adotante da ficha da candidatura (com "Ver
+  no mapa").
+- Achado no teste: o placeholder de animal sem foto vinha do `placehold.co` e a CSP da produção
+  bloqueava — trocado por `public/sem-foto.svg` (`FOTO_SEM_IMAGEM`).
+- Testado na pilha de produção isolada: 400 sem endereço e com só espaços; acentos e `trim`;
+  dedup atualiza; script reexecutado sem erro; Playwright (desktop/celular) do envio pelo site,
+  da ordem do Enter, da ficha e do formulário do painel, sem erros de console nem bloqueio de CSP.
 
 ---
 

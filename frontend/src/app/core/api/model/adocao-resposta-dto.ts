@@ -50,6 +50,10 @@ export interface AdocaoRespostaDto {
      * Telefone de contato do adotante.
      */
     telefoneAdotante?: string | null;
+    /**
+     * Endereço do adotante. Nulo em candidaturas anteriores à exigência do endereço.
+     */
+    enderecoAdotante?: string | null;
     status?: StatusAdocao;
     /**
      * Data da solicitação.

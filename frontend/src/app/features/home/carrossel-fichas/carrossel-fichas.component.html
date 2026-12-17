@@ -1,0 +1,75 @@
+<!-- O pointermove é ligado fora do Angular, no componente (desempenho em PC fraco). -->
+<div
+  #painel
+  class="fichas"
+  [class.fichas--arrastavel]="total() > 1"
+  [class.fichas--arrastando]="arrastando()"
+  role="region"
+  aria-roledescription="carrossel"
+  aria-label="Animais esperando adoção"
+  (pointerdown)="aoIniciarArrasto($event)"
+  (pointerup)="aoFinalizarArrasto($event)"
+  (pointercancel)="cancelarArrasto()"
+  (dragstart)="$event.preventDefault()"
+>
+  <span class="fichas__circulo fichas__circulo--verde" aria-hidden="true"></span>
+  <span class="fichas__circulo fichas__circulo--suave" aria-hidden="true"></span>
+
+  @for (animal of animais(); track animal.id; let i = $index) {
+    @let pos = posicao(i);
+    <div
+      [class]="'ficha ficha--' + pos"
+      [attr.role]="pos === 'centro' ? 'button' : null"
+      [attr.tabindex]="pos === 'centro' ? 0 : null"
+      [attr.aria-hidden]="pos === 'centro' ? null : 'true'"
+      [attr.aria-label]="pos === 'centro' ? 'Conhecer ' + animal.nome : null"
+      (click)="aoClicar(i, animal)"
+      (keydown.enter)="pos === 'centro' && abrir.emit(animal)"
+      (keydown.space)="$event.preventDefault(); pos === 'centro' && abrir.emit(animal)"
+    >
+      <div class="ficha__foto">
+        @if (montado(i)) {
+          <!-- sizes = largura da foto: metade do painel menos o respiro da ficha (o painel ocupa
+               60% do hero no desktop, até 640px no tablet e a largura toda no celular, onde a
+               ficha é mais larga). -->
+          <img
+            [appFoto]="animal.fotoPrincipalUrl"
+            [larguras]="animal.fotoPrincipalLarguras"
+            [fotoPadrao]="fotoPadrao()"
+            sizes="(min-width: 1280px) 310px, (min-width: 1024px) calc(30vw - 80px), (min-width: 600px) 290px, calc(68vw - 57px)"
+            alt=""
+            decoding="async"
+            [attr.fetchpriority]="i === 0 ? 'high' : 'low'"
+          />
+        }
+      </div>
+
+      <div class="ficha__texto">
+        <span class="ficha__nome">{{ animal.nome }}</span>
+        @if (meta(animal); as meta) {
+          <span class="ficha__meta">{{ meta }}</span>
+        }
+        @if (animal.castrado || animal.vermifugado) {
+          <ul class="selos-cuidado ficha__cuidados">
+            @if (animal.castrado) {
+              <li><mat-icon aria-hidden="true">check</mat-icon>Castrado</li>
+            }
+            @if (animal.vermifugado) {
+              <li><mat-icon aria-hidden="true">check</mat-icon>Vermifugado</li>
+            }
+          </ul>
+        }
+        <span class="ficha__acao" aria-hidden="true">Conhecer {{ animal.nome }}<span class="ficha__seta">→</span></span>
+      </div>
+    </div>
+  }
+
+  <div class="fichas__controles">
+    <span class="fichas__contador">{{ contador() }}</span>
+    @if (total() > 1) {
+      <button type="button" class="fichas__proximo alvo-toque" (click)="proximo()">
+        Próximo<span class="fichas__seta" aria-hidden="true">→</span>
+      </button>
+    }
+  </div>
+</div>

@@ -36,45 +36,11 @@ namespace OngAnimais.Common.Armazenamento
             _otimizador = otimizador;
         }
 
-        /// <summary>Lados (px) dos ícones gerados a partir do logo: favicon e atalho do celular.</summary>
-        private static readonly int[] LadosIcones = [64, 180];
-
         /// <inheritdoc />
         public async Task<FotoArmazenada> SalvarAsync(IFormFile arquivo, string subpasta)
         {
             using var conteudo = await LerImagemValidadaAsync(arquivo);
             return await GravarVersoesAsync(conteudo, subpasta);
-        }
-
-        /// <inheritdoc />
-        public async Task<LogoArmazenado> SalvarLogoAsync(IFormFile arquivo, string subpasta)
-        {
-            using var conteudo = await LerImagemValidadaAsync(arquivo);
-            var bytes = conteudo.ToArray();
-
-            var pastaFisica = Path.Combine(WebRootPath(), "uploads", subpasta);
-            Directory.CreateDirectory(pastaFisica);
-
-            var guid = Guid.NewGuid().ToString();
-            var caminhoBase = Path.Combine(pastaFisica, guid);
-            try
-            {
-                var larguras = await _otimizador.GerarVersoesAsync(conteudo, caminhoBase);
-                await _otimizador.GerarIconesAsync(bytes, caminhoBase, LadosIcones);
-
-                var urlBase = $"/uploads/{subpasta}/{guid}";
-                return new LogoArmazenado(
-                    OtimizadorImagens.CaminhoVersao(urlBase, larguras[^1]),
-                    larguras,
-                    $"{urlBase}-icone-{LadosIcones[0]}.png",
-                    $"{urlBase}-icone-{LadosIcones[1]}.png");
-            }
-            catch
-            {
-                foreach (var parcial in Directory.GetFiles(pastaFisica, guid + "*"))
-                    File.Delete(parcial);
-                throw;
-            }
         }
 
         /// <summary>
