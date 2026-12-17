@@ -1,34 +1,78 @@
+// Rodapé do design do Figma (home "lúdica"): faixa na cor escura de destaque, encostada na última
+// seção. Celular: assinatura e botão empilhados; desktop: nas pontas (26px em cima e embaixo).
 .rodape {
-  margin-top: var(--esp-8);
-  background-color: var(--cor-superficie-alt);
-  border-top: 1px solid var(--cor-borda);
+  background-color: var(--cor-primaria-escura);
+  color: var(--cor-texto-inverso);
 }
 
 .rodape__interno {
   display: flex;
   flex-direction: column;
-  gap: var(--esp-1);
-  align-items: center;
-  text-align: center;
-  padding-block: var(--esp-5);
-  font-size: var(--texto-sm);
-  color: var(--cor-texto-suave);
+  align-items: flex-start;
+  gap: var(--esp-4);
+  padding-block: 26px;
 }
 
-.rodape__marca {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--esp-2);
+.rodape__assinatura {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.rodape__nome {
+  font-family: var(--fonte-serifa);
+  font-size: 23px;
+  font-weight: 700;
 }
 
 .rodape__nota {
-  font-size: var(--texto-xs);
+  font-size: var(--texto-sm);
+}
+
+.rodape__separador {
+  margin-inline: 8px;
+}
+
+.rodape__equipe {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
+.rodape__equipe:focus-visible,
+.rodape__topo:focus-visible {
+  outline: 2px solid var(--cor-realce);
+  outline-offset: 3px;
+}
+
+// "Voltar ao início ↑" — pílula de realce de 36px.
+.rodape__topo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px;
+  border: none;
+  border-radius: var(--raio-full);
+  background-color: var(--cor-realce);
+  color: var(--cor-texto);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 20px;
+  cursor: pointer;
+}
+
+.rodape__seta {
+  transition: transform var(--transicao-rapida);
+}
+
+.rodape__topo:hover .rodape__seta {
+  transform: translateY(-2px);
 }
 
 @media (min-width: 768px) {
   .rodape__interno {
     flex-direction: row;
+    align-items: center;
     justify-content: space-between;
-    text-align: left;
   }
 }

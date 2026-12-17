@@ -1,0 +1,72 @@
+# =============================================================
+# Caddy — publica o site e a API num endereço só (produção/protótipo)
+#   /api/*      -> API (.NET) na rede interna do Docker
+#   /uploads/*  -> fotos servidas pela API
+#   o resto     -> o Angular já compilado (/srv), com fallback para index.html (rotas do SPA)
+# Endereço em SITE_ADDRESS (ver docker-compose.prod.yml e PUBLICACAO.md):
+#   ":80"              -> só HTTP; o HTTPS fica com o túnel da Cloudflare ou outro proxy na frente
+#   "ong.exemplo.org"  -> o Caddy emite e renova o certificado HTTPS sozinho (portas 80 e 443)
+# =============================================================
+{
+	# Sem a API de administração do Caddy (porta 2019) — nada a configurar em tempo real.
+	admin off
+
+	servers {
+		# Quem está na frente (túnel cloudflared, rede do Docker) vem de rede privada: só dele
+		# aceitamos o IP real informado. Visitante chamando direto não consegue forjar o IP.
+		trusted_proxies static {$PROXIES_CONFIAVEIS:private_ranges}
+		trusted_proxies_strict
+		client_ip_headers CF-Connecting-IP X-Forwarded-For
+	}
+}
+
+{$SITE_ADDRESS::80} {
+	encode zstd gzip
+
+	# Cabeçalhos de segurança em toda resposta (site e API). "defer" aplica no fim, então
+	# também remove o "Server: Kestrel" que vem da API.
+	header {
+		defer
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+		# CSP: script só do próprio site. Para isso o build de produção desliga o
+		# "inlineCritical" do Angular (angular.json) — ele carrega o CSS com um onload="..."
+		# inline, que esta política bloquearia (o site ficaria sem estilo).
+		# style 'unsafe-inline': o Angular/Material injetam <style> em tempo de execução.
+		Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+		-Server
+		-X-Powered-By
+	}
+
+	handle /api/* {
+		reverse_proxy api:8080 {
+			# Um IP só, já resolvido pelo Caddy (CF-Connecting-IP do túnel ou o IP da conexão).
+			# A API confia apenas neste salto (ProxyReverso:Habilitado) — rate limit e auditoria
+			# passam a ver o visitante, não o proxy.
+			header_up X-Forwarded-For {client_ip}
+		}
+	}
+
+	handle /uploads/* {
+		# A API já devolve Cache-Control de 1 ano (nome GUID, nunca sobrescrito).
+		reverse_proxy api:8080
+	}
+
+	handle {
+		root * /srv
+
+		# Arquivos com hash no nome (main-ABCD1234.js) nunca mudam: cache de 1 ano.
+		# O resto (index.html, favicon, SVGs de public/) revalida a cada visita — um deploy
+		# novo aparece na hora.
+		@comHash path_regexp -[A-Z0-9]{8}\.(js|css)$
+		@semHash not path_regexp -[A-Z0-9]{8}\.(js|css)$
+		header @comHash Cache-Control "public, max-age=31536000, immutable"
+		header @semHash Cache-Control "no-cache"
+
+		try_files {path} /index.html
+		file_server
+	}
+}

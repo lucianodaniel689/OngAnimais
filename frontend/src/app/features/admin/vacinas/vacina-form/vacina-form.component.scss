@@ -1,2 +1,10 @@
-// Estrutura (página, cabeçalho, card, erro, grade de campos, ações) vem das classes
-// globais de `styles/_padroes.scss` — este formulário não tem estilo próprio.
+// Estrutura (cabeçalho, cartão, seções, campos, erros, ações) vem do padrão global
+// `.formulario__*` (`styles/_padroes.scss`). Aqui só o Excluir da edição.
+
+// Desktop: Excluir na ponta esquerda, longe de Cancelar/Salvar (no celular as ações empilham e
+// ele fica por último).
+@media (min-width: 769px) {
+  .vacina-form__excluir {
+    margin-right: auto;
+  }
+}

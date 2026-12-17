@@ -57,6 +57,11 @@ namespace OngAnimais.DTOs
         public string TelefoneAdotante { get; set; } = string.Empty;
 
         /// <summary>
+        /// Endereço do adotante. Nulo em candidaturas anteriores à exigência do endereço.
+        /// </summary>
+        public string? EnderecoAdotante { get; set; }
+
+        /// <summary>
         /// Status atual da adoção.
         /// </summary>
         public StatusAdocao Status { get; set; }

@@ -1,67 +1,68 @@
-<mat-toolbar class="cabecalho">
+<!-- Cabeçalho do design do Figma (home "lúdica"): selo + nome da ONG à esquerda; no desktop, os
+     atalhos para as seções da home, o último ("Visite a ONG") em pílula; no celular, o botão
+     "Adotar" sempre visível (a ação principal do site não fica escondida no menu — NN/g) + o
+     botão de menu (com os atalhos e o acesso da equipe). No desktop o acesso da equipe fica no
+     rodapé. -->
+<header class="cabecalho">
   <div class="container cabecalho__interno">
     <a routerLink="/" class="cabecalho__marca">
-      <app-logo-ong [altura]="32" />
+      <app-logo-ong [altura]="40" />
       <span class="cabecalho__nome">{{ nomeOng() }}</span>
     </a>
 
-    <!-- Desktop: links inline -->
-    <nav class="cabecalho__nav">
-      <a
-        mat-button
-        routerLink="/"
-        routerLinkActive="ativo"
-        [routerLinkActiveOptions]="{ exact: true }"
-      >
-        Início
-      </a>
-      <a mat-button routerLink="/styleguide" routerLinkActive="ativo">Styleguide</a>
-
-      @if (usuario(); as u) {
-        <a mat-button routerLink="/admin" routerLinkActive="ativo">Painel</a>
-        <button mat-button [matMenuTriggerFor]="userMenu" class="cabecalho__usuario">
-          <mat-icon>account_circle</mat-icon>
-          {{ u.nome }}
-        </button>
-        <mat-menu #userMenu="matMenu">
-          <a mat-menu-item routerLink="/admin/perfil" routerLinkActive="ativo">
-            <mat-icon>person</mat-icon>
-            Meu perfil
-          </a>
-          <button mat-menu-item (click)="sair()">
-            <mat-icon>logout</mat-icon>
-            Sair
-          </button>
-        </mat-menu>
-      } @else {
-        <a mat-flat-button color="primary" routerLink="/login">Entrar</a>
+    <nav class="cabecalho__nav" aria-label="Seções da página inicial">
+      @for (link of atalhos(); track link.secao; let ultimo = $last) {
+        <a
+          class="cabecalho__link"
+          [class.cabecalho__link--pilula]="ultimo && link.secao === 'contato'"
+          routerLink="/"
+          [fragment]="link.secao"
+          >{{ link.rotulo }}@if (ultimo && link.secao === 'contato') {<span class="cabecalho__seta" aria-hidden="true">→</span>}</a
+        >
       }
     </nav>
 
-    <!-- Mobile: menu -->
+    <a class="cabecalho__adotar" routerLink="/adotar">Adotar</a>
+
     <button
-      mat-icon-button
+      type="button"
       class="cabecalho__menu-botao"
       [matMenuTriggerFor]="menu"
       aria-label="Abrir menu"
     >
       <mat-icon>menu</mat-icon>
     </button>
-    <mat-menu #menu="matMenu">
-      <a mat-menu-item routerLink="/" routerLinkActive="ativo" [routerLinkActiveOptions]="{ exact: true }">
-        Início
+
+    <mat-menu #menu="matMenu" xPosition="before">
+      <a mat-menu-item routerLink="/adotar">
+        <mat-icon>pets</mat-icon>
+        Quero adotar
       </a>
-      <a mat-menu-item routerLink="/styleguide" routerLinkActive="ativo">Styleguide</a>
+      @for (link of atalhos(); track link.secao) {
+        <a mat-menu-item routerLink="/" [fragment]="link.secao">
+          <mat-icon>{{ link.icone }}</mat-icon>
+          {{ link.rotulo }}
+        </a>
+      }
+
+      <div class="cabecalho__menu-separador" role="separator"></div>
+
       @if (usuario(); as u) {
-        <a mat-menu-item routerLink="/admin" routerLinkActive="ativo">
+        <div class="cabecalho__usuario-info">{{ u.nome }}</div>
+        <a mat-menu-item routerLink="/admin">
           <mat-icon>dashboard</mat-icon>
           Painel
         </a>
-        <div class="cabecalho__usuario-info">{{ u.nome }}</div>
-        <a mat-menu-item routerLink="/admin/perfil" routerLinkActive="ativo">
+        <a mat-menu-item routerLink="/admin/perfil">
           <mat-icon>person</mat-icon>
           Meu perfil
         </a>
+        @for (link of linksDesenvolvimento; track link.rota) {
+          <a mat-menu-item [routerLink]="link.rota">
+            <mat-icon>{{ link.icone }}</mat-icon>
+            {{ link.rotulo }}
+          </a>
+        }
         <button mat-menu-item (click)="sair()">
           <mat-icon>logout</mat-icon>
           Sair
@@ -69,9 +70,9 @@
       } @else {
         <a mat-menu-item routerLink="/login">
           <mat-icon>login</mat-icon>
-          Entrar
+          Área da equipe
         </a>
       }
     </mat-menu>
   </div>
-</mat-toolbar>
+</header>

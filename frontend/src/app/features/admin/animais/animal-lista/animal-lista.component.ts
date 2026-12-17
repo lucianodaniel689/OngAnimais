@@ -1,19 +1,14 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { DatePipe } from '@angular/common';
+import { DatePipe, NgTemplateOutlet } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { catchError, debounceTime, map, of } from 'rxjs';
-import { MatTableModule } from '@angular/material/table';
-import { MatSortModule, Sort } from '@angular/material/sort';
-import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { MatTooltipModule } from '@angular/material/tooltip';
-import { MatCardModule } from '@angular/material/card';
 import {
   AnimalRespostaDto,
   AnimalService,
@@ -30,13 +25,27 @@ import {
   ROTULO_STATUS_ANIMAL,
   STATUS_ANIMAL,
 } from '@app/core/models';
-import { LoadingComponent, StatusAnimalBadgeComponent } from '@app/shared/components';
+import {
+  FotoResponsivaDirective,
+  LoadingComponent,
+  MudancaPagina,
+  PaginacaoComponent,
+  StatusAnimalBadgeComponent,
+} from '@app/shared/components';
 import { telaPequena } from '@app/core/layout/breakpoint.util';
-import { FotoResponsivaDirective } from '@app/shared/components/foto-responsiva/foto-responsiva.directive';
+import { OrdenacaoLista } from '@app/core/listas/ordenacao-lista';
 
 const TAMANHOS_PAGINA = [10, 20, 50];
 
-/** Lista de manutenção dos animais cadastrados: busca, filtros, paginação e ordenação server-side. */
+
+/** Colunas ordenáveis (whitelist do backend: `nome`, `especie`, `status`, `dataCadastro`). */
+type ColunaOrdenavel = 'nome' | 'especie' | 'status' | 'dataCadastro';
+
+/**
+ * "Animais cadastrados" (design do Figma): busca, filtros com rótulo acima (no celular, atrás do
+ * botão "Filtros"), resumo dos filtros ativos, tabela com linhas clicáveis no desktop e cartões no
+ * celular, paginação e ordenação server-side (cabeçalhos com seta; padrão: mais recentes primeiro).
+ */
 @Component({
   selector: 'app-animal-lista',
   standalone: true,
@@ -45,18 +54,15 @@ const TAMANHOS_PAGINA = [10, 20, 50];
     FotoResponsivaDirective,
     RouterLink,
     DatePipe,
+    NgTemplateOutlet,
     ReactiveFormsModule,
-    MatCardModule,
-    MatTableModule,
-    MatSortModule,
-    MatPaginatorModule,
     MatFormFieldModule,
     MatInputModule,
     MatSelectModule,
     MatButtonModule,
     MatIconModule,
-    MatTooltipModule,
     LoadingComponent,
+    PaginacaoComponent,
     StatusAnimalBadgeComponent,
   ],
   templateUrl: './animal-lista.component.html',
@@ -68,23 +74,13 @@ export class AnimalListaComponent {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
 
-  /** True em telas pequenas (≤ 768px). */
+  /** True em telas pequenas (≤ 768px): cartões em vez de tabela, filtros recolhidos. */
   protected readonly mobile = telaPequena();
 
-  /** No celular os filtros começam recolhidos — a tabela aparece primeiro. */
+  /** No celular os filtros começam recolhidos — a lista aparece primeiro. */
   readonly filtrosAbertos = signal(false);
 
-  /**
-   * No celular a tabela mostra só o essencial — os demais campos ficam na ficha do animal.
-   * Sem coluna de ações: a linha inteira é clicável e leva direto à ficha (ver `abrirFicha`).
-   */
-  readonly colunas = computed(() =>
-    this.mobile()
-      ? ['foto', 'nome', 'status']
-      : ['foto', 'nome', 'especie', 'sexo', 'porte', 'status', 'dataCadastro', 'ativo'],
-  );
-
-  /** Resolve a URL da miniatura (foto principal já vem na listagem, sem N+1). */
+  readonly idBusca = 'animal-lista-busca';
   readonly tamanhosPagina = TAMANHOS_PAGINA;
   readonly especies = ESPECIES;
   readonly statusOpcoes = STATUS_ANIMAL;
@@ -100,6 +96,9 @@ export class AnimalListaComponent {
     ativo: [null as boolean | null],
   });
 
+  /** Valores dos filtros como signal (para o resumo e a contagem do botão "Filtros"). */
+  private readonly valoresFiltros = signal(this.filtros.getRawValue());
+
   readonly animais = signal<AnimalRespostaDto[]>([]);
   readonly total = signal(0);
   readonly carregando = signal(true);
@@ -107,10 +106,26 @@ export class AnimalListaComponent {
 
   readonly pagina = signal(1);
   readonly tamanhoPagina = signal(10);
-  readonly ordenarPor = signal('nome');
-  readonly descendente = signal(false);
+  /** Ordenação pelos cabeçalhos — padrão: mais recentes primeiro. */
+  readonly ordenacao = new OrdenacaoLista<ColunaOrdenavel>('dataCadastro', true, ['dataCadastro']);
 
-  readonly semResultados = computed(() => !this.carregando() && this.animais().length === 0);
+  /** Quantos dos seletores (espécie/status/situação) estão em uso — "Filtros (3)" no celular. */
+  readonly qtdFiltrosAtivos = computed(() => {
+    const f = this.valoresFiltros();
+    return [f.especie, f.status, f.ativo ?? null].filter((v) => v !== null && v !== undefined).length;
+  });
+
+  /** "Gato · Reservado · Inativo" (com a busca entre aspas) — só com algum filtro em uso. */
+  readonly resumoFiltros = computed(() => {
+    const f = this.valoresFiltros();
+    const partes = [
+      f.busca?.trim() ? `"${f.busca.trim()}"` : '',
+      f.especie ? ROTULO_ESPECIE[f.especie] : '',
+      f.status ? ROTULO_STATUS_ANIMAL[f.status] : '',
+      f.ativo === true ? 'Ativo' : f.ativo === false ? 'Inativo' : '',
+    ].filter(Boolean);
+    return partes.length ? partes.join(' · ') : null;
+  });
 
   constructor() {
     // Filtros pré-aplicados via query params (ex.: KPI "Animais disponíveis" do dashboard).
@@ -120,13 +135,17 @@ export class AnimalListaComponent {
     this.filtros.patchValue(
       {
         status:
-          statusInicial && Object.values(StatusAnimal).includes(statusInicial)
-            ? statusInicial
-            : null,
+          statusInicial && Object.values(StatusAnimal).includes(statusInicial) ? statusInicial : null,
         ativo: ativoInicial === 'true' ? true : ativoInicial === 'false' ? false : null,
       },
       { emitEvent: false },
     );
+    this.valoresFiltros.set(this.filtros.getRawValue());
+
+    // O resumo/contagem acompanham na hora; a busca no servidor espera a digitação parar.
+    this.filtros.valueChanges
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => this.valoresFiltros.set(this.filtros.getRawValue()));
 
     this.filtros.valueChanges.pipe(debounceTime(300), takeUntilDestroyed()).subscribe(() => {
       this.pagina.set(1);
@@ -136,15 +155,14 @@ export class AnimalListaComponent {
     this.carregar();
   }
 
-  aoPaginar(evento: PageEvent): void {
-    this.pagina.set(evento.pageIndex + 1);
-    this.tamanhoPagina.set(evento.pageSize);
+  aoPaginar(evento: MudancaPagina): void {
+    this.pagina.set(evento.pagina);
+    this.tamanhoPagina.set(evento.tamanhoPagina);
     this.carregar();
   }
 
-  aoOrdenar(evento: Sort): void {
-    this.ordenarPor.set(evento.direction ? evento.active : 'nome');
-    this.descendente.set(evento.direction === 'desc');
+  ordenar(coluna: ColunaOrdenavel): void {
+    this.ordenacao.alternar(coluna);
     this.pagina.set(1);
     this.carregar();
   }
@@ -158,6 +176,11 @@ export class AnimalListaComponent {
     if (id) {
       this.router.navigate(['/admin/animais', id]);
     }
+  }
+
+  rotuloCandidaturas(animal: AnimalRespostaDto): string {
+    const n = animal.candidaturasPendentes ?? 0;
+    return n === 1 ? '1 candidatura' : `${n} candidaturas`;
   }
 
   especieRotulo(especie: EspecieAnimal | undefined): string {
@@ -185,8 +208,8 @@ export class AnimalListaComponent {
         ativo: f.ativo ?? undefined,
         pagina: this.pagina(),
         tamanhoPagina: this.tamanhoPagina(),
-        ordenarPor: this.ordenarPor(),
-        descendente: this.descendente(),
+        ordenarPor: this.ordenacao.coluna(),
+        descendente: this.ordenacao.descendente(),
       })
       .pipe(
         map((r) => r.dados),

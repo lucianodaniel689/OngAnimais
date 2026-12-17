@@ -1,265 +1,170 @@
+// Ficha da candidatura (design do Figma "Ficha da candidatura"). Etiqueta, aviso, abas, painel e
+// dados vêm dos padrões globais `.ficha-id`, `.ficha-aviso`, `.ficha-abas`, `.ficha-painel` e
+// `.dado` (`styles/_padroes.scss`). Aqui fica só o que é desta ficha.
+
 .adocao-ficha {
-  max-width: 820px;
-  margin-inline: auto;
-}
-
-.adocao-ficha__topo {
-  display: flex;
-  align-items: center;
-  gap: var(--esp-2);
-  margin-bottom: var(--esp-4);
-}
-
-.adocao-ficha__topo h1 {
-  margin: 0;
-  font-size: var(--texto-xl);
-}
-
-
-// Faixa de status — grande e colorida, pra bater o olho assim que a ficha abre.
-.adocao-ficha__status-faixa {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--esp-2);
-  padding: var(--esp-3) var(--esp-4);
-  margin-bottom: var(--esp-4);
-  border-radius: var(--raio-md);
-  font-size: var(--texto-lg);
-  font-weight: var(--peso-bold);
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-}
-
-.adocao-ficha__status-faixa mat-icon {
-  font-size: 24px;
-  width: 24px;
-  height: 24px;
-}
-
-.adocao-ficha__status--sucesso {
-  background-color: var(--cor-sucesso-bg);
-  color: var(--cor-sucesso);
-}
-
-.adocao-ficha__status--alerta {
-  background-color: var(--cor-alerta-bg);
-  color: var(--cor-alerta);
-}
-
-.adocao-ficha__status--info {
-  background-color: var(--cor-info-bg);
-  color: var(--cor-info);
-}
-
-.adocao-ficha__status--perigo {
-  background-color: var(--cor-perigo-bg);
-  color: var(--cor-perigo);
-}
-
-.adocao-ficha__status--neutro {
-  background-color: var(--cor-superficie-alt);
-  color: var(--cor-texto-suave);
-}
-
-// Foto do animal no cabeçalho — identificação rápida de quem é a candidatura.
-.adocao-ficha__foto {
-  width: 72px;
-  height: 72px;
-  border-radius: var(--raio-md);
-  object-fit: cover;
-  border: 1px solid var(--cor-borda);
-  flex-shrink: 0;
-}
-
-.adocao-ficha__foto--vazia {
-  display: grid;
-  place-items: center;
-  background: var(--cor-fundo);
-  color: var(--cor-borda);
-}
-
-.adocao-ficha__foto--vazia mat-icon {
-  font-size: 32px;
-  width: 32px;
-  height: 32px;
-}
-
-// Cabeçalho de identidade: animal + status + ações. Empilha no mobile.
-.adocao-ficha__cabecalho {
   display: flex;
   flex-direction: column;
-  gap: var(--esp-3);
-  padding: var(--esp-5);
-  margin-bottom: var(--esp-4);
+  gap: var(--esp-5);
 }
 
-.adocao-ficha__nome-linha {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--esp-2);
+// Foto de 128px, coluna de ações de 196px e título em Fredoka 36px no desktop.
+.adocao-ficha__id {
+  --ficha-id-foto: 128px;
+  --ficha-id-acoes: 196px;
+  --ficha-id-nome: 36px;
 }
 
-.adocao-ficha__nome-linha h2 {
+.adocao-ficha__ver-animal {
+  text-decoration: underline;
+}
+
+// ─── Aba Candidatura ───────────────────────────────────────────────────────
+
+.adocao-ficha__mensagem {
   margin: 0;
-  font-size: var(--texto-xl);
-}
-
-.adocao-ficha__meta {
-  margin: var(--esp-1) 0 0;
   color: var(--cor-texto-suave);
-  font-size: var(--texto-sm);
-}
-
-.adocao-ficha__acoes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--esp-2);
-}
-
-.adocao-ficha__card {
-  // O padding fica dentro de cada aba, para as tabs encostarem na borda do card.
-  padding: 0;
-  overflow: hidden;
-}
-
-.adocao-ficha__aba {
-  padding: var(--esp-4) var(--esp-5) var(--esp-5);
-}
-
-.adocao-ficha__aba h3 {
-  margin: 0 0 var(--esp-2);
-  font-size: var(--texto-lg);
-}
-
-.adocao-ficha__aba h4 {
-  margin: var(--esp-4) 0 var(--esp-2);
   font-size: var(--texto-md);
-}
-
-.adocao-ficha__contato {
-  margin: 0;
-  color: var(--cor-texto-suave);
-}
-
-.adocao-ficha__observacoes {
-  margin: 0 0 var(--esp-3);
+  line-height: 1.5;
   white-space: pre-line;
 }
 
-.adocao-ficha__vazio {
-  margin: 0;
-  padding: var(--esp-3) 0;
-  color: var(--cor-texto-suave);
-}
-
-.adocao-ficha__detalhes {
+// Datas e status: empilhados no celular, em três colunas no desktop.
+.adocao-ficha__dados {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--esp-3) var(--esp-4);
-  margin: var(--esp-4) 0 0;
-}
-
-.adocao-ficha__detalhes dt {
-  font-size: var(--texto-sm);
-  color: var(--cor-texto-suave);
-}
-
-.adocao-ficha__detalhes dd {
+  gap: var(--esp-4);
   margin: 0;
-  font-weight: 600;
+  padding-top: 20px;
+  border-top: 1px solid var(--cor-borda);
 }
 
-// ─── Aba Adotante: alerta de devolução + histórico de candidaturas ─────────
+// ─── Aba Adotante ──────────────────────────────────────────────────────────
 
-.adocao-ficha__alerta {
+.adocao-ficha__contatos {
+  display: grid;
+  gap: var(--esp-5);
+}
+
+.adocao-ficha__contato {
   display: flex;
-  align-items: center;
-  gap: var(--esp-2);
-  margin: 0 0 var(--esp-3);
-  padding: var(--esp-2) var(--esp-3);
-  border-radius: var(--raio-sm);
-  background-color: var(--cor-perigo-bg);
-  color: var(--cor-perigo);
-  font-size: var(--texto-sm);
+  flex-direction: column;
+  gap: 12px;
+  --mdc-outlined-button-container-height: 44px;
 }
 
-.adocao-ficha__lista {
-  margin: 0;
+.adocao-ficha__historico {
+  margin: 12px 0 0;
   padding: 0;
   list-style: none;
 }
 
-.adocao-ficha__item {
-  display: flex;
-  flex-wrap: wrap;
+// Linha do histórico: miniatura + animal/data; selos embaixo no celular, à direita no desktop.
+.adocao-ficha__historico-item {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  grid-template-areas:
+    'foto texto'
+    '. selos';
+  gap: var(--esp-2) 12px;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--esp-2);
-  padding: var(--esp-2) 0;
-
-  & + & {
-    border-top: 1px dashed var(--cor-borda);
-  }
+  padding: var(--esp-4) 0;
+  border-top: 1px solid var(--cor-borda);
 }
 
-.adocao-ficha__item-info {
+.adocao-ficha__miniatura {
+  display: grid;
+  grid-area: foto;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  overflow: hidden;
+  border-radius: 8px;
+  background-color: var(--cor-superficie-alt);
+  color: var(--cor-borda);
+}
+
+.adocao-ficha__miniatura img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.adocao-ficha__historico-texto {
   display: flex;
   flex-direction: column;
+  gap: 4px;
+  grid-area: texto;
+  min-width: 0;
 }
 
-.adocao-ficha__link-animal {
+.adocao-ficha__historico-texto strong,
+.adocao-ficha__historico-texto a {
+  font-size: var(--texto-md);
+  font-weight: 800;
+}
+
+.adocao-ficha__historico-texto a {
   color: inherit;
-  font-weight: 600;
   text-decoration: none;
 }
 
-.adocao-ficha__link-animal:hover,
-.adocao-ficha__link-animal:focus-visible {
+.adocao-ficha__historico-texto a:hover,
+.adocao-ficha__historico-texto a:focus-visible {
+  color: var(--cor-link);
   text-decoration: underline;
-  color: var(--cor-primaria-escura);
 }
 
-.adocao-ficha__link-animal--atual {
-  color: var(--cor-texto-suave);
-  font-weight: 600;
-}
-
-.adocao-ficha__data {
+.adocao-ficha__historico-texto > span {
   color: var(--cor-texto-suave);
   font-size: var(--texto-xs);
+  line-height: 1.45;
 }
 
-.adocao-ficha__item-status {
+.adocao-ficha__historico-selos {
   display: flex;
-  align-items: center;
+  flex-wrap: wrap;
+  grid-area: selos;
   gap: var(--esp-2);
+  align-items: center;
 }
 
-.adocao-ficha__devolucao {
-  padding: 2px var(--esp-2);
-  border-radius: var(--raio-sm);
-  background-color: var(--cor-perigo-bg);
-  color: var(--cor-perigo);
+// Marcadores do histórico: "Esta candidatura" (rosa) e "Devolução" (pêssego).
+.adocao-ficha__marcador {
+  padding: 4px var(--esp-2);
+  border-radius: var(--raio-full);
+  background-color: var(--cor-primaria-clara);
+  color: var(--cor-link);
   font-size: var(--texto-xs);
-  font-weight: 600;
+  font-weight: 800;
+  white-space: nowrap;
 }
 
-@media (min-width: 600px) {
-  .adocao-ficha__cabecalho {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-  }
-
-  .adocao-ficha__acoes {
-    flex-shrink: 0;
-  }
+.adocao-ficha__marcador--devolucao {
+  background-color: var(--cor-alerta-bg);
+  color: var(--cor-alerta-escura);
 }
 
-@media (max-width: 480px) {
-  .adocao-ficha__detalhes {
-    grid-template-columns: 1fr;
+@media (min-width: 769px) {
+  .adocao-ficha__dados {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--esp-5);
+  }
+
+  .adocao-ficha__contatos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .adocao-ficha__historico-item {
+    grid-template-columns: 48px minmax(0, 1fr) auto;
+    grid-template-areas: 'foto texto selos';
+  }
+
+  .adocao-ficha__historico-selos {
+    justify-content: flex-end;
+  }
+
+  // Só duas abas: no desktop cada uma tem pelo menos 155px, como no Figma.
+  .adocao-ficha__abas .ficha-abas__aba {
+    min-width: 155px;
   }
 }

@@ -1,0 +1,133 @@
+# =============================================================
+# Docker Compose — PRODUÇÃO / PROTÓTIPO (site + API + PostgreSQL [+ túnel])
+# Passo a passo completo: PUBLICACAO.md
+#
+#   cp .env.example .env        # e preencha (senhas, chave do JWT, primeiro admin)
+#   docker compose -f docker-compose.prod.yml up -d --build
+#   docker compose -f docker-compose.prod.yml --profile tunel up -d    # + túnel da Cloudflare
+#
+# Diferenças para o docker-compose.yml (desenvolvimento):
+#   - ASPNETCORE_ENVIRONMENT=Production: sem Swagger, sem seed de exemplo, chave JWT de
+#     exemplo recusada;
+#   - segredos só do .env (fora do git) — o compose recusa subir sem eles;
+#   - banco e API sem porta no host: só o Caddy (serviço "site") fica exposto;
+#   - nome de projeto próprio (volumes/containers "onganimais-prod-*"): não mexe no ambiente
+#     de desenvolvimento que roda na mesma máquina.
+# =============================================================
+name: onganimais-prod
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-onganimais}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD no .env}
+      POSTGRES_DB: ${POSTGRES_DB:-onganimais}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # Tabelas criadas na PRIMEIRA inicialização do banco (mesma lista do compose de dev).
+      - ./OngAnimais/Scripts/001_criar_tabela_usuarios.sql:/docker-entrypoint-initdb.d/001_criar_tabela_usuarios.sql:ro
+      - ./OngAnimais/Scripts/002_criar_tabela_animais.sql:/docker-entrypoint-initdb.d/002_criar_tabela_animais.sql:ro
+      - ./OngAnimais/Scripts/003_criar_tabela_adotantes.sql:/docker-entrypoint-initdb.d/003_criar_tabela_adotantes.sql:ro
+      - ./OngAnimais/Scripts/004_criar_tabela_adocoes.sql:/docker-entrypoint-initdb.d/004_criar_tabela_adocoes.sql:ro
+      - ./OngAnimais/Scripts/005_criar_tabela_vacinas.sql:/docker-entrypoint-initdb.d/005_criar_tabela_vacinas.sql:ro
+      - ./OngAnimais/Scripts/006_criar_tabela_fotos.sql:/docker-entrypoint-initdb.d/006_criar_tabela_fotos.sql:ro
+      - ./OngAnimais/Scripts/007_alterar_usuarios_perfil.sql:/docker-entrypoint-initdb.d/007_alterar_usuarios_perfil.sql:ro
+      - ./OngAnimais/Scripts/008_alterar_animais_saude.sql:/docker-entrypoint-initdb.d/008_alterar_animais_saude.sql:ro
+      - ./OngAnimais/Scripts/009_criar_tabela_auditoria.sql:/docker-entrypoint-initdb.d/009_criar_tabela_auditoria.sql:ro
+      - ./OngAnimais/Scripts/010_alterar_fotos_larguras.sql:/docker-entrypoint-initdb.d/010_alterar_fotos_larguras.sql:ro
+      - ./OngAnimais/Scripts/011_criar_tabela_configuracoes_ong.sql:/docker-entrypoint-initdb.d/011_criar_tabela_configuracoes_ong.sql:ro
+      - ./OngAnimais/Scripts/013_alterar_usuarios_email_minusculo.sql:/docker-entrypoint-initdb.d/013_alterar_usuarios_email_minusculo.sql:ro
+      - ./OngAnimais/Scripts/016_alterar_adotantes_endereco.sql:/docker-entrypoint-initdb.d/016_alterar_adotantes_endereco.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-onganimais} -d ${POSTGRES_DB:-onganimais}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  api:
+    build:
+      context: ./OngAnimais
+      dockerfile: Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__DefaultConnection: "Host=db;Port=5432;Database=${POSTGRES_DB:-onganimais};Username=${POSTGRES_USER:-onganimais};Password=${POSTGRES_PASSWORD}"
+      JwtSettings__SecretKey: ${JWT_CHAVE:?Defina JWT_CHAVE no .env (64+ caracteres aleatórios)}
+      # Atrás do Caddy: IP real do visitante (rate limit do login, auditoria) e sem redirecionar
+      # para HTTPS dentro da rede interna — ver Configurations/ProxyReversoConfig.cs.
+      ProxyReverso__Habilitado: "true"
+      # Site e API no mesmo endereço → nenhuma origem externa precisa de CORS. A entrada vazia
+      # anula o "http://localhost:4200" do appsettings.json (a API ignora entradas vazias).
+      Cors__AllowedOrigins__0: ${CORS_ORIGEM_EXTRA:-}
+      SeedDatabase: "false"
+      # Primeiro administrador — só usado se o banco não tiver nenhum usuário (ver PUBLICACAO.md).
+      AdminInicial__Nome: ${ADMIN_INICIAL_NOME:-}
+      AdminInicial__Email: ${ADMIN_INICIAL_EMAIL:-}
+      AdminInicial__Senha: ${ADMIN_INICIAL_SENHA:-}
+      # Telemetria desligada a menos que o .env aponte um provedor OTLP.
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+      OTEL_EXPORTER_OTLP_PROTOCOL: ${OTEL_EXPORTER_OTLP_PROTOCOL:-}
+      OTEL_EXPORTER_OTLP_HEADERS: ${OTEL_EXPORTER_OTLP_HEADERS:-}
+    volumes:
+      - uploads:/app/wwwroot/uploads
+    restart: unless-stopped
+
+  # Caddy: site Angular + repasse de /api e /uploads para a API (frontend/Caddyfile).
+  site:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    depends_on:
+      - api
+    environment:
+      # ":80" = só HTTP (túnel/proxy na frente). Com domínio próprio apontado para a máquina,
+      # use o domínio (ex.: ong.exemplo.org) e o Caddy cuida do certificado HTTPS.
+      SITE_ADDRESS: ${SITE_ADDRESS:-:80}
+      # De quem o Caddy aceita o IP real do visitante (CF-Connecting-IP/X-Forwarded-For).
+      # Padrão: redes privadas (túnel e rede do Docker). Ver PUBLICACAO.md antes de mudar.
+      PROXIES_CONFIAVEIS: ${PROXIES_CONFIAVEIS:-private_ranges}
+    ports:
+      # Padrão: só esta máquina (localhost:8088) — o túnel chega pela rede interna do Docker.
+      # Num servidor com domínio: SITE_PUBLICAR_EM=0.0.0.0, SITE_PORTA_HTTP=80, SITE_PORTA_HTTPS=443.
+      - "${SITE_PUBLICAR_EM:-127.0.0.1}:${SITE_PORTA_HTTP:-8088}:80"
+      - "${SITE_PUBLICAR_EM:-127.0.0.1}:${SITE_PORTA_HTTPS:-8443}:443"
+    volumes:
+      # Certificados emitidos pelo Caddy (só usados com domínio próprio).
+      - caddy_data:/data
+      - caddy_config:/config
+    restart: unless-stopped
+
+  # Túnel da Cloudflare (perfil "tunel" — só sobe com --profile tunel). Sem conta e sem
+  # domínio: gera um endereço https://<aleatório>.trycloudflare.com, que muda a cada vez que
+  # o túnel reinicia. Bom para protótipo; ver PUBLICACAO.md para o túnel fixo.
+  tunel:
+    image: cloudflare/cloudflared:latest
+    profiles: ["tunel"]
+    command: tunnel --no-autoupdate --url http://site:80
+    depends_on:
+      - site
+    restart: unless-stopped
+
+  # Túnel FIXO (perfil "tunel-fixo"): endereço do seu domínio, que não muda. O túnel é criado
+  # no painel da Cloudflare (Zero Trust → Networks → Tunnels), com o "Public hostname"
+  # apontando para http://site:80; o token gerado lá vai em TUNNEL_TOKEN no .env.
+  tunel-fixo:
+    image: cloudflare/cloudflared:latest
+    profiles: ["tunel-fixo"]
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:-}
+    depends_on:
+      - site
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  uploads:
+  caddy_data:
+  caddy_config:

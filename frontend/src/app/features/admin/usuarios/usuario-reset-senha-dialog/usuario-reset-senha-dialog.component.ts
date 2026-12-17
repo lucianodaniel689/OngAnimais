@@ -53,6 +53,16 @@ export class UsuarioResetSenhaDialogComponent {
     { validators: [senhasIguais] },
   );
 
+  constructor() {
+    // Moldura do padrão `.dialogo` (`styles/_padroes.scss`): 440px no desktop, quase tela cheia no celular.
+    this.dialogRef.addPanelClass('dialogo-painel');
+  }
+
+  /** Confirmação já preenchida e diferente da nova senha — erro mostrado no próprio campo. */
+  senhasDiferentes(): boolean {
+    return this.form.hasError('senhasDiferentes') && this.form.controls.confirmarSenha.touched;
+  }
+
   confirmar(): void {
     if (this.form.invalid) {
       this.form.markAllAsTouched();

@@ -1,129 +1,162 @@
-<div class="pagina">
-  <header class="pagina-cabecalho">
-    <div>
-      <h1>Funcionários</h1>
-      <p class="instrucao-toque">
-        <mat-icon>touch_app</mat-icon>
-        Toque em um funcionário para ver a ficha, editar ou resetar a senha.
-      </p>
-    </div>
-    <a mat-flat-button color="primary" routerLink="/admin/usuarios/novo">
-      <mat-icon>person_add</mat-icon>
-      Cadastrar funcionário
-    </a>
-  </header>
+<!-- "Funcionários" no modelo de "Animais cadastrados" (padrões `.lista-*`/`.campo`): cabeçalho,
+     busca + situação (no celular, atrás do botão "Filtros"), tabela no desktop, cartões no
+     celular e paginação. A linha/cartão abre a ficha do funcionário em modal. -->
+<header class="lista-cabecalho">
+  <div>
+    <h1 class="lista-cabecalho__titulo">Funcionários</h1>
+  </div>
+  <a mat-flat-button class="botao-cta lista-cabecalho__acao" routerLink="/admin/usuarios/novo">+ Cadastrar funcionário</a>
+</header>
 
-  <mat-card appearance="outlined" class="card-conteudo">
-    @if (mobile()) {
-      <button
-        mat-stroked-button
-        type="button"
-        class="filtros-toggle"
-        [attr.aria-expanded]="filtrosAbertos()"
-        (click)="filtrosAbertos.set(!filtrosAbertos())"
-      >
-        <mat-icon>{{ filtrosAbertos() ? 'expand_less' : 'filter_list' }}</mat-icon>
-        Filtros
-      </button>
-    }
+<form [formGroup]="filtros" class="lista-filtros usuario-lista__filtros" (submit)="$event.preventDefault()">
+  <div class="campo lista-filtros__busca">
+    <label class="campo__rotulo lista-filtros__rotulo-desktop" for="usuario-lista-busca">Nome ou email</label>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-icon matPrefix aria-hidden="true">search</mat-icon>
+      <input
+        matInput
+        id="usuario-lista-busca"
+        formControlName="busca"
+        placeholder="Buscar por nome ou email"
+        aria-label="Buscar por nome ou email"
+      />
+    </mat-form-field>
+  </div>
 
-    @if (!mobile() || filtrosAbertos()) {
-    <form [formGroup]="filtros" class="filtros">
-      <mat-form-field appearance="outline" class="filtros__principal">
-        <mat-label>Buscar por nome ou email</mat-label>
-        <mat-icon matPrefix>search</mat-icon>
-        <input matInput formControlName="busca" placeholder="Ex: Maria" />
-      </mat-form-field>
+  @if (mobile()) {
+    <button
+      type="button"
+      class="lista-filtros__abrir"
+      [class.lista-filtros__abrir--ativo]="qtdFiltrosAtivos() > 0"
+      [attr.aria-expanded]="filtrosAbertos()"
+      (click)="filtrosAbertos.set(!filtrosAbertos())"
+    >
+      <mat-icon aria-hidden="true">tune</mat-icon>
+      Filtros{{ qtdFiltrosAtivos() ? ' (' + qtdFiltrosAtivos() + ')' : '' }}
+    </button>
+  }
 
-      <mat-form-field appearance="outline">
-        <mat-label>Situação</mat-label>
-        <mat-select formControlName="ativo">
+  @if (!mobile() || filtrosAbertos()) {
+    <div class="campo" [class.campo--ativo]="filtros.controls.ativo.value !== null">
+      <span class="campo__rotulo" id="rotulo-situacao-usuario">Situação</span>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-select formControlName="ativo" placeholder="Todas" aria-labelledby="rotulo-situacao-usuario">
           <mat-option [value]="null">Todas</mat-option>
-          <mat-option [value]="true">Ativos</mat-option>
-          <mat-option [value]="false">Inativos</mat-option>
+          <mat-option [value]="true">Ativo</mat-option>
+          <mat-option [value]="false">Inativo</mat-option>
         </mat-select>
       </mat-form-field>
+    </div>
 
-      <button mat-stroked-button type="button" (click)="limparFiltros()">
-        <mat-icon>filter_alt_off</mat-icon>
-        Limpar
-      </button>
-    </form>
-    }
+    <button type="button" class="lista-filtros__limpar" (click)="limparFiltros()">Limpar</button>
+  }
+</form>
 
-    <div class="tabela-wrapper">
-      @if (carregando()) {
-        <app-loading />
-      } @else if (erro()) {
-        <p class="mensagem-erro" role="alert">{{ erro() }}</p>
-      } @else if (semResultados()) {
-        <p class="estado-vazio">Nenhum funcionário encontrado com esses filtros.</p>
-      } @else {
-        <table
-          mat-table
-          [dataSource]="usuarios()"
-          matSort
-          [matSortActive]="ordenarPor()"
-          [matSortDirection]="descendente() ? 'desc' : 'asc'"
-          (matSortChange)="aoOrdenar($event)"
-          class="tabela-clicavel"
-        >
-          <ng-container matColumnDef="nome">
-            <th mat-header-cell *matHeaderCellDef mat-sort-header>Nome</th>
-            <td mat-cell *matCellDef="let u">
+@if (resumoFiltros(); as resumo) {
+  <p class="lista-resumo" aria-live="polite">
+    <span class="lista-resumo__filtros">{{ resumo }}</span>
+    <span class="lista-resumo__total">{{ total() === 1 ? '1 resultado' : total() + ' resultados' }}</span>
+  </p>
+}
+
+<section class="lista-conteudo" [class.lista]="!mobile()" aria-label="Funcionários">
+  @if (carregando()) {
+    <app-loading />
+  } @else if (erro()) {
+    <p class="mensagem-erro lista-conteudo__erro" role="alert">{{ erro() }}</p>
+  } @else if (!mobile()) {
+    <table class="lista-tabela">
+      <thead>
+        <tr>
+          <th [attr.aria-sort]="ordenacao.ariaSort('nome')">
+            <button type="button" class="lista-ordenar" [class.lista-ordenar--ativa]="ordenacao.coluna() === 'nome'" (click)="ordenar('nome')">
+              Nome<mat-icon aria-hidden="true">{{ ordenacao.icone('nome') }}</mat-icon>
+            </button>
+          </th>
+          <th [attr.aria-sort]="ordenacao.ariaSort('email')">
+            <button type="button" class="lista-ordenar" [class.lista-ordenar--ativa]="ordenacao.coluna() === 'email'" (click)="ordenar('email')">
+              Email<mat-icon aria-hidden="true">{{ ordenacao.icone('email') }}</mat-icon>
+            </button>
+          </th>
+          <th>Perfil</th>
+          <th>Situação</th>
+          <th [attr.aria-sort]="ordenacao.ariaSort('dataCriacao')">
+            <button type="button" class="lista-ordenar" [class.lista-ordenar--ativa]="ordenacao.coluna() === 'dataCriacao'" (click)="ordenar('dataCriacao')">
+              Cadastrado em<mat-icon aria-hidden="true">{{ ordenacao.icone('dataCriacao') }}</mat-icon>
+            </button>
+          </th>
+          <th><span class="sr-only">Abrir ficha</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (u of usuarios(); track u.id) {
+          <tr [class.lista-tabela__linha--inativa]="!u.ativo" (click)="abrirFicha(u)">
+            <td>
+              <div class="lista-principal">
+                <app-avatar-iniciais [nome]="u.nome" [tamanho]="36" [inativo]="!u.ativo" />
+                <!-- Botão de verdade (teclado/leitor de tela); o clique na linha também abre. -->
+                <button type="button" class="lista-principal__nome usuario-lista__nome" (click)="$event.stopPropagation(); abrirFicha(u)">
+                  {{ u.nome }}
+                  @if (u.id === meuId()) {
+                    <span class="usuario-lista__voce">(você)</span>
+                  }
+                </button>
+              </div>
+            </td>
+            <td>{{ u.email }}</td>
+            <td>{{ rotuloPerfil(u.perfil) }}</td>
+            <td [class.usuario-lista__inativo]="!u.ativo">{{ u.ativo ? 'Ativo' : 'Inativo' }}</td>
+            <td>{{ u.createdAt | date: 'dd/MM/yyyy' }}</td>
+            <td><mat-icon class="lista-tabela__seta" aria-hidden="true">chevron_right</mat-icon></td>
+          </tr>
+        } @empty {
+          <tr class="lista-tabela__linha-vazia">
+            <td colspan="6"><ng-container *ngTemplateOutlet="vazio" /></td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  } @else {
+    <!-- Celular: um cartão por funcionário (botão — abre a ficha em modal). -->
+    @for (u of usuarios(); track u.id) {
+      <button type="button" class="lista-cartao" [class.lista-cartao--inativo]="!u.ativo" (click)="abrirFicha(u)">
+        <app-avatar-iniciais [nome]="u.nome" [tamanho]="48" [inativo]="!u.ativo" />
+        <span class="lista-cartao__texto">
+          <span class="lista-cartao__topo">
+            <strong>
               {{ u.nome }}
               @if (u.id === meuId()) {
                 <span class="usuario-lista__voce">(você)</span>
               }
-            </td>
-          </ng-container>
+            </strong>
+            <span class="lista-cartao__lateral">{{ u.ativo ? 'Ativo' : 'Inativo' }}</span>
+          </span>
+          <span class="lista-cartao__meta">{{ u.email }}</span>
+          <span class="lista-cartao__meta">{{ rotuloPerfil(u.perfil) }}</span>
+        </span>
+        <mat-icon class="lista-tabela__seta" aria-hidden="true">chevron_right</mat-icon>
+      </button>
+    } @empty {
+      <div class="lista lista-cartao-vazio"><ng-container *ngTemplateOutlet="vazio" /></div>
+    }
+  }
 
-          <ng-container matColumnDef="email">
-            <th mat-header-cell *matHeaderCellDef mat-sort-header>Email</th>
-            <td mat-cell *matCellDef="let u">{{ u.email }}</td>
-          </ng-container>
-
-          <ng-container matColumnDef="perfil">
-            <th mat-header-cell *matHeaderCellDef>Perfil</th>
-            <td mat-cell *matCellDef="let u">{{ rotuloPerfil(u.perfil) }}</td>
-          </ng-container>
-
-          <ng-container matColumnDef="ativo">
-            <th mat-header-cell *matHeaderCellDef>Situação</th>
-            <td mat-cell *matCellDef="let u">
-              <mat-icon
-                [class.usuario-lista__ativo]="u.ativo"
-                [class.usuario-lista__inativo]="!u.ativo"
-                [matTooltip]="u.ativo ? 'Ativo' : 'Inativo'"
-              >
-                {{ u.ativo ? 'check_circle' : 'cancel' }}
-              </mat-icon>
-            </td>
-          </ng-container>
-
-          <ng-container matColumnDef="dataCriacao">
-            <th mat-header-cell *matHeaderCellDef mat-sort-header>Cadastrado em</th>
-            <td mat-cell *matCellDef="let u">{{ u.createdAt | date: 'dd/MM/yyyy' }}</td>
-          </ng-container>
-
-          <tr mat-header-row *matHeaderRowDef="colunas()"></tr>
-          <tr
-            mat-row
-            *matRowDef="let row; columns: colunas()"
-            (click)="abrirFicha(row)"
-          ></tr>
-        </table>
-      }
-    </div>
-
-    <mat-paginator
-      [hidePageSize]="mobile()"
-      [length]="total()"
-      [pageSize]="tamanhoPagina()"
-      [pageIndex]="pagina() - 1"
-      [pageSizeOptions]="tamanhosPagina"
-      (page)="aoPaginar($event)"
-      aria-label="Selecionar página"
+  @if (!carregando() && !erro()) {
+    <app-paginacao
+      class="lista-conteudo__paginacao"
+      [pagina]="pagina()"
+      [tamanhoPagina]="tamanhoPagina()"
+      [total]="total()"
+      [tamanhos]="tamanhosPagina"
+      (mudou)="aoPaginar($event)"
     />
-  </mat-card>
-</div>
+  }
+</section>
+
+<ng-template #vazio>
+  <div class="lista-vazia">
+    <span class="lista-vazia__icone" aria-hidden="true"><mat-icon>search_off</mat-icon></span>
+    <p>Nenhum funcionário encontrado com esses filtros.</p>
+    <button mat-stroked-button type="button" (click)="limparFiltros()">Limpar filtros</button>
+  </div>
+</ng-template>

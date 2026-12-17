@@ -50,11 +50,12 @@ namespace OngAnimais.Modulos
         public async Task<UsuarioRespostaDto> RegistrarAsync(UsuarioRegistroDto dto)
         {
             using var connection = _dbFactory.CreateConnection();
+            var email = NormalizarEmail(dto.Email);
 
-            // Verificar se o email já está em uso
+            // Verificar se o email já está em uso (sem diferenciar maiúsculas)
             var emailExiste = await connection.QueryFirstOrDefaultAsync<int>(
-                "SELECT COUNT(1) FROM usuarios WHERE email = @Email",
-                new { dto.Email });
+                "SELECT COUNT(1) FROM usuarios WHERE LOWER(email) = @Email",
+                new { Email = email });
 
             if (emailExiste > 0)
                 throw new RegraDeNegocioException("Já existe um usuário cadastrado com este email.");
@@ -71,7 +72,7 @@ namespace OngAnimais.Modulos
             var usuario = await connection.QueryFirstAsync<UsuarioModel>(sql, new
             {
                 dto.Nome,
-                dto.Email,
+                Email = email,
                 SenhaHash = senhaHash,
                 Perfil = dto.Perfil!.Value.ToString()
             });
@@ -84,6 +85,47 @@ namespace OngAnimais.Modulos
         }
 
         /// <summary>
+        /// Cria o primeiro administrador num banco recém-instalado — só se a tabela de usuários
+        /// estiver vazia (produção não roda o seed de desenvolvimento, e sem nenhum Admin ninguém
+        /// entraria no painel). Chamado na subida da API por <c>AdminInicialConfig</c>; com
+        /// qualquer usuário já cadastrado não faz nada, então é seguro deixar configurado.
+        /// </summary>
+        /// <param name="nome">Nome do administrador.</param>
+        /// <param name="email">Email de login.</param>
+        /// <param name="senha">Senha inicial (trocar depois em "Meu perfil").</param>
+        /// <returns>Id do administrador criado, ou <c>null</c> se já havia usuários.</returns>
+        public async Task<int?> CriarAdminInicialAsync(string nome, string email, string senha)
+        {
+            using var connection = _dbFactory.CreateConnection();
+
+            // Um comando só (INSERT ... WHERE NOT EXISTS): duas instâncias subindo juntas não
+            // criam dois administradores.
+            const string sql = @"
+                INSERT INTO usuarios (nome, email, senha_hash, perfil, ativo, created_at, updated_at)
+                SELECT @Nome, @Email, @SenhaHash, @Perfil, TRUE, NOW(), NOW()
+                WHERE NOT EXISTS (SELECT 1 FROM usuarios)
+                RETURNING id";
+
+            var id = await connection.QueryFirstOrDefaultAsync<int?>(sql, new
+            {
+                Nome = nome.Trim(),
+                Email = NormalizarEmail(email),
+                SenhaHash = BCrypt.Net.BCrypt.HashPassword(senha),
+                Perfil = PerfilUsuario.Admin.ToString()
+            });
+
+            if (id is not null)
+            {
+                await _auditoria.RegistrarSeguroAsync(
+                    CategoriaAuditoria.Usuario, AcoesAuditoria.AdminInicialCriado, id,
+                    "Primeiro administrador criado na instalação (configuração AdminInicial).",
+                    usuarioNome: "Instalação");
+            }
+
+            return id;
+        }
+
+        /// <summary>
         /// Realiza o login do usuário e retorna um token JWT.
         /// </summary>
         /// <param name="dto">Dados de login do usuário.</param>
@@ -92,8 +134,14 @@ namespace OngAnimais.Modulos
         {
             using var connection = _dbFactory.CreateConnection();
 
-            const string sql = "SELECT id, nome, email, senha_hash, perfil, ativo FROM usuarios WHERE email = @Email";
-            var usuario = await connection.QueryFirstOrDefaultAsync<UsuarioModel>(sql, new { dto.Email });
+            // Sem diferenciar maiúsculas: o teclado do celular costuma pôr a 1ª letra maiúscula
+            const string sql = @"
+                SELECT id, nome, email, senha_hash, perfil, ativo
+                FROM usuarios
+                WHERE LOWER(email) = @Email
+                ORDER BY id
+                LIMIT 1";
+            var usuario = await connection.QueryFirstOrDefaultAsync<UsuarioModel>(sql, new { Email = NormalizarEmail(dto.Email) });
 
             // Eventos de segurança gravados de forma tolerante (RegistrarSeguroAsync):
             // uma falha na auditoria não pode impedir (nem causar) um login.
@@ -199,10 +247,23 @@ namespace OngAnimais.Modulos
         /// Atualiza os dados de um usuário existente.
         /// </summary>
         /// <param name="id">ID do usuário a ser atualizado.</param>
+        /// <param name="idOperador">ID do admin autenticado que faz a alteração.</param>
         /// <param name="dto">Novos dados do usuário.</param>
         /// <returns>Dados atualizados do usuário ou null se não encontrado.</returns>
-        public async Task<UsuarioRespostaDto?> AtualizarAsync(int id, UsuarioUpdateDto dto)
+        /// <exception cref="RegraDeNegocioException">
+        /// Se o operador tentar rebaixar ou desativar a própria conta, ou se a alteração
+        /// deixaria a ONG sem nenhum administrador ativo.
+        /// </exception>
+        public async Task<UsuarioRespostaDto?> AtualizarAsync(int id, int idOperador, UsuarioUpdateDto dto)
         {
+            var email = NormalizarEmail(dto.Email);
+            var perdeAcessoAdmin = dto.Perfil != PerfilUsuario.Admin || dto.Ativo != true;
+
+            // A tela já impede, mas a regra precisa valer também para quem chama a API direto
+            if (id == idOperador && perdeAcessoAdmin)
+                throw new RegraDeNegocioException(
+                    "Não é possível rebaixar nem desativar a própria conta. Peça a outro administrador.");
+
             using var connection = _dbFactory.CreateConnection();
 
             // Verificar se o usuário existe (guarda os dados atuais para a auditoria)
@@ -213,10 +274,13 @@ namespace OngAnimais.Modulos
             if (usuarioAntes is null)
                 return null;
 
-            // Verificar se o novo email já está em uso por outro usuário
+            if (perdeAcessoAdmin && usuarioAntes.Perfil == PerfilUsuario.Admin && usuarioAntes.Ativo)
+                await GarantirOutroAdminAtivoAsync(connection, id);
+
+            // Verificar se o novo email já está em uso por outro usuário (sem diferenciar maiúsculas)
             var emailEmUso = await connection.QueryFirstOrDefaultAsync<int>(
-                "SELECT COUNT(1) FROM usuarios WHERE email = @Email AND id != @Id",
-                new { dto.Email, Id = id });
+                "SELECT COUNT(1) FROM usuarios WHERE LOWER(email) = @Email AND id != @Id",
+                new { Email = email, Id = id });
 
             if (emailEmUso > 0)
                 throw new RegraDeNegocioException("Este email já está em uso por outro usuário.");
@@ -231,7 +295,7 @@ namespace OngAnimais.Modulos
             {
                 Id = id,
                 dto.Nome,
-                dto.Email,
+                Email = email,
                 Perfil = dto.Perfil!.Value.ToString(),
                 dto.Ativo
             });
@@ -275,11 +339,12 @@ namespace OngAnimais.Modulos
         public async Task<UsuarioRespostaDto?> AtualizarMeAsync(int id, UsuarioMeUpdateDto dto)
         {
             using var connection = _dbFactory.CreateConnection();
+            var email = NormalizarEmail(dto.Email);
 
-            // Verificar se o novo email já está em uso por outro usuário
+            // Verificar se o novo email já está em uso por outro usuário (sem diferenciar maiúsculas)
             var emailEmUso = await connection.QueryFirstOrDefaultAsync<int>(
-                "SELECT COUNT(1) FROM usuarios WHERE email = @Email AND id != @Id",
-                new { dto.Email, Id = id });
+                "SELECT COUNT(1) FROM usuarios WHERE LOWER(email) = @Email AND id != @Id",
+                new { Email = email, Id = id });
 
             if (emailEmUso > 0)
                 throw new RegraDeNegocioException("Este email já está em uso por outro usuário.");
@@ -294,7 +359,7 @@ namespace OngAnimais.Modulos
             {
                 Id = id,
                 dto.Nome,
-                dto.Email
+                Email = email
             });
 
             return usuario is null ? null : MapearParaResposta(usuario);
@@ -374,10 +439,28 @@ namespace OngAnimais.Modulos
         /// Exclui um usuário do sistema.
         /// </summary>
         /// <param name="id">ID do usuário a ser excluído.</param>
+        /// <param name="idOperador">ID do admin autenticado que faz a exclusão.</param>
         /// <returns>True se o usuário foi excluído, false se não encontrado.</returns>
-        public async Task<bool> ExcluirAsync(int id)
+        /// <exception cref="RegraDeNegocioException">
+        /// Se o operador tentar excluir a própria conta, ou se a exclusão deixaria a ONG
+        /// sem nenhum administrador ativo.
+        /// </exception>
+        public async Task<bool> ExcluirAsync(int id, int idOperador)
         {
+            if (id == idOperador)
+                throw new RegraDeNegocioException(
+                    "Não é possível excluir a própria conta. Peça a outro administrador.");
+
             using var connection = _dbFactory.CreateConnection();
+
+            var alvo = await connection.QueryFirstOrDefaultAsync<UsuarioModel>(
+                "SELECT id, perfil, ativo FROM usuarios WHERE id = @Id", new { Id = id });
+
+            if (alvo is null)
+                return false;
+
+            if (alvo.Perfil == PerfilUsuario.Admin && alvo.Ativo)
+                await GarantirOutroAdminAtivoAsync(connection, id);
 
             // RETURNING preserva nome/email para a auditoria (snapshot pós-exclusão)
             const string sql = "DELETE FROM usuarios WHERE id = @Id RETURNING nome, email";
@@ -392,6 +475,28 @@ namespace OngAnimais.Modulos
 
             return true;
         }
+
+        /// <summary>
+        /// Garante que, sem o usuário informado, ainda reste ao menos um administrador
+        /// ativo — a ONG nunca pode ficar sem ninguém para gerir as contas.
+        /// </summary>
+        /// <exception cref="RegraDeNegocioException">Se o usuário for o último administrador ativo.</exception>
+        private static async Task GarantirOutroAdminAtivoAsync(System.Data.IDbConnection connection, int id)
+        {
+            var outrosAdmins = await connection.ExecuteScalarAsync<long>(
+                "SELECT COUNT(*) FROM usuarios WHERE perfil = @Admin AND ativo = TRUE AND id != @Id",
+                new { Admin = PerfilUsuario.Admin.ToString(), Id = id });
+
+            if (outrosAdmins == 0)
+                throw new RegraDeNegocioException(
+                    "Este é o único administrador ativo. Promova outro funcionário a administrador antes.");
+        }
+
+        /// <summary>
+        /// Padroniza o email para gravar e comparar: sem espaços nas pontas e em minúsculas
+        /// (o mesmo endereço com maiúsculas diferentes é a mesma caixa de entrada).
+        /// </summary>
+        private static string NormalizarEmail(string? email) => (email ?? string.Empty).Trim().ToLowerInvariant();
 
         /// <summary>
         /// Mapeia um UsuarioModel para UsuarioRespostaDto.

@@ -221,3 +221,1459 @@
 .form-acoes__excluir {
   margin-right: auto;
 }
+
+// =============================================================================
+// Padrões do design do Figma (painel: "Animais cadastrados"; site: modal do animal).
+// As listas do painel migram para eles aos poucos — `.tabela-clicavel`/`.filtros` acima
+// continuam valendo nas telas ainda não redesenhadas.
+// =============================================================================
+
+// --- Campo com rótulo acima ------------------------------------------------------
+// `<div class="campo"><label class="campo__rotulo" for="x">Nome</label>
+//   <mat-form-field appearance="outline" subscriptSizing="dynamic">…<input id="x">…`
+// Sem `mat-label` (o rótulo fica fora, em negrito); caixa de papel com cantos de 12px.
+// `.campo--ativo` destaca um filtro em uso (contorno e valor na cor de destaque).
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+  min-width: 0;
+}
+
+.campo__rotulo {
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.campo mat-form-field {
+  --mdc-outlined-text-field-container-shape: var(--raio-md);
+  --mat-form-field-container-height: 44px;
+  --mat-form-field-container-vertical-padding: 10px;
+  --mat-select-placeholder-text-color: var(--cor-texto);
+  width: 100%;
+}
+
+.campo .mat-mdc-text-field-wrapper {
+  border-radius: var(--raio-md);
+  background-color: var(--cor-superficie);
+}
+
+.campo--ativo mat-form-field {
+  --mdc-outlined-text-field-outline-color: var(--cor-primaria);
+  --mdc-outlined-text-field-hover-outline-color: var(--cor-primaria);
+  --mat-select-enabled-trigger-text-color: var(--cor-primaria);
+  --mat-select-placeholder-text-color: var(--cor-primaria);
+  --mat-select-enabled-arrow-color: var(--cor-primaria);
+}
+
+// --- Cartão de lista (tabela no desktop, cartões no celular) -------------------
+// `.lista` (cartão com borda) > `table.lista-tabela` (cabeçalho kraft, linhas clicáveis de
+// 60px, `.lista-tabela__linha--inativa` esmaecida) + `app-paginacao` no rodapé.
+// Ordenação: `<th [attr.aria-sort]>` com `<button class="lista-ordenar">Nome <mat-icon>…`
+// (`swap_vert` quando não ordena, seta quando ordena — `.lista-ordenar--ativa`).
+.lista {
+  overflow: hidden;
+  border: 1px solid var(--cor-borda);
+  border-radius: 16px;
+  background-color: var(--cor-superficie);
+}
+
+.lista-tabela {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--texto-sm);
+}
+
+.lista-tabela th {
+  height: 44px;
+  padding: 0 var(--esp-3);
+  background-color: var(--cor-superficie-alt);
+  color: var(--cor-texto-suave);
+  font-size: 13px;
+  font-weight: 800;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.lista-tabela td {
+  height: 60px;
+  padding: 0 var(--esp-3);
+  border-top: 1px solid var(--cor-borda);
+}
+
+.lista-tabela th:first-child,
+.lista-tabela td:first-child {
+  padding-left: var(--esp-4);
+}
+
+.lista-tabela th:last-child,
+.lista-tabela td:last-child {
+  padding-right: var(--esp-4);
+}
+
+.lista-tabela tbody tr {
+  cursor: pointer;
+  transition: background-color var(--transicao-rapida);
+}
+
+.lista-tabela tbody tr:hover {
+  background-color: var(--cor-superficie-alt);
+}
+
+.lista-tabela__linha--inativa,
+.lista-tabela__linha--inativa:hover {
+  background-color: var(--cor-superficie-alt);
+  color: var(--cor-texto-suave);
+}
+
+// Seta ">" no fim da linha (a linha inteira abre a ficha).
+.lista-tabela__seta {
+  width: 20px;
+  height: 20px;
+  font-size: 20px;
+  color: var(--cor-primaria);
+  vertical-align: middle;
+}
+
+.lista-ordenar {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.lista-ordenar mat-icon {
+  width: 16px;
+  height: 16px;
+  font-size: 16px;
+}
+
+.lista-ordenar--ativa {
+  color: var(--cor-primaria);
+}
+
+.lista-ordenar:focus-visible {
+  outline: 2px solid var(--cor-primaria);
+  outline-offset: 2px;
+}
+
+// Estado vazio dentro da lista: ícone num círculo kraft + frase + ação.
+.lista-vazia {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--esp-4);
+  padding: 72px var(--esp-4);
+  text-align: center;
+}
+
+.lista-vazia__icone {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--raio-full);
+  background-color: var(--cor-superficie-alt);
+  color: var(--cor-texto-suave);
+}
+
+.lista-vazia p {
+  margin: 0;
+  font-size: var(--texto-md);
+  font-weight: 800;
+}
+
+// Resumo dos filtros ativos acima da lista: "Gato · Reservado" … "3 resultados".
+.lista-resumo {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--esp-3);
+  margin: var(--esp-3) 0 0;
+  font-size: var(--texto-xs);
+}
+
+.lista-resumo__filtros {
+  color: var(--cor-primaria);
+  font-weight: 800;
+}
+
+.lista-resumo__total {
+  color: var(--cor-texto-suave);
+}
+
+// --- Página de lista do painel (modelo: "Animais cadastrados") ---------------------
+// Cabeçalho: título Fredoka + dica + ação principal (`.botao-cta`).
+.lista-cabecalho {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-4);
+}
+
+.lista-cabecalho__titulo {
+  margin: 0;
+  font-family: var(--fonte-display);
+  font-size: 30px;
+  font-weight: 500;
+  line-height: 1.15;
+}
+
+.lista-cabecalho__dica {
+  margin: var(--esp-2) 0 0;
+  color: var(--cor-texto-suave);
+  font-size: var(--texto-sm);
+}
+
+.lista-cabecalho__acao {
+  --mdc-filled-button-container-height: 44px;
+  flex-shrink: 0;
+}
+
+// Filtros. Celular: busca (`.lista-filtros__busca`) + botão "Filtros (N)" na mesma linha e os
+// demais campos, quando abertos, um por linha. Desktop: tudo numa linha — as colunas vêm de
+// `--lista-filtros-colunas` (padrão: busca larga + 3 seletores + "Limpar").
+// `.lista-filtros--simples`: sem busca nem botão — os campos e o "Limpar" sempre visíveis.
+.lista-filtros {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--esp-3);
+  margin-top: var(--esp-5);
+}
+
+.lista-filtros > .campo:not(.lista-filtros__busca),
+.lista-filtros > .lista-filtros__limpar {
+  grid-column: 1 / -1;
+}
+
+.lista-filtros--simples > .campo:not(.lista-filtros__busca) {
+  grid-column: auto;
+}
+
+.lista-filtros--simples > .lista-filtros__limpar {
+  grid-column: auto;
+}
+
+// O rótulo da busca só aparece no desktop (no celular o placeholder basta).
+.lista-filtros__rotulo-desktop {
+  display: none;
+}
+
+.lista-filtros__abrir {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-2);
+  height: 44px;
+  padding: 0 var(--esp-4);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-md);
+  background-color: var(--cor-superficie);
+  color: var(--cor-primaria);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.lista-filtros__abrir mat-icon {
+  width: 20px;
+  height: 20px;
+  font-size: 20px;
+}
+
+.lista-filtros__abrir--ativo {
+  border-color: var(--cor-primaria);
+  background-color: var(--cor-primaria-clara);
+}
+
+.lista-filtros__limpar {
+  justify-self: start;
+  height: 44px;
+  padding: 0 var(--esp-3);
+  border: none;
+  border-radius: var(--raio-md);
+  background: none;
+  color: var(--cor-primaria);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.lista-filtros__limpar:hover {
+  background-color: var(--cor-primaria-clara);
+}
+
+// Área da lista (tabela ou cartões) + paginação.
+.lista-conteudo {
+  margin-top: var(--esp-4);
+}
+
+.lista-conteudo__erro {
+  margin: var(--esp-4);
+}
+
+.lista-conteudo__paginacao {
+  margin-top: var(--esp-5);
+}
+
+// Célula principal da tabela: miniatura/avatar + nome (link) + linha extra embaixo.
+.lista-principal {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-3);
+}
+
+.lista-principal__texto {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+}
+
+.lista-principal__nome {
+  color: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+a.lista-principal__nome:hover,
+a.lista-principal__nome:focus-visible {
+  text-decoration: underline;
+}
+
+.lista-principal__extra {
+  color: var(--cor-texto-suave);
+  font-size: 13px;
+}
+
+.lista-miniatura {
+  display: block;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--raio-full);
+  object-fit: cover;
+}
+
+.lista-miniatura--vazia {
+  display: grid;
+  place-items: center;
+  background-color: var(--cor-superficie-alt);
+  color: var(--cor-texto-suave);
+}
+
+.lista-miniatura--vazia mat-icon {
+  width: 20px;
+  height: 20px;
+  font-size: 20px;
+}
+
+// Texto longo numa célula: uma linha com reticências (o texto inteiro vai no `title`).
+.lista-tabela__truncado {
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// Linha do estado vazio (dentro do `tbody`) não é clicável.
+.lista-tabela tbody tr.lista-tabela__linha-vazia,
+.lista-tabela tbody tr.lista-tabela__linha-vazia:hover {
+  background: none;
+  cursor: default;
+}
+
+// Lista só de leitura (ex.: auditoria): linhas sem clique nem destaque.
+.lista-tabela--leitura tbody tr {
+  cursor: default;
+}
+
+.lista-tabela--leitura tbody tr:hover {
+  background: none;
+}
+
+// Celular: um cartão por item. `a.lista-cartao` (link) ou `div.lista-cartao` (só leitura).
+.lista-cartao {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: var(--esp-3);
+  padding: var(--esp-4);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-md);
+  background-color: var(--cor-superficie);
+  color: var(--cor-texto);
+  text-decoration: none;
+}
+
+button.lista-cartao {
+  width: 100%;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+// Sem miniatura: o texto ocupa a primeira coluna.
+.lista-cartao--sem-foto {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.lista-cartao:focus-visible {
+  outline: 2px solid var(--cor-primaria);
+  outline-offset: 2px;
+}
+
+.lista-cartao .lista-miniatura {
+  width: 48px;
+  height: 48px;
+}
+
+.lista-cartao__texto {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.lista-cartao__topo {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--esp-2);
+}
+
+.lista-cartao__topo strong {
+  overflow: hidden;
+  font-size: 17px;
+  font-weight: 800;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.lista-cartao__lateral {
+  flex-shrink: 0;
+  color: var(--cor-texto-suave);
+  font-size: var(--texto-xs);
+  font-weight: 800;
+}
+
+.lista-cartao__meta {
+  color: var(--cor-texto-suave);
+  font-size: 13px;
+}
+
+.lista-cartao__selos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.lista-cartao--inativo {
+  background-color: var(--cor-superficie-alt);
+}
+
+.lista-cartao--inativo .lista-cartao__topo strong {
+  color: var(--cor-texto-suave);
+}
+
+.lista-cartao-vazio {
+  margin-bottom: var(--esp-3);
+}
+
+// --- Desktop (o mesmo corte do painel: BREAKPOINT_MOBILE é max-width 768px) ---------
+@media (min-width: 769px) {
+  .lista-cabecalho {
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+
+  .lista-cabecalho__titulo {
+    font-size: 40px;
+  }
+
+  .lista-filtros {
+    grid-template-columns: var(
+      --lista-filtros-colunas,
+      minmax(0, 2.6fr) repeat(3, minmax(0, 1fr)) auto
+    );
+  }
+
+  .lista-filtros > .campo:not(.lista-filtros__busca),
+  .lista-filtros > .lista-filtros__limpar {
+    grid-column: auto;
+  }
+
+  .lista-filtros__rotulo-desktop {
+    display: block;
+  }
+
+  .lista-conteudo {
+    margin-top: var(--esp-5);
+  }
+
+  .lista-tabela th:first-child {
+    width: var(--lista-primeira-coluna, 30%);
+  }
+
+  .lista-conteudo__paginacao {
+    margin-top: 0;
+    padding: var(--esp-4) var(--esp-5);
+    border-top: 1px solid var(--cor-borda);
+  }
+}
+
+// =============================================================================
+// Ficha (design do Figma "Ficha do animal") — reutilizável nas outras fichas do painel
+// =============================================================================
+// `.ficha-voltar` (link "← Lista"), `.ficha-abas` (abas próprias: pílula rosa + traço na ativa;
+// 2 por linha no celular), `.ficha-painel` (cartão de papel com o conteúdo da aba, título e
+// subtítulo), `.ficha-registros` (linhas separadas por traço: vacina, candidatura), `.dado`
+// (rótulo miúdo + valor) e `.selos-cuidado` (pílulas kraft com ✓ — também na modal pública).
+
+// --- Etiqueta de identidade da ficha (`.etiqueta .etiqueta--lateral .ficha-id`) ---------------
+// Grade com áreas: no celular, foto + nome lado a lado e o resto embaixo; no desktop, foto à
+// esquerda, dados no meio e ações numa coluna à direita (centradas na altura da foto).
+// Ajuste por ficha: `--ficha-id-foto` (desktop, 144px), `--ficha-id-acoes` (largura da coluna de
+// ações, 156px), `--ficha-id-nome` (tamanho do nome no desktop, 48px). `.ficha-id__nome--coluna`
+// põe o selo embaixo do nome também no desktop; `.ficha-id__acoes--empilhadas`, os botões um
+// embaixo do outro também no celular.
+.ficha-id {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  grid-template-areas:
+    'foto nome'
+    'meta meta'
+    'cuidados cuidados'
+    'acoes acoes';
+  gap: var(--esp-4) var(--esp-5);
+  align-items: center;
+  padding: var(--esp-6) var(--esp-4) var(--esp-5);
+}
+
+.ficha-id__foto {
+  grid-area: foto;
+  width: 88px;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 8px;
+  background-color: var(--cor-superficie-alt);
+}
+
+.ficha-id__foto img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ficha-id__foto-vazia {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  color: var(--cor-borda);
+}
+
+.ficha-id__foto-vazia mat-icon {
+  width: 40px;
+  height: 40px;
+  font-size: 40px;
+}
+
+.ficha-id__nome {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--esp-2);
+  grid-area: nome;
+  min-width: 0;
+}
+
+.ficha-id__nome h2 {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-family: var(--fonte-display);
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 1.08;
+}
+
+.ficha-id__selos-status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-2);
+}
+
+.ficha-id__meta {
+  grid-area: meta;
+  margin: 0;
+  color: var(--cor-texto-suave);
+  font-size: var(--texto-sm);
+  line-height: 1.45;
+}
+
+.ficha-id__cuidados {
+  grid-area: cuidados;
+}
+
+.ficha-id__acoes {
+  display: flex;
+  gap: 10px;
+  grid-area: acoes;
+  --mdc-filled-button-container-height: 44px;
+  --mdc-outlined-button-container-height: 44px;
+}
+
+.ficha-id__acoes > :first-child {
+  flex: 1;
+}
+
+// Rótulo numa linha só, com o afastamento de 12px do Figma (o padrão do Material é 24px).
+.ficha-id__acoes .mat-mdc-button-base {
+  padding-inline: 12px;
+  white-space: nowrap;
+}
+
+.ficha-id__acoes--empilhadas {
+  flex-direction: column;
+}
+
+// Na coluna o `flex: 1` acima esmagaria a altura do primeiro botão.
+.ficha-id__acoes--empilhadas > :first-child {
+  flex: none;
+}
+
+@media (min-width: 400px) {
+  .ficha-id__nome h2 {
+    font-size: 36px;
+  }
+}
+
+@media (min-width: 769px) {
+  .ficha-id {
+    grid-template-columns: var(--ficha-id-foto, 144px) minmax(0, 1fr) var(--ficha-id-acoes, 156px);
+    grid-template-rows: 1fr auto auto auto 1fr;
+    grid-template-areas:
+      'foto . acoes'
+      'foto nome acoes'
+      'foto meta acoes'
+      'foto cuidados acoes'
+      'foto . acoes';
+    gap: 14px var(--esp-5);
+    padding: var(--esp-6) var(--esp-5) var(--esp-5);
+  }
+
+  .ficha-id__foto {
+    width: var(--ficha-id-foto, 144px);
+  }
+
+  .ficha-id__nome:not(.ficha-id__nome--coluna) {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--esp-2) var(--esp-4);
+  }
+
+  .ficha-id__nome h2 {
+    font-size: var(--ficha-id-nome, 48px);
+  }
+
+  .ficha-id__acoes {
+    flex-direction: column;
+    align-self: center;
+  }
+
+  .ficha-id__acoes > :first-child {
+    flex: none;
+  }
+}
+
+// --- Aviso da ficha (`.ficha-aviso` + tom) ----------------------------------------------------
+// Faixa curta de "próximo passo" ou alerta: `--alerta` (pêssego), `--sucesso` (musgo),
+// `--neutro` (kraft). Texto escuro do mesmo tom — passa 4,5:1.
+.ficha-aviso {
+  margin: 0;
+  padding: 12px var(--esp-4);
+  border-radius: 8px;
+  background-color: var(--cor-superficie-alt);
+  color: var(--cor-texto);
+  font-size: var(--texto-sm);
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.ficha-aviso--alerta {
+  background-color: var(--cor-alerta-bg);
+  color: var(--cor-alerta-escura);
+}
+
+.ficha-aviso--sucesso {
+  background-color: var(--cor-sucesso-bg);
+  color: var(--cor-sucesso-escura);
+}
+
+.ficha-voltar {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  color: var(--cor-link);
+  font-size: var(--texto-sm);
+  font-weight: 800;
+  line-height: 1.45;
+  text-decoration: none;
+}
+
+.ficha-voltar:hover,
+.ficha-voltar:focus-visible {
+  text-decoration: underline;
+}
+
+.ficha-voltar mat-icon {
+  width: 16px;
+  height: 16px;
+  font-size: 16px;
+}
+
+// Abas: `<div role="tablist" class="ficha-abas">` + `<button role="tab" class="ficha-abas__aba">`.
+// Celular: grade de 2 colunas (cada aba com traço embaixo); desktop: em linha, largura do texto.
+.ficha-abas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.ficha-abas__aba {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 48px;
+  padding: 0 var(--esp-2);
+  border: 0;
+  border-bottom: 1px solid var(--cor-borda);
+  background: none;
+  color: var(--cor-texto-suave);
+  font-family: inherit;
+  font-size: var(--texto-sm);
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.ficha-abas__aba:hover {
+  color: var(--cor-texto);
+}
+
+.ficha-abas__aba:focus-visible {
+  outline: 2px solid var(--cor-primaria);
+  outline-offset: -2px;
+}
+
+.ficha-abas__aba--ativa,
+.ficha-abas__aba--ativa:hover {
+  border-bottom: 2px solid var(--cor-primaria);
+  background-color: var(--cor-primaria-clara);
+  color: var(--cor-link);
+}
+
+// Pontinho de alerta ao lado do rótulo (ex.: dose de vacina atrasada).
+.ficha-abas__alerta {
+  width: 7px;
+  height: 7px;
+  border-radius: var(--raio-full);
+  background-color: var(--cor-perigo);
+}
+
+.ficha-painel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-5);
+  padding: var(--esp-4);
+  border: 1px solid var(--cor-borda);
+  border-radius: 16px; // mesmo cartão da `.lista`
+  background-color: var(--cor-superficie);
+}
+
+.ficha-painel__cabecalho {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-4);
+}
+
+.ficha-painel__titulo {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.45;
+}
+
+.ficha-painel__subtitulo {
+  margin: 6px 0 0;
+  color: var(--cor-texto-suave);
+  font-size: var(--texto-sm);
+  line-height: 1.45;
+}
+
+.ficha-painel__vazio {
+  margin: 0;
+  color: var(--cor-texto-suave);
+  font-size: var(--texto-sm);
+}
+
+.ficha-registros {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ficha-registros > li {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-4);
+  padding: 20px 0;
+  border-top: 1px solid var(--cor-borda);
+}
+
+.ficha-registros > li:last-child {
+  padding-bottom: 0;
+}
+
+.ficha-registros__topo {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-3);
+}
+
+.ficha-registros__titulo {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--texto-md);
+  font-weight: 800;
+  line-height: 1.45;
+}
+
+// Dados da linha: empilhados no celular (2 por linha), em colunas iguais no desktop.
+.ficha-registros__dados {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--esp-4) var(--esp-5);
+  align-items: end;
+}
+
+// Rótulo miúdo em cima, valor embaixo ("Cadastrado em" / "13/10/2026").
+.dado {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  margin: 0;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.dado__rotulo {
+  color: var(--cor-texto-suave);
+  font-size: var(--texto-xs);
+}
+
+.dado__valor {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--texto-sm);
+}
+
+.selos-cuidado {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.selos-cuidado li {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 30px;
+  padding: 0 12px 0 10px;
+  border-radius: var(--raio-full);
+  background-color: var(--cor-superficie-alt);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.selos-cuidado mat-icon {
+  width: 16px;
+  height: 16px;
+  font-size: 16px;
+}
+
+@media (min-width: 769px) {
+  .ficha-abas {
+    display: flex;
+    border-bottom: 1px solid var(--cor-borda);
+  }
+
+  .ficha-abas__aba {
+    padding: 0 20px;
+    border-bottom: 0;
+  }
+
+  .ficha-abas__aba--ativa {
+    margin-bottom: -1px;
+  }
+
+  .ficha-painel {
+    padding: var(--esp-5);
+  }
+
+  .ficha-painel__titulo {
+    font-size: 20px;
+  }
+
+  .ficha-registros__dados {
+    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+    grid-auto-flow: column;
+  }
+}
+
+// =============================================================================
+// Diálogo (design do Figma "Alterar status", "Ficha do funcionário", "Resetar senha",
+// "Excluir animal") — todo `MatDialog` abre com `panelClass: 'dialogo-painel'`
+// (`MAT_DIALOG_DEFAULT_OPTIONS` em `app.config.ts`; a modal do animal usa a própria classe).
+// =============================================================================
+// Estrutura: `.dialogo__topo` (título Fredoka + `.dialogo__fechar`), `mat-dialog-content.dialogo__corpo`
+// e `mat-dialog-actions.dialogo__acoes`. Com formulário, `<form class="dialogo__form">` envolve
+// corpo + ações sem quebrar o layout. Desktop: 440px, ações à direita (a principal por último).
+// Celular: quase tela cheia (16px nas laterais, 24px em cima/embaixo), ações empilhadas na largura
+// toda com a principal em cima (`column-reverse`) e presas no rodapé.
+.cdk-overlay-pane.dialogo-painel {
+  width: min(440px, calc(100vw - 32px)) !important;
+  max-width: none !important;
+  max-height: calc(100dvh - 48px);
+}
+
+.dialogo-painel .mat-mdc-dialog-container {
+  --mdc-dialog-container-shape: 16px;
+  --mdc-dialog-container-color: var(--cor-superficie);
+}
+
+.dialogo-painel .mat-mdc-dialog-surface {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-5);
+  padding: var(--esp-5);
+  border: 1px solid var(--cor-borda);
+  box-shadow: 0 12px 40px rgb(33 27 22 / 0.2);
+}
+
+.dialogo__form {
+  display: contents;
+}
+
+.dialogo__topo {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.dialogo-painel .mat-mdc-dialog-title.dialogo__titulo {
+  flex: 1;
+  margin: 0;
+  padding: 0;
+  color: var(--cor-texto);
+  font-family: var(--fonte-display);
+  font-size: 26px;
+  font-weight: 500;
+  line-height: 1.12;
+}
+
+.dialogo-painel .mat-mdc-dialog-title.dialogo__titulo::before {
+  display: none;
+}
+
+.dialogo__fechar {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-md);
+  background: none;
+  color: var(--cor-texto);
+  cursor: pointer;
+}
+
+.dialogo__fechar:hover {
+  background-color: var(--cor-superficie-alt);
+}
+
+.dialogo__fechar:focus-visible {
+  outline: 2px solid var(--cor-primaria);
+  outline-offset: 2px;
+}
+
+.dialogo-painel .mat-mdc-dialog-content.dialogo__corpo {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 20px;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  color: var(--cor-texto);
+  font-size: var(--texto-sm);
+  line-height: 1.45;
+}
+
+.dialogo__corpo p {
+  margin: 0;
+}
+
+.dialogo__texto-suave {
+  color: var(--cor-texto-suave);
+}
+
+.dialogo__destaque {
+  font-size: var(--texto-md);
+  font-weight: 800;
+}
+
+// "Essa ação não pode ser desfeita." — aviso curto na cor de perigo.
+.dialogo__aviso-perigo {
+  color: var(--cor-perigo);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+// Ícone de alerta num quadrado rosado (exclusões).
+.dialogo__icone-alerta {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--raio-md);
+  background-color: var(--cor-perigo-bg);
+  color: var(--cor-perigo);
+}
+
+.dialogo-painel .mat-mdc-dialog-actions.dialogo__acoes {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: stretch;
+  gap: 10px;
+  min-height: 0;
+  margin: 0;
+  padding: 20px 0 0;
+  border-top: 1px solid var(--cor-borda);
+  --mdc-filled-button-container-height: 44px;
+  --mdc-outlined-button-container-height: 44px;
+}
+
+.dialogo__acoes .mat-mdc-button-base {
+  margin: 0 !important;
+}
+
+// Lista de itens afetados (ex.: vínculos que serão excluídos): caixa marfim com linhas.
+.dialogo__itens {
+  margin: 0;
+  padding: 0 12px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-md);
+  background-color: var(--cor-fundo);
+  list-style: none;
+}
+
+.dialogo__itens li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 0;
+}
+
+.dialogo__itens li + li {
+  border-top: 1px solid var(--cor-borda);
+}
+
+.dialogo__itens mat-icon {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  color: var(--cor-texto-suave);
+  font-size: 20px;
+}
+
+.dialogo__item--destaque {
+  font-weight: 700;
+}
+
+@media (max-width: 768px) {
+  .cdk-overlay-pane.dialogo-painel {
+    height: calc(100dvh - 48px);
+  }
+}
+
+@media (min-width: 769px) {
+  .dialogo-painel .mat-mdc-dialog-actions.dialogo__acoes {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-end;
+  }
+
+  // Ação destrutiva fica isolada à esquerda (ex.: Excluir na edição do funcionário).
+  .dialogo__acoes .dialogo__acao-isolada {
+    margin-right: auto !important;
+  }
+}
+
+// --- Escolha em cartões (`mat-radio-group.opcoes-cartao` + `mat-radio-button.opcoes-cartao__opcao`)
+// Cada opção é um cartão com título e uma linha de explicação; a escolhida fica rosa com borda
+// na cor de destaque (`--selecionada`). Ex.: novo status da adoção.
+.opcoes-cartao {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+}
+
+// Duas opções lado a lado também no celular (ex.: perfil Comum/Administrador). O rádio usa uma
+// área de toque menor para o título caber no cartão estreito.
+.opcoes-cartao--lado-a-lado {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  --mdc-radio-state-layer-size: 32px;
+}
+
+.opcoes-cartao__opcao,
+.opcoes-cartao__opcao .mdc-form-field,
+.opcoes-cartao__opcao label {
+  min-width: 0;
+}
+
+.opcoes-cartao__opcao label {
+  overflow-wrap: break-word;
+}
+
+// Lado a lado: título de 14px (o Figma usa esse tamanho nos cartões estreitos).
+.opcoes-cartao--lado-a-lado .opcoes-cartao__titulo {
+  font-size: var(--texto-sm);
+}
+
+.opcoes-cartao__opcao {
+  padding: 12px 12px 12px 4px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-md);
+  background-color: var(--cor-superficie);
+}
+
+.opcoes-cartao__opcao--selecionada {
+  border-color: var(--cor-primaria);
+  background-color: var(--cor-primaria-clara);
+  box-shadow: 0 0 0 0.5px var(--cor-primaria);
+}
+
+.opcoes-cartao__opcao .mdc-form-field {
+  align-items: flex-start;
+}
+
+.opcoes-cartao__opcao label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 9px;
+  line-height: 1.45;
+  cursor: pointer;
+}
+
+.opcoes-cartao__titulo {
+  color: var(--cor-texto);
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.opcoes-cartao__opcao--selecionada .opcoes-cartao__titulo {
+  color: var(--cor-link);
+}
+
+.opcoes-cartao__descricao {
+  color: var(--cor-texto-suave);
+  font-size: 13px;
+}
+
+// =============================================================================
+// Formulário (design do Figma "Cadastrar animal") — modelo de todo formulário do painel
+// =============================================================================
+// Página: `.ficha-voltar` + `h1.formulario__titulo` + `p.formulario__subtitulo`; o formulário é
+// um `form.formulario__cartao` com `section.formulario__secao` (título numerado:
+// `h2.formulario__secao-titulo` > `span.formulario__numero`), campos `.campo` dentro de
+// `.formulario__campos` (1 coluna no celular, 2 no desktop; `.formulario__inteiro` ocupa a
+// linha), `.formulario__erros` (resumo da validação), `.formulario__aviso` (ícone + texto suave)
+// e `.formulario__acoes` (Cancelar `.botao-neutro` + principal; empilhadas no celular com a
+// principal em cima). Campo obrigatório: `<span class="campo__obrigatorio">*</span>` no rótulo.
+// Sim/Não: `mat-radio-group.opcoes-caixa` com `mat-radio-button` (caixas de 44px lado a lado).
+.formulario {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-5);
+}
+
+.formulario__cabecalho {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+}
+
+.formulario__titulo {
+  margin: 0;
+  font-family: var(--fonte-display);
+  font-size: 32px;
+  font-weight: 500;
+  line-height: 1.1;
+}
+
+.formulario__subtitulo {
+  margin: 0;
+  color: var(--cor-texto-suave);
+  font-size: var(--texto-sm);
+  line-height: 1.45;
+}
+
+.formulario__cartao {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-5);
+  padding: var(--esp-4);
+  border: 1px solid var(--cor-borda);
+  border-radius: 16px;
+  background-color: var(--cor-superficie);
+}
+
+.formulario__secao {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-4);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.formulario__secao-titulo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--cor-borda);
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.formulario__numero {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--cor-borda);
+  border-radius: 8px;
+  background-color: var(--cor-fundo);
+  font-size: var(--texto-sm);
+}
+
+.formulario__obrigatorios,
+.formulario__nota {
+  margin: 0;
+  color: var(--cor-texto-suave);
+  font-size: var(--texto-xs);
+  line-height: 1.45;
+}
+
+.formulario__campos {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--esp-4);
+}
+
+// Resumo da validação no topo do cartão ("Confira os 3 campos destacados").
+.formulario__erros {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--cor-perigo);
+  border-radius: var(--raio-md);
+  background-color: var(--cor-perigo-bg);
+  color: var(--cor-perigo-escura);
+  font-size: var(--texto-sm);
+  font-weight: 800;
+}
+
+// Confirmação de sucesso no topo do cartão ("Dados salvos.").
+.formulario__sucesso {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-2);
+  margin: 0;
+  padding: 12px;
+  border-radius: 8px;
+  background-color: var(--cor-sucesso-bg);
+  color: var(--cor-sucesso-escura);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.formulario__sucesso mat-icon {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  font-size: 18px;
+}
+
+// Aviso discreto com ícone (ex.: "As fotos são adicionadas logo depois de salvar").
+.formulario__aviso {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0;
+  color: var(--cor-texto-suave);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.formulario__erros mat-icon,
+.formulario__aviso mat-icon {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  font-size: 20px;
+}
+
+.formulario__acoes {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 12px;
+  padding-top: 20px;
+  border-top: 1px solid var(--cor-borda);
+  --mdc-filled-button-container-height: 44px;
+  --mdc-outlined-button-container-height: 44px;
+}
+
+// Salvando: o botão desabilitado continua na cor de destaque, um pouco apagado.
+.formulario__acoes .formulario__principal:disabled {
+  --mdc-filled-button-disabled-container-color: var(--cor-primaria-escura);
+  --mdc-filled-button-disabled-label-text-color: var(--cor-texto-inverso);
+  opacity: 0.75;
+}
+
+.formulario__principal mat-progress-spinner {
+  display: inline-block;
+  margin-right: var(--esp-2);
+  vertical-align: middle;
+}
+
+// Marca de campo obrigatório no rótulo.
+.campo__obrigatorio {
+  margin-left: 2px;
+  color: var(--cor-link);
+}
+
+// Erros e dicas dos campos `.campo` na cor/tamanho do design (o tema do Material não tem erro
+// apontado para os tokens).
+.campo mat-form-field {
+  --mat-form-field-error-text-color: var(--cor-perigo);
+  --mdc-outlined-text-field-error-outline-color: var(--cor-perigo);
+  --mdc-outlined-text-field-error-hover-outline-color: var(--cor-perigo);
+  --mdc-outlined-text-field-error-focus-outline-color: var(--cor-perigo);
+  --mat-form-field-subscript-text-size: var(--texto-xs);
+}
+
+.campo mat-error {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+// Dica e erro alinhados à borda do campo (o Material recua 16px).
+.campo .mat-mdc-form-field-hint-wrapper,
+.campo .mat-mdc-form-field-error-wrapper {
+  padding: 0;
+}
+
+// Campo desabilitado (formulário salvando): fundo kraft.
+.campo .mat-form-field-disabled .mat-mdc-text-field-wrapper {
+  background-color: var(--cor-superficie-alt);
+}
+
+// Sim/Não em caixas: `mat-radio-group.opcoes-caixa` > `mat-radio-button` (escolhida em negrito).
+.opcoes-caixa {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--esp-2);
+}
+
+.opcoes-caixa .mat-mdc-radio-button {
+  display: flex;
+  align-items: center;
+  height: 44px;
+  padding-right: 12px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-md);
+  background-color: var(--cor-superficie);
+}
+
+.opcoes-caixa .mat-mdc-radio-checked {
+  font-weight: 800;
+}
+
+.opcoes-caixa .mat-mdc-radio-button .mdc-form-field {
+  width: 100%;
+}
+
+.opcoes-caixa .mat-mdc-radio-button label {
+  flex: 1;
+  cursor: pointer;
+}
+
+.opcoes-caixa .mat-mdc-radio-disabled {
+  background-color: var(--cor-superficie-alt);
+}
+
+@media (min-width: 769px) {
+  .formulario__titulo {
+    font-size: 40px;
+  }
+
+  .formulario__cartao {
+    padding: var(--esp-5);
+  }
+
+  .formulario__campos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .formulario__inteiro {
+    grid-column: 1 / -1;
+  }
+
+  .formulario__acoes {
+    flex-direction: row;
+    justify-content: flex-end;
+  }
+}

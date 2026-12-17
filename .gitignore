@@ -58,3 +58,4 @@ coverage/
 # --- Sistema operacional ---
 Thumbs.db
 .DS_Store
+/.mcp.json

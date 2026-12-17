@@ -1,28 +1,34 @@
-<div class="usuario-ficha__topo">
-  <h2 mat-dialog-title>{{ editando() ? 'Editar funcionário' : 'Ficha do funcionário' }}</h2>
-  @if (!editando()) {
-    <button mat-icon-button type="button" aria-label="Fechar" (click)="fechar()">
-      <mat-icon>close</mat-icon>
-    </button>
-  }
+<!-- Ficha do funcionário (design do Figma "Ficha do funcionário · Leitura/Edição"), no padrão
+     `.dialogo`: etiqueta com avatar, selos e dados; "Editar" troca pelos campos no mesmo lugar. -->
+<div class="dialogo__topo">
+  <h2 mat-dialog-title class="dialogo__titulo">Ficha do funcionário</h2>
+  <button
+    type="button"
+    class="dialogo__fechar"
+    aria-label="Fechar"
+    [disabled]="salvando() || excluindo()"
+    (click)="fechar()"
+  >
+    <mat-icon aria-hidden="true">close</mat-icon>
+  </button>
 </div>
 
 @if (!editando()) {
   <!-- LEITURA -->
-  <mat-dialog-content class="usuario-ficha__conteudo">
+  <mat-dialog-content class="dialogo__corpo">
     @if (erro(); as msg) {
       <p class="mensagem-erro" role="alert">{{ msg }}</p>
     }
 
     @if (usuario(); as u) {
-      <section class="usuario-ficha__cartao etiqueta">
+      <section class="etiqueta etiqueta--lateral usuario-ficha__cartao" aria-label="Funcionário">
         <div class="usuario-ficha__identidade">
           <app-avatar-iniciais [nome]="u.nome" [inativo]="!u.ativo" />
           <div class="usuario-ficha__nome-bloco">
             <h3 class="usuario-ficha__nome">
               {{ u.nome }}
               @if (data.ehVoce) {
-                <span class="usuario-ficha__voce">(você)</span>
+                (você)
               }
             </h3>
             <p class="usuario-ficha__email">{{ u.email }}</p>
@@ -30,129 +36,136 @@
         </div>
 
         <div class="usuario-ficha__selos">
-          <app-selo
-            [cor]="ehAdmin() ? 'primaria' : 'neutro'"
-            [icone]="ehAdmin() ? 'admin_panel_settings' : 'person'"
-          >
+          <app-selo [cor]="ehAdmin() ? 'primaria' : 'neutro'" [ponto]="true">
             {{ rotuloPerfil() }}
           </app-selo>
-          <app-selo [cor]="u.ativo ? 'sucesso' : 'perigo'" [icone]="u.ativo ? 'check_circle' : 'block'">
+          <app-selo [cor]="u.ativo ? 'sucesso' : 'neutro'" [ponto]="true">
             {{ u.ativo ? 'Ativo' : 'Inativo' }}
           </app-selo>
         </div>
-
-        <hr class="etiqueta__separador" />
-
-        <dl class="usuario-ficha__detalhes">
-          <div>
-            <dt>Cadastrado em</dt>
-            <dd>{{ u.createdAt | date: 'dd/MM/yyyy' }}</dd>
-          </div>
-          <div>
-            <dt>Acesso ao painel</dt>
-            <dd>{{ u.ativo ? 'Liberado' : 'Bloqueado (não consegue entrar)' }}</dd>
-          </div>
-        </dl>
       </section>
+
+      <dl class="usuario-ficha__detalhes">
+        <div class="dado">
+          <dt class="dado__rotulo">Cadastrado em</dt>
+          <dd class="dado__valor">{{ u.createdAt | date: 'dd/MM/yyyy' }}</dd>
+        </div>
+        <div class="dado">
+          <dt class="dado__rotulo">Acesso ao painel</dt>
+          <dd class="dado__valor">{{ acessoAoPainel() }}</dd>
+        </div>
+      </dl>
     }
 
     @if (data.ehVoce) {
-      <p class="usuario-ficha__dica">
-        <mat-icon>info</mat-icon>
+      <p class="dialogo__texto-suave">
         Para trocar a sua própria senha, use "Meu perfil" — lá é exigida a senha atual.
       </p>
     }
   </mat-dialog-content>
 
-  <mat-dialog-actions class="usuario-ficha__acoes">
+  <mat-dialog-actions class="dialogo__acoes">
     <button mat-stroked-button type="button" [disabled]="data.ehVoce" (click)="resetarSenha()">
-      <mat-icon>lock_reset</mat-icon>
       Resetar senha
     </button>
-    <button mat-flat-button color="primary" type="button" (click)="iniciarEdicao()">
-      <mat-icon>edit</mat-icon>
-      Editar
-    </button>
+    <button mat-flat-button type="button" (click)="iniciarEdicao()">Editar</button>
   </mat-dialog-actions>
 } @else {
   <!-- EDIÇÃO -->
-  <form [formGroup]="form" (ngSubmit)="salvar()">
-    <mat-dialog-content class="usuario-ficha__conteudo">
+  <form [formGroup]="form" (ngSubmit)="salvar()" class="dialogo__form">
+    <mat-dialog-content class="dialogo__corpo">
+      <p class="usuario-ficha__editando">
+        {{ usuario().nome }}
+        @if (data.ehVoce) {
+          (você)
+        }
+      </p>
+
       @if (erro(); as msg) {
         <p class="mensagem-erro" role="alert">{{ msg }}</p>
       }
 
-      <section class="usuario-ficha__cartao usuario-ficha__cartao--form etiqueta">
-        <mat-form-field appearance="outline">
-          <mat-label>Nome</mat-label>
-          <input matInput formControlName="nome" maxlength="150" />
-          @if (form.controls.nome.hasError('required')) {
-            <mat-error>Informe o nome.</mat-error>
-          } @else if (form.controls.nome.hasError('maxlength')) {
-            <mat-error>Máximo de 150 caracteres.</mat-error>
-          }
-        </mat-form-field>
-
-        <mat-form-field appearance="outline">
-          <mat-label>Email</mat-label>
-          <input matInput type="email" formControlName="email" maxlength="255" />
-          @if (form.controls.email.hasError('required')) {
-            <mat-error>Informe o email.</mat-error>
-          } @else if (form.controls.email.hasError('email')) {
-            <mat-error>Email inválido.</mat-error>
-          }
-        </mat-form-field>
-
-        <mat-form-field appearance="outline">
-          <mat-label>Perfil de acesso</mat-label>
-          <mat-select formControlName="perfil">
-            @for (p of perfis; track p) {
-              <mat-option [value]="p">{{ rotulosPerfil[p] }}</mat-option>
+      <div class="usuario-ficha__campos">
+        <div class="campo">
+          <label class="campo__rotulo" for="usuario-ficha-nome">Nome</label>
+          <mat-form-field appearance="outline">
+            <input matInput id="usuario-ficha-nome" formControlName="nome" maxlength="150" />
+            @if (form.controls.nome.hasError('required')) {
+              <mat-error>Informe o nome.</mat-error>
+            } @else if (form.controls.nome.hasError('maxlength')) {
+              <mat-error>Máximo de 150 caracteres.</mat-error>
             }
-          </mat-select>
-          <mat-hint>
+          </mat-form-field>
+        </div>
+
+        <div class="campo">
+          <label class="campo__rotulo" for="usuario-ficha-email">Email</label>
+          <mat-form-field appearance="outline">
+            <input
+              matInput
+              id="usuario-ficha-email"
+              type="email"
+              formControlName="email"
+              maxlength="255"
+            />
+            @if (form.controls.email.hasError('required')) {
+              <mat-error>Informe o email.</mat-error>
+            } @else if (form.controls.email.hasError('email')) {
+              <mat-error>Email inválido.</mat-error>
+            }
+          </mat-form-field>
+        </div>
+
+        <div class="campo">
+          <span class="campo__rotulo" id="usuario-ficha-rotulo-perfil">Perfil</span>
+          <mat-form-field appearance="outline">
+            <mat-select formControlName="perfil" aria-labelledby="usuario-ficha-rotulo-perfil">
+              @for (p of perfis; track p) {
+                <mat-option [value]="p">{{ rotulosPerfil[p] }}</mat-option>
+              }
+            </mat-select>
+            <!-- Só explica o campo travado na própria conta. -->
+            @if (data.ehVoce) {
+              <mat-hint>Você não pode alterar o próprio perfil.</mat-hint>
+            }
+          </mat-form-field>
+        </div>
+
+        <div class="usuario-ficha__ativo">
+          <mat-checkbox formControlName="ativo" aria-describedby="usuario-ficha-dica-ativo">
+            Ativo
+          </mat-checkbox>
+          <span class="usuario-ficha__dica" id="usuario-ficha-dica-ativo">
             {{
               data.ehVoce
-                ? 'Você não pode alterar o próprio perfil'
-                : 'Administrador também gerencia funcionários'
+                ? 'Você não pode desativar a própria conta.'
+                : 'Quando ativo, pode acessar o painel com o perfil selecionado.'
             }}
-          </mat-hint>
-        </mat-form-field>
-
-        <div class="usuario-ficha__checkbox">
-          <mat-checkbox formControlName="ativo">Funcionário ativo (permite login)</mat-checkbox>
-          @if (data.ehVoce) {
-            <span class="usuario-ficha__hint">Você não pode desativar a própria conta.</span>
-          }
+          </span>
         </div>
-      </section>
+      </div>
     </mat-dialog-content>
 
-    <mat-dialog-actions class="usuario-ficha__acoes usuario-ficha__acoes--edicao">
+    <mat-dialog-actions class="dialogo__acoes">
       <button
-        mat-flat-button
+        mat-stroked-button
         type="button"
-        class="botao-perigo usuario-ficha__excluir"
+        class="botao-perigo-contorno dialogo__acao-isolada"
         [disabled]="salvando() || excluindo() || data.ehVoce"
         (click)="confirmarExclusao()"
       >
-        <mat-icon>delete</mat-icon>
         {{ excluindo() ? 'Excluindo...' : 'Excluir' }}
       </button>
       <button
         mat-stroked-button
         type="button"
+        class="botao-neutro"
         [disabled]="salvando() || excluindo()"
         (click)="cancelarEdicao()"
       >
         Cancelar
       </button>
-      <button
-        mat-flat-button
-        color="primary"
-        type="submit"
-        [disabled]="salvando() || excluindo()"
-      >
+      <button mat-flat-button type="submit" [disabled]="salvando() || excluindo()">
         @if (salvando()) {
           <mat-progress-spinner mode="indeterminate" diameter="20" />
         } @else {

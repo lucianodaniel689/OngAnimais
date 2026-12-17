@@ -1,96 +1,159 @@
+// Cartão do "mural" (design do Figma "Home lúdica", 368 × 360 no desktop): papel com borda fina e
+// cantos de 13px, 14px de respiro, retrato de 338 × 205 com cantos de 7px, etiqueta numerada
+// inclinada (−6°) no canto da foto e o perfil com 8px de recuo.
+:host {
+  display: block;
+  height: 100%;
+}
+
 .animal-card {
+  position: relative;
   display: flex;
   flex-direction: column;
+  gap: 12px;
   height: 100%;
-  overflow: hidden;
-  // `.etiqueta` cuida da animação de hover, mas não do cursor — ela também é usada em
-  // cards não-clicáveis (ex.: "Formas de ajudar" na home), então o pointer fica aqui,
-  // específico do card que realmente é um botão (`role="button"` no template).
+  padding: 14px;
+  border: 1px solid var(--cor-borda);
+  border-radius: 13px;
+  background-color: var(--cor-superficie);
+  container-type: inline-size;
   cursor: pointer;
+  transition:
+    transform var(--transicao-media),
+    box-shadow var(--transicao-media);
 }
 
-.animal-card__midia {
-  position: relative;
+.animal-card:hover,
+.animal-card:focus-visible {
+  transform: translateY(-3px);
+  box-shadow: var(--sombra-md);
 }
 
-.animal-card__midia img {
-  aspect-ratio: 4 / 3;
-  object-fit: cover;
-  width: 100%;
-}
-
-.animal-card__status {
+// Ao subir 3px, a borda de baixo sai de baixo do cursor e o cartão "tremeria" (mesmo caso dos
+// botões em `_base.scss`): esta faixa invisível cobre o vão e mantém o hover.
+.animal-card:hover::after {
+  content: '';
   position: absolute;
-  top: var(--esp-2);
-  left: var(--esp-2);
+  left: 0;
+  right: 0;
+  bottom: -3px;
+  height: 3px;
 }
 
-.animal-card__conteudo {
-  flex: 1 0 auto;
-  padding-top: var(--esp-3);
+.animal-card:focus-visible {
+  outline: 2px solid var(--cor-primaria);
+  outline-offset: 3px;
 }
 
-.animal-card__cabecalho {
+.animal-card__foto {
+  display: block;
+  width: 100%;
+  aspect-ratio: 338 / 205;
+  border-radius: 7px;
+  object-fit: cover;
+  object-position: center 35%;
+}
+
+// Etiqueta "01" de 50 × 31, inclinada, sobre o canto da foto.
+.animal-card__numero {
+  position: absolute;
+  top: 19px;
+  left: 24px;
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--esp-2);
+  align-items: center;
+  justify-content: center;
+  width: 50px;
+  height: 31px;
+  border-radius: 4px;
+  background-color: var(--cor-primaria-clara);
+  color: var(--cor-texto);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 16px;
+  letter-spacing: 1.5px;
+  transform: rotate(-6deg);
 }
 
+.animal-card__numero[data-tom='2'] {
+  background-color: var(--cor-realce);
+}
+
+.animal-card__numero[data-tom='3'] {
+  background-color: var(--cor-cartao-3);
+}
+
+.animal-card__perfil {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  padding: 0 8px 1px;
+}
+
+// 33px no cartão de 368px do design; acompanha cartões mais estreitos (grade de /adotar).
 .animal-card__nome {
   margin: 0;
-  font-family: var(--fonte-titulo);
-  font-size: var(--texto-lg);
-  font-weight: var(--peso-semibold);
-}
-
-// Único ponto do card que usa a fonte mono — reforça o motivo de "carimbo"
-// sem aplicar em texto corrido (ver seção "Sistema de design" no CLAUDE.md).
-.animal-card__idade {
-  flex-shrink: 0;
-  font-family: var(--fonte-mono);
-  font-size: var(--texto-xs);
-  padding: 2px var(--esp-2);
-  border-radius: var(--raio-full);
-  background-color: var(--cor-primaria-clara);
-  color: var(--cor-primaria-escura);
-  white-space: nowrap;
+  font-family: var(--fonte-serifa);
+  font-size: clamp(26px, 9cqi, 33px);
+  font-weight: 700;
+  line-height: 1.24;
+  overflow-wrap: anywhere;
 }
 
 .animal-card__meta {
-  margin: var(--esp-1) 0 0;
+  margin: 0;
+  color: var(--cor-primaria);
   font-size: var(--texto-sm);
-  color: var(--cor-texto-suave);
+  font-weight: 800;
+  line-height: 18px;
 }
 
 .animal-card__descricao {
-  margin: var(--esp-2) 0 0;
-  font-size: var(--texto-sm);
   display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--texto-md);
+  line-height: 22px;
   -webkit-line-clamp: 2;
   line-clamp: 2;
   -webkit-box-orient: vertical;
-  overflow: hidden;
 }
 
-// Só um indicativo visual de que o card é clicável — não é um elemento
-// interativo próprio (o `mat-card` inteiro já é o botão/link).
+// "Conhecer {nome} →": mesmo visual da ação das fichas do carrossel. Fica no pé do cartão
+// (`margin-top: auto`), alinhado entre cartões da mesma linha mesmo com descrições de tamanhos
+// diferentes; a seta anda um pouco no hover/foco do cartão.
 .animal-card__acao {
-  display: flex;
-  align-items: center;
-  gap: var(--esp-1);
-  color: var(--cor-primaria-escura);
-  font-weight: var(--peso-medio);
+  margin-top: auto;
+  padding-top: 7px;
+  color: var(--cor-link);
   font-size: var(--texto-sm);
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
 }
 
-.animal-card__acao mat-icon {
-  font-size: 1.1rem;
-  width: 1.1rem;
-  height: 1.1rem;
+.animal-card__seta {
+  display: inline-block;
+  margin-left: 6px;
   transition: transform var(--transicao-rapida);
 }
 
-.animal-card:hover .animal-card__acao mat-icon {
+.animal-card:hover .animal-card__seta,
+.animal-card:focus-visible .animal-card__seta {
   transform: translateX(3px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animal-card {
+    transition: none;
+  }
+
+  .animal-card:hover,
+  .animal-card:focus-visible,
+  .animal-card:hover .animal-card__seta,
+  .animal-card:focus-visible .animal-card__seta {
+    transform: none;
+  }
 }

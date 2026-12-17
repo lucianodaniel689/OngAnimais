@@ -1,203 +1,238 @@
-<div class="pagina">
-  <header class="pagina-cabecalho">
-    <div>
-      <h1>Animais cadastrados</h1>
-      <p class="instrucao-toque">
-        <mat-icon>touch_app</mat-icon>
-        Toque em um animal da lista para ver e editar a ficha completa.
-      </p>
-    </div>
-    <a mat-flat-button color="primary" routerLink="/admin/animais/novo">
-      <mat-icon>add</mat-icon>
-      Cadastrar animal
-    </a>
-  </header>
+<!-- "Animais cadastrados" (design do Figma): cabeçalho com o botão de cadastrar, filtros com
+     rótulo acima (no celular: busca + botão "Filtros"), resumo dos filtros ativos e a lista —
+     tabela no desktop, cartões no celular — com paginação no rodapé. -->
+<header class="lista-cabecalho">
+  <div>
+    <h1 class="lista-cabecalho__titulo">Animais cadastrados</h1>
+  </div>
+  <a mat-flat-button class="botao-cta lista-cabecalho__acao" routerLink="/admin/animais/novo">+ Cadastrar animal</a>
+</header>
 
-  <mat-card appearance="outlined" class="card-conteudo">
-    @if (mobile()) {
-      <button
-        mat-stroked-button
-        type="button"
-        class="filtros-toggle"
-        [attr.aria-expanded]="filtrosAbertos()"
-        (click)="filtrosAbertos.set(!filtrosAbertos())"
-      >
-        <mat-icon>{{ filtrosAbertos() ? 'expand_less' : 'filter_list' }}</mat-icon>
-        Filtros
-      </button>
-    }
+<form [formGroup]="filtros" class="lista-filtros" (submit)="$event.preventDefault()">
+  <div class="campo lista-filtros__busca">
+    <label class="campo__rotulo lista-filtros__rotulo-desktop" [for]="idBusca">Nome</label>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-icon matPrefix aria-hidden="true">search</mat-icon>
+      <input
+        matInput
+        [id]="idBusca"
+        formControlName="busca"
+        placeholder="Buscar por nome"
+        aria-label="Buscar por nome"
+      />
+    </mat-form-field>
+  </div>
 
-    @if (!mobile() || filtrosAbertos()) {
-    <form [formGroup]="filtros" class="filtros animal-lista__filtros">
-      <mat-form-field appearance="outline">
-        <mat-label>Buscar por nome</mat-label>
-        <mat-icon matPrefix>search</mat-icon>
-        <input matInput formControlName="busca" placeholder="Ex: Thor" />
-      </mat-form-field>
+  @if (mobile()) {
+    <button
+      type="button"
+      class="lista-filtros__abrir"
+      [class.lista-filtros__abrir--ativo]="qtdFiltrosAtivos() > 0"
+      [attr.aria-expanded]="filtrosAbertos()"
+      (click)="filtrosAbertos.set(!filtrosAbertos())"
+    >
+      <mat-icon aria-hidden="true">tune</mat-icon>
+      Filtros{{ qtdFiltrosAtivos() ? ' (' + qtdFiltrosAtivos() + ')' : '' }}
+    </button>
+  }
 
-      <mat-form-field appearance="outline">
-        <mat-label>Espécie</mat-label>
-        <mat-select formControlName="especie">
+  @if (!mobile() || filtrosAbertos()) {
+    <div class="campo" [class.campo--ativo]="filtros.controls.especie.value">
+      <span class="campo__rotulo" id="rotulo-especie">Espécie</span>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-select formControlName="especie" placeholder="Todas" aria-labelledby="rotulo-especie">
           <mat-option [value]="null">Todas</mat-option>
           @for (e of especies; track e) {
             <mat-option [value]="e">{{ rotuloEspecie[e] }}</mat-option>
           }
         </mat-select>
       </mat-form-field>
+    </div>
 
-      <mat-form-field appearance="outline">
-        <mat-label>Status</mat-label>
-        <mat-select formControlName="status">
+    <div class="campo" [class.campo--ativo]="filtros.controls.status.value">
+      <span class="campo__rotulo" id="rotulo-status">Status</span>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-select formControlName="status" placeholder="Todos" aria-labelledby="rotulo-status">
           <mat-option [value]="null">Todos</mat-option>
           @for (s of statusOpcoes; track s) {
             <mat-option [value]="s">{{ rotuloStatus[s] }}</mat-option>
           }
         </mat-select>
       </mat-form-field>
-
-      <mat-form-field appearance="outline">
-        <mat-label>Situação</mat-label>
-        <mat-select formControlName="ativo">
-          <mat-option [value]="null">Todas</mat-option>
-          <mat-option [value]="true">Ativos</mat-option>
-          <mat-option [value]="false">Inativos</mat-option>
-        </mat-select>
-      </mat-form-field>
-
-      <button mat-stroked-button type="button" (click)="limparFiltros()">
-        <mat-icon>filter_alt_off</mat-icon>
-        Limpar
-      </button>
-    </form>
-    }
-
-    <div class="tabela-wrapper">
-      @if (carregando()) {
-        <app-loading />
-      } @else if (erro()) {
-        <p class="mensagem-erro" role="alert">{{ erro() }}</p>
-      } @else if (semResultados()) {
-        <p class="estado-vazio">Nenhum animal encontrado com esses filtros.</p>
-      } @else {
-        <table
-          mat-table
-          [dataSource]="animais()"
-          matSort
-          [matSortActive]="ordenarPor()"
-          [matSortDirection]="descendente() ? 'desc' : 'asc'"
-          (matSortChange)="aoOrdenar($event)"
-          class="animal-lista__tabela tabela-clicavel"
-        >
-          <ng-container matColumnDef="foto">
-            <th mat-header-cell *matHeaderCellDef aria-label="Foto"></th>
-            <td mat-cell *matCellDef="let a">
-              @if (a.fotoPrincipalUrl) {
-                <img
-                  class="animal-lista__miniatura"
-                  [appFoto]="a.fotoPrincipalUrl"
-            [larguras]="a.fotoPrincipalLarguras"
-            sizes="48px"
-                  [alt]="'Foto de ' + a.nome"
-                  loading="lazy"
-                />
-              } @else {
-                <div class="animal-lista__miniatura animal-lista__miniatura--vazia" aria-hidden="true">
-                  <mat-icon>pets</mat-icon>
-                </div>
-              }
-            </td>
-          </ng-container>
-
-          <ng-container matColumnDef="nome">
-            <th mat-header-cell *matHeaderCellDef mat-sort-header>Nome</th>
-            <td mat-cell *matCellDef="let a">
-              <a
-                class="animal-lista__link-ficha"
-                [routerLink]="['/admin/animais', a.id]"
-                matTooltip="Abrir ficha completa"
-                (click)="$event.stopPropagation()"
-              >
-                {{ a.nome }}
-              </a>
-              @if (a.candidaturasPendentes > 0) {
-                <a
-                  class="animal-lista__pendentes"
-                  [routerLink]="['/admin/animais', a.id]"
-                  [queryParams]="{ aba: 'candidaturas' }"
-                  [matTooltip]="
-                    a.candidaturasPendentes +
-                    ' candidatura' + (a.candidaturasPendentes > 1 ? 's' : '') +
-                    ' de adoção pendente' + (a.candidaturasPendentes > 1 ? 's' : '')
-                  "
-                  (click)="$event.stopPropagation()"
-                >
-                  <mat-icon>volunteer_activism</mat-icon>
-                  {{ a.candidaturasPendentes }}
-                </a>
-              }
-            </td>
-          </ng-container>
-
-          <ng-container matColumnDef="especie">
-            <th mat-header-cell *matHeaderCellDef mat-sort-header>Espécie</th>
-            <td mat-cell *matCellDef="let a">{{ especieRotulo(a.especie) }}</td>
-          </ng-container>
-
-          <ng-container matColumnDef="sexo">
-            <th mat-header-cell *matHeaderCellDef>Sexo</th>
-            <td mat-cell *matCellDef="let a">{{ sexoRotulo(a.sexo) }}</td>
-          </ng-container>
-
-          <ng-container matColumnDef="porte">
-            <th mat-header-cell *matHeaderCellDef>Porte</th>
-            <td mat-cell *matCellDef="let a">{{ porteRotulo(a.porte) }}</td>
-          </ng-container>
-
-          <ng-container matColumnDef="status">
-            <th mat-header-cell *matHeaderCellDef mat-sort-header>Status</th>
-            <td mat-cell *matCellDef="let a">
-              @if (a.status) {
-                <app-status-animal-badge [status]="a.status" />
-              }
-            </td>
-          </ng-container>
-
-          <ng-container matColumnDef="dataCadastro">
-            <th mat-header-cell *matHeaderCellDef mat-sort-header>Cadastrado em</th>
-            <td mat-cell *matCellDef="let a">{{ a.dataCadastro | date: 'dd/MM/yyyy' }}</td>
-          </ng-container>
-
-          <ng-container matColumnDef="ativo">
-            <th mat-header-cell *matHeaderCellDef>Situação</th>
-            <td mat-cell *matCellDef="let a">
-              <mat-icon
-                [class.animal-lista__ativo]="a.ativo"
-                [class.animal-lista__inativo]="!a.ativo"
-                [matTooltip]="a.ativo ? 'Ativo' : 'Inativo'"
-              >
-                {{ a.ativo ? 'check_circle' : 'cancel' }}
-              </mat-icon>
-            </td>
-          </ng-container>
-
-          <tr mat-header-row *matHeaderRowDef="colunas()"></tr>
-          <tr
-            mat-row
-            *matRowDef="let row; columns: colunas()"
-            (click)="abrirFicha(row.id)"
-          ></tr>
-        </table>
-      }
     </div>
 
-    <mat-paginator
-      [hidePageSize]="mobile()"
-      [length]="total()"
-      [pageSize]="tamanhoPagina()"
-      [pageIndex]="pagina() - 1"
-      [pageSizeOptions]="tamanhosPagina"
-      (page)="aoPaginar($event)"
-      aria-label="Selecionar página"
+    <div class="campo" [class.campo--ativo]="filtros.controls.ativo.value !== null">
+      <span class="campo__rotulo" id="rotulo-situacao">Situação</span>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-select formControlName="ativo" placeholder="Todas" aria-labelledby="rotulo-situacao">
+          <mat-option [value]="null">Todas</mat-option>
+          <mat-option [value]="true">Ativo</mat-option>
+          <mat-option [value]="false">Inativo</mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    <button type="button" class="lista-filtros__limpar" (click)="limparFiltros()">Limpar</button>
+  }
+</form>
+
+@if (resumoFiltros(); as resumo) {
+  <p class="lista-resumo" aria-live="polite">
+    <span class="lista-resumo__filtros">{{ resumo }}</span>
+    <span class="lista-resumo__total">{{ total() === 1 ? '1 resultado' : total() + ' resultados' }}</span>
+  </p>
+}
+
+<section class="lista-conteudo" [class.lista]="!mobile()" aria-label="Animais">
+  @if (carregando()) {
+    <app-loading />
+  } @else if (erro()) {
+    <p class="mensagem-erro lista-conteudo__erro" role="alert">{{ erro() }}</p>
+  } @else if (!mobile()) {
+    <table class="lista-tabela">
+      <thead>
+        <tr>
+          <th [attr.aria-sort]="ordenacao.ariaSort('nome')">
+            <button type="button" class="lista-ordenar" [class.lista-ordenar--ativa]="ordenacao.coluna() === 'nome'" (click)="ordenar('nome')">
+              Nome<mat-icon aria-hidden="true">{{ ordenacao.icone('nome') }}</mat-icon>
+            </button>
+          </th>
+          <th [attr.aria-sort]="ordenacao.ariaSort('especie')">
+            <button type="button" class="lista-ordenar" [class.lista-ordenar--ativa]="ordenacao.coluna() === 'especie'" (click)="ordenar('especie')">
+              Espécie<mat-icon aria-hidden="true">{{ ordenacao.icone('especie') }}</mat-icon>
+            </button>
+          </th>
+          <th>Sexo</th>
+          <th>Porte</th>
+          <th [attr.aria-sort]="ordenacao.ariaSort('status')">
+            <button type="button" class="lista-ordenar" [class.lista-ordenar--ativa]="ordenacao.coluna() === 'status'" (click)="ordenar('status')">
+              Status<mat-icon aria-hidden="true">{{ ordenacao.icone('status') }}</mat-icon>
+            </button>
+          </th>
+          <th [attr.aria-sort]="ordenacao.ariaSort('dataCadastro')">
+            <button type="button" class="lista-ordenar" [class.lista-ordenar--ativa]="ordenacao.coluna() === 'dataCadastro'" (click)="ordenar('dataCadastro')">
+              Cadastrado em<mat-icon aria-hidden="true">{{ ordenacao.icone('dataCadastro') }}</mat-icon>
+            </button>
+          </th>
+          <th>Situação</th>
+          <th><span class="sr-only">Abrir ficha</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (a of animais(); track a.id) {
+          <tr [class.lista-tabela__linha--inativa]="!a.ativo" (click)="abrirFicha(a.id)">
+            <td>
+              <div class="lista-principal">
+                <ng-container *ngTemplateOutlet="foto; context: { $implicit: a }" />
+                <div class="lista-principal__texto">
+                  <!-- Link de verdade (teclado/leitor de tela); o clique na linha também abre. -->
+                  <a class="lista-principal__nome" [routerLink]="['/admin/animais', a.id]" (click)="$event.stopPropagation()">
+                    {{ a.nome }}
+                  </a>
+                  <ng-container *ngTemplateOutlet="candidaturas; context: { $implicit: a }" />
+                </div>
+              </div>
+            </td>
+            <td>{{ especieRotulo(a.especie) }}</td>
+            <td>{{ sexoRotulo(a.sexo) }}</td>
+            <td>{{ porteRotulo(a.porte) }}</td>
+            <td>
+              @if (a.status) {
+                <app-status-animal-badge [status]="a.status" [ponto]="true" />
+              }
+            </td>
+            <td>{{ a.dataCadastro | date: 'dd/MM/yyyy' }}</td>
+            <td [class.animal-lista__inativo]="!a.ativo">{{ a.ativo ? 'Ativo' : 'Inativo' }}</td>
+            <td><mat-icon class="lista-tabela__seta" aria-hidden="true">chevron_right</mat-icon></td>
+          </tr>
+        } @empty {
+          <tr class="lista-tabela__linha-vazia">
+            <td colspan="8"><ng-container *ngTemplateOutlet="vazio" /></td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  } @else {
+    <!-- Celular: um cartão por animal. -->
+    @for (a of animais(); track a.id) {
+      <a
+        class="lista-cartao"
+        [class.lista-cartao--inativo]="!a.ativo"
+        [routerLink]="['/admin/animais', a.id]"
+      >
+        <ng-container *ngTemplateOutlet="foto; context: { $implicit: a }" />
+        <span class="lista-cartao__texto">
+          <span class="lista-cartao__topo">
+            <strong>{{ a.nome }}</strong>
+            <span class="lista-cartao__lateral">{{ a.ativo ? 'Ativo' : 'Inativo' }}</span>
+          </span>
+          <span class="lista-cartao__meta">
+            {{ especieRotulo(a.especie) }} · {{ sexoRotulo(a.sexo) }} · {{ porteRotulo(a.porte) }}
+          </span>
+          <span class="lista-cartao__selos">
+            @if (a.status) {
+              <app-status-animal-badge [status]="a.status" [ponto]="true" />
+            }
+            @if ((a.candidaturasPendentes ?? 0) > 0) {
+              <span class="animal-lista__candidaturas">{{ rotuloCandidaturas(a) }}</span>
+            }
+          </span>
+        </span>
+        <mat-icon class="lista-tabela__seta" aria-hidden="true">chevron_right</mat-icon>
+      </a>
+    } @empty {
+      <div class="lista lista-cartao-vazio"><ng-container *ngTemplateOutlet="vazio" /></div>
+    }
+  }
+
+  @if (!carregando() && !erro()) {
+    <app-paginacao
+      class="lista-conteudo__paginacao"
+      [pagina]="pagina()"
+      [tamanhoPagina]="tamanhoPagina()"
+      [total]="total()"
+      [tamanhos]="tamanhosPagina"
+      (mudou)="aoPaginar($event)"
     />
-  </mat-card>
-</div>
+  }
+</section>
+
+<!-- Miniatura redonda da foto principal (já vem na listagem, sem chamada extra). -->
+<ng-template #foto let-a>
+  @if (a.fotoPrincipalUrl) {
+    <img
+      class="lista-miniatura"
+      [appFoto]="a.fotoPrincipalUrl"
+      [larguras]="a.fotoPrincipalLarguras"
+      sizes="48px"
+      alt=""
+      loading="lazy"
+    />
+  } @else {
+    <span class="lista-miniatura lista-miniatura--vazia" aria-hidden="true">
+      <mat-icon>pets</mat-icon>
+    </span>
+  }
+</ng-template>
+
+<!-- "3 candidaturas" pendentes — link para a aba Candidaturas da ficha. -->
+<ng-template #candidaturas let-a>
+  @if ((a.candidaturasPendentes ?? 0) > 0) {
+    <a
+      class="animal-lista__candidaturas"
+      [routerLink]="['/admin/animais', a.id]"
+      [queryParams]="{ aba: 'candidaturas' }"
+      (click)="$event.stopPropagation()"
+    >
+      {{ rotuloCandidaturas(a) }}
+    </a>
+  }
+</ng-template>
+
+<ng-template #vazio>
+  <div class="lista-vazia">
+    <span class="lista-vazia__icone" aria-hidden="true"><mat-icon>search_off</mat-icon></span>
+    <p>Nenhum animal encontrado com esses filtros.</p>
+    <button mat-stroked-button type="button" (click)="limparFiltros()">Limpar filtros</button>
+  </div>
+</ng-template>

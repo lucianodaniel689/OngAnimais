@@ -1,9 +1,7 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
-import { Router, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { catchError, forkJoin, map, of } from 'rxjs';
-import { MatCardModule } from '@angular/material/card';
-import { MatTableModule } from '@angular/material/table';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import {
@@ -15,9 +13,17 @@ import {
   UsuarioService,
 } from '@app/core/api';
 import { AuthService } from '@app/core/auth/auth.service';
-import { LoadingComponent, StatTileComponent } from '@app/shared/components';
+import {
+  FotoResponsivaDirective,
+  LoadingComponent,
+  StatTileComponent,
+} from '@app/shared/components';
 
-/** Página inicial do painel administrativo: KPIs e solicitações de adoção pendentes. */
+/**
+ * Página inicial do painel (design do Figma "Dashboard"): saudação, cartões de número (KPIs que
+ * abrem a lista já filtrada) e as solicitações de adoção pendentes — até 5, com a foto do animal,
+ * cada linha levando à ficha da candidatura.
+ */
 @Component({
   selector: 'app-dashboard',
   standalone: true,
@@ -25,12 +31,11 @@ import { LoadingComponent, StatTileComponent } from '@app/shared/components';
   imports: [
     RouterLink,
     DatePipe,
-    MatCardModule,
-    MatTableModule,
     MatButtonModule,
     MatIconModule,
     StatTileComponent,
     LoadingComponent,
+    FotoResponsivaDirective,
   ],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.scss',
@@ -40,9 +45,10 @@ export class DashboardComponent {
   private adocaoService = inject(AdocaoService);
   private usuarioService = inject(UsuarioService);
   private auth = inject(AuthService);
-  private router = inject(Router);
 
   readonly usuario = this.auth.usuario;
+  /** "Ana" de "Ana Souza" — a saudação usa só o primeiro nome. */
+  readonly primeiroNome = computed(() => this.usuario()?.nome?.trim().split(/\s+/)[0] ?? '');
   /** KPI de funcionários só aparece para Admin (o GET /api/usuario responde 404 para Comum). */
   readonly ehAdmin = this.auth.ehAdmin;
 
@@ -57,8 +63,6 @@ export class DashboardComponent {
 
   readonly adocoesPendentesPreview = signal<AdocaoRespostaDto[]>([]);
   readonly carregandoPendentes = signal(true);
-  /** Duas colunas (animal + adotante numa só) para a prévia caber no celular. */
-  readonly colunasPendentes = ['animal', 'dataSolicitacao'];
 
   // Query params dos tiles: clicar num KPI abre a lista de destino já com o
   // mesmo filtro que gerou o número (as listas leem esses params ao iniciar).
@@ -68,16 +72,6 @@ export class DashboardComponent {
 
   constructor() {
     this.carregarKpis();
-  }
-
-  /**
-   * Linha da prévia clicada → ficha da candidatura, onde fica "Alterar status" (mesmo
-   * destino do clique na lista de adoções).
-   */
-  abrirCandidatura(id: number | undefined): void {
-    if (id) {
-      this.router.navigate(['/admin/adocoes', id]);
-    }
   }
 
   private carregarKpis(): void {

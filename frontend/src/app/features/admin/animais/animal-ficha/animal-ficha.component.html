@@ -1,301 +1,348 @@
+<!-- Ficha do animal (design do Figma "Ficha do animal"): link de volta, etiqueta de identidade
+     (leitura ou edição in-place), abas próprias e o painel da aba. Criação: só o formulário. -->
 <div class="animal-ficha">
-  <header class="animal-ficha__topo">
-    <a mat-icon-button routerLink="/admin/animais" aria-label="Voltar">
-      <mat-icon>arrow_back</mat-icon>
-    </a>
-    <h1>{{ criando() ? 'Cadastrar animal' : 'Ficha do animal' }}</h1>
-  </header>
+  <a class="ficha-voltar" routerLink="/admin/animais">
+    <mat-icon aria-hidden="true">arrow_back</mat-icon>Animais cadastrados
+  </a>
+  @if (!criando()) {
+    <h1 class="cdk-visually-hidden">Ficha do animal</h1>
+  }
 
   @if (carregando()) {
     <app-loading />
   } @else if (erro()) {
     <p class="mensagem-erro" role="alert">{{ erro() }}</p>
   } @else if (criando()) {
-    <!-- Criação: só o formulário — as abas precisam de um animal salvo. -->
-    <mat-card appearance="outlined" class="animal-ficha__card animal-ficha__card--form">
+    <!-- Criação (design do Figma "Cadastrar animal" — o modelo dos formulários do painel): só o
+         formulário, porque as abas precisam de um animal salvo. -->
+    <div class="formulario__cabecalho">
+      <h1 class="formulario__titulo">Cadastrar animal</h1>
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="enviar()" class="formulario__cartao" novalidate>
+      @if (salvando()) {
+        <p class="formulario__aviso" role="status">
+          <mat-icon aria-hidden="true">lock</mat-icon>Salvando cadastro. Aguarde para continuar.
+        </p>
+      } @else if (camposComErro() > 0) {
+        <p class="formulario__erros" role="alert">
+          <mat-icon aria-hidden="true">error</mat-icon>
+          {{ camposComErro() === 1 ? 'Confira o campo destacado' : 'Confira os ' + camposComErro() + ' campos destacados' }}
+        </p>
+      }
       @if (erroForm(); as msg) {
-        <p class="mensagem-erro" role="alert">{{ msg }}</p>
+        <p class="formulario__erros" role="alert">
+          <mat-icon aria-hidden="true">error</mat-icon>{{ msg }}
+        </p>
       }
 
-      <form [formGroup]="form" (ngSubmit)="enviar()" class="animal-ficha__form-criacao">
-        <p class="animal-ficha__intro">
-          Preencha os dados básicos abaixo — leva menos de um minuto. Fotos, vacinas e outros
-          detalhes você adiciona depois, direto na ficha do animal.
-        </p>
-
-        <section class="animal-ficha__secao">
-          <h3 class="animal-ficha__secao-titulo">
-            <mat-icon>badge</mat-icon>
-            1. Quem é o animal
-          </h3>
-          <div class="animal-ficha__grade-campos">
-            <mat-form-field appearance="outline" class="animal-ficha__span-2">
-              <mat-label>Nome</mat-label>
-              <input matInput formControlName="nome" maxlength="150" placeholder="Ex: Thor" />
+      <section class="formulario__secao" aria-labelledby="cadastro-secao-1">
+        <h2 class="formulario__secao-titulo" id="cadastro-secao-1">
+          <span class="formulario__numero" aria-hidden="true">1</span>Quem é o animal
+        </h2>
+        <p class="formulario__obrigatorios">* Campos obrigatórios</p>
+        <div class="formulario__campos">
+          <div class="campo formulario__inteiro">
+            <label class="campo__rotulo" for="cadastro-nome">
+              Nome<span class="campo__obrigatorio" aria-hidden="true">*</span>
+            </label>
+            <mat-form-field appearance="outline">
+              <input
+                matInput
+                id="cadastro-nome"
+                formControlName="nome"
+                maxlength="150"
+                placeholder="Nome do animal"
+                required
+              />
               @if (form.controls.nome.hasError('required')) {
                 <mat-error>Informe o nome.</mat-error>
               } @else if (form.controls.nome.hasError('maxlength')) {
                 <mat-error>Máximo de 150 caracteres.</mat-error>
               }
             </mat-form-field>
+          </div>
 
+          <div class="campo">
+            <span class="campo__rotulo" id="cadastro-rotulo-especie">
+              Espécie<span class="campo__obrigatorio" aria-hidden="true">*</span>
+            </span>
             <mat-form-field appearance="outline">
-              <mat-label>Espécie</mat-label>
-              <mat-select formControlName="especie">
+              <mat-select
+                formControlName="especie"
+                placeholder="Selecione a espécie"
+                aria-labelledby="cadastro-rotulo-especie"
+                required
+              >
                 @for (e of especies; track e) {
                   <mat-option [value]="e">{{ rotuloEspecie[e] }}</mat-option>
                 }
               </mat-select>
-              @if (form.controls.especie.hasError('required')) {
-                <mat-error>Selecione a espécie.</mat-error>
-              }
+              <mat-error>Selecione a espécie.</mat-error>
             </mat-form-field>
+          </div>
 
+          <div class="campo">
+            <span class="campo__rotulo" id="cadastro-rotulo-sexo">
+              Sexo<span class="campo__obrigatorio" aria-hidden="true">*</span>
+            </span>
             <mat-form-field appearance="outline">
-              <mat-label>Sexo</mat-label>
-              <mat-select formControlName="sexo">
+              <mat-select
+                formControlName="sexo"
+                placeholder="Selecione o sexo"
+                aria-labelledby="cadastro-rotulo-sexo"
+                required
+              >
                 @for (s of sexos; track s) {
                   <mat-option [value]="s">{{ rotuloSexo[s] }}</mat-option>
                 }
               </mat-select>
-              @if (form.controls.sexo.hasError('required')) {
-                <mat-error>Selecione o sexo.</mat-error>
-              }
+              <mat-error>Selecione o sexo.</mat-error>
             </mat-form-field>
+          </div>
 
+          <div class="campo">
+            <span class="campo__rotulo" id="cadastro-rotulo-porte">
+              Porte<span class="campo__obrigatorio" aria-hidden="true">*</span>
+            </span>
             <mat-form-field appearance="outline">
-              <mat-label>Porte</mat-label>
-              <mat-select formControlName="porte">
+              <mat-select
+                formControlName="porte"
+                placeholder="Selecione o porte"
+                aria-labelledby="cadastro-rotulo-porte"
+                required
+              >
                 @for (p of portes; track p) {
                   <mat-option [value]="p">{{ rotuloPorte[p] }}</mat-option>
                 }
               </mat-select>
-              @if (form.controls.porte.hasError('required')) {
-                <mat-error>Selecione o porte.</mat-error>
-              }
+              <mat-error>Selecione o porte.</mat-error>
             </mat-form-field>
+          </div>
 
+          <div class="campo">
+            <label class="campo__rotulo" for="cadastro-idade">Idade aproximada</label>
             <mat-form-field appearance="outline">
-              <mat-label>Idade aproximada</mat-label>
               <input
                 matInput
+                id="cadastro-idade"
                 formControlName="idadeAproximada"
-                placeholder="Ex: 2 anos"
+                placeholder="Idade, se souber"
                 maxlength="50"
               />
-              <mat-hint>Não precisa ser exato — deixe em branco se não souber.</mat-hint>
               @if (form.controls.idadeAproximada.hasError('maxlength')) {
                 <mat-error>Máximo de 50 caracteres.</mat-error>
               }
             </mat-form-field>
           </div>
-        </section>
+        </div>
+      </section>
 
-        <hr class="etiqueta__separador" />
-
-        <section class="animal-ficha__secao">
-          <h3 class="animal-ficha__secao-titulo">
-            <mat-icon>favorite</mat-icon>
-            2. Saúde e situação
-          </h3>
-          <div class="animal-ficha__grade-campos">
-            <mat-form-field appearance="outline" class="animal-ficha__span-2">
-              <mat-label>Status</mat-label>
-              <mat-select formControlName="status">
+      <section class="formulario__secao" aria-labelledby="cadastro-secao-2">
+        <h2 class="formulario__secao-titulo" id="cadastro-secao-2">
+          <span class="formulario__numero" aria-hidden="true">2</span>Saúde e situação
+        </h2>
+        <div class="formulario__campos">
+          <div class="campo">
+            <span class="campo__rotulo" id="cadastro-rotulo-status">Status</span>
+            <mat-form-field appearance="outline">
+              <mat-select formControlName="status" aria-labelledby="cadastro-rotulo-status">
                 @for (st of statusOpcoes; track st) {
                   <mat-option [value]="st">{{ rotuloStatus[st] }}</mat-option>
                 }
               </mat-select>
-              <mat-hint>
-                "Disponível" é o normal para um cadastro novo — só mude se ele já estiver
-                reservado ou em tratamento.
-              </mat-hint>
             </mat-form-field>
-
-            <div class="animal-ficha__span-2 animal-ficha__saude">
-              <mat-checkbox formControlName="castrado">Castrado</mat-checkbox>
-              <mat-checkbox formControlName="vermifugado">Vermifugado</mat-checkbox>
-            </div>
           </div>
-        </section>
+          <span aria-hidden="true"></span>
 
-        <hr class="etiqueta__separador" />
+          @for (c of cuidadosCadastro; track c.campo) {
+            <div class="campo">
+              <span class="campo__rotulo" [id]="'cadastro-rotulo-' + c.campo">{{ c.rotulo }}</span>
+              <mat-radio-group
+                class="opcoes-caixa"
+                [formControlName]="c.campo"
+                [attr.aria-labelledby]="'cadastro-rotulo-' + c.campo"
+              >
+                <mat-radio-button [value]="true">Sim</mat-radio-button>
+                <mat-radio-button [value]="false">Não</mat-radio-button>
+              </mat-radio-group>
+            </div>
+          }
+        </div>
+      </section>
 
-        <section class="animal-ficha__secao">
-          <h3 class="animal-ficha__secao-titulo">
-            <mat-icon>notes</mat-icon>
-            3. Descrição
-            <span class="animal-ficha__opcional">(opcional)</span>
-          </h3>
+      <section class="formulario__secao" aria-labelledby="cadastro-secao-3">
+        <h2 class="formulario__secao-titulo" id="cadastro-secao-3">
+          <span class="formulario__numero" aria-hidden="true">3</span>Descrição (opcional)
+        </h2>
+        <div class="campo">
           <mat-form-field appearance="outline" class="animal-ficha__campo-descricao">
-            <mat-label>Descrição</mat-label>
             <textarea
               matInput
               formControlName="descricao"
               rows="4"
-              placeholder="Temperamento, cuidados, histórico..."
+              placeholder="Conte um pouco sobre o animal…"
+              aria-labelledby="cadastro-secao-3"
             ></textarea>
-            <mat-hint>Aparece na página pública do animal — ajuda quem pensa em adotar.</mat-hint>
           </mat-form-field>
-        </section>
-
-        <p class="animal-ficha__dica">
-          <mat-icon>photo_camera</mat-icon>
-          As fotos são adicionadas logo depois de salvar, aqui mesmo na ficha.
-        </p>
-
-        <div class="form-acoes animal-ficha__form-acoes">
-          <a mat-stroked-button routerLink="/admin/animais" type="button">Cancelar</a>
-          <button
-            mat-flat-button
-            color="primary"
-            type="submit"
-            [disabled]="salvando()"
-          >
-            @if (salvando()) {
-              <mat-progress-spinner mode="indeterminate" diameter="20" />
-            } @else {
-              Cadastrar e adicionar fotos
-            }
-          </button>
         </div>
-      </form>
-    </mat-card>
+      </section>
+
+      <div class="formulario__acoes">
+        <button
+          mat-stroked-button
+          type="button"
+          class="botao-neutro"
+          routerLink="/admin/animais"
+          [disabled]="salvando()"
+        >
+          Cancelar
+        </button>
+        <button mat-flat-button type="submit" class="formulario__principal" [disabled]="salvando()">
+          @if (salvando()) {
+            <mat-progress-spinner mode="indeterminate" diameter="18" />
+            Salvando...
+          } @else {
+            Cadastrar e adicionar fotos
+          }
+        </button>
+      </div>
+    </form>
   } @else {
     @if (animal(); as a) {
     <!-- Leitura e edição in-place: os campos habilitam no próprio layout da ficha. -->
-    <form [formGroup]="form" (ngSubmit)="enviar()">
+    <form [formGroup]="form" (ngSubmit)="enviar()" class="animal-ficha__corpo">
       @if (editando() && erroForm(); as msg) {
         <p class="mensagem-erro" role="alert">{{ msg }}</p>
       }
 
-      <!-- Cabeçalho de identidade: sempre visível, fora das abas. -->
-      <mat-card appearance="outlined" class="animal-ficha__cabecalho etiqueta">
-        @if (a.fotoPrincipalUrl) {
-          <img
-            class="animal-ficha__foto"
-            [appFoto]="a.fotoPrincipalUrl"
-            [larguras]="a.fotoPrincipalLarguras"
-            sizes="96px"
-            [alt]="'Foto de ' + a.nome"
-          />
-        } @else {
-          <div class="animal-ficha__foto animal-ficha__foto--vazia" aria-hidden="true">
-            <mat-icon>pets</mat-icon>
-          </div>
-        }
-
-        <div class="animal-ficha__identidade">
-          @if (!editando()) {
-            <div class="animal-ficha__nome-linha">
-              <h2>{{ a.nome }}</h2>
-              @if (a.status) {
-                <app-status-animal-badge [status]="a.status" />
-              }
-            </div>
-            <p class="animal-ficha__meta">
-              {{ a.especie ? rotuloEspecie[a.especie] : '—' }}
-              · {{ a.sexo ? rotuloSexo[a.sexo] : '—' }}
-              · {{ a.porte ? rotuloPorte[a.porte] : '—' }}
-              @if (a.idadeAproximada) {
-                · {{ a.idadeAproximada }}
-              }
-            </p>
-            <div class="animal-ficha__selos">
-              @if (a.castrado) {
-                <span class="animal-ficha__selo"><mat-icon>check</mat-icon> Castrado</span>
-              }
-              @if (a.vermifugado) {
-                <span class="animal-ficha__selo"><mat-icon>check</mat-icon> Vermifugado</span>
-              }
-              @if (!a.ativo) {
-                <span class="animal-ficha__selo animal-ficha__selo--inativo">
-                  <mat-icon>visibility_off</mat-icon> Inativo
-                </span>
-              }
-              @if (dosesAtrasadas() > 0) {
-                <span class="animal-ficha__selo animal-ficha__selo--atrasada">
-                  <mat-icon>event_busy</mat-icon>
-                  {{ dosesAtrasadas() === 1 ? 'Dose de vacina atrasada' : dosesAtrasadas() + ' doses de vacina atrasadas' }}
-                </span>
-              }
-            </div>
+      <!-- Etiqueta de identidade: sempre visível, fora das abas. -->
+      <section
+        class="etiqueta etiqueta--lateral ficha-id"
+        [class.ficha-id--edicao]="editando()"
+        aria-label="Identificação do animal"
+      >
+        <div class="ficha-id__foto">
+          @if (a.fotoPrincipalUrl) {
+            <img
+              [appFoto]="a.fotoPrincipalUrl"
+              [larguras]="a.fotoPrincipalLarguras"
+              sizes="(min-width: 769px) 144px, 88px"
+              [alt]="'Foto de ' + a.nome"
+            />
           } @else {
-            <div class="animal-ficha__campos-identidade">
-              <mat-form-field appearance="outline" class="animal-ficha__campo-nome">
-                <mat-label>Nome</mat-label>
-                <input matInput formControlName="nome" maxlength="150" />
-                @if (form.controls.nome.hasError('required')) {
-                  <mat-error>Informe o nome.</mat-error>
-                } @else if (form.controls.nome.hasError('maxlength')) {
-                  <mat-error>Máximo de 150 caracteres.</mat-error>
-                }
-              </mat-form-field>
-
-              <mat-form-field appearance="outline">
-                <mat-label>Status</mat-label>
-                <mat-select formControlName="status">
-                  @for (st of statusOpcoes; track st) {
-                    <mat-option [value]="st">{{ rotuloStatus[st] }}</mat-option>
-                  }
-                </mat-select>
-              </mat-form-field>
-
-              <mat-form-field appearance="outline">
-                <mat-label>Espécie</mat-label>
-                <mat-select formControlName="especie">
-                  @for (e of especies; track e) {
-                    <mat-option [value]="e">{{ rotuloEspecie[e] }}</mat-option>
-                  }
-                </mat-select>
-              </mat-form-field>
-
-              <mat-form-field appearance="outline">
-                <mat-label>Sexo</mat-label>
-                <mat-select formControlName="sexo">
-                  @for (s of sexos; track s) {
-                    <mat-option [value]="s">{{ rotuloSexo[s] }}</mat-option>
-                  }
-                </mat-select>
-              </mat-form-field>
-
-              <mat-form-field appearance="outline">
-                <mat-label>Porte</mat-label>
-                <mat-select formControlName="porte">
-                  @for (p of portes; track p) {
-                    <mat-option [value]="p">{{ rotuloPorte[p] }}</mat-option>
-                  }
-                </mat-select>
-              </mat-form-field>
-
-              <mat-form-field appearance="outline">
-                <mat-label>Idade aproximada</mat-label>
-                <input
-                  matInput
-                  formControlName="idadeAproximada"
-                  placeholder="Ex: 2 anos"
-                  maxlength="50"
-                />
-              </mat-form-field>
-            </div>
+            <span class="ficha-id__foto-vazia" aria-hidden="true"><mat-icon>pets</mat-icon></span>
           }
         </div>
 
-        <div class="animal-ficha__acoes">
-          @if (!editando()) {
-            <button mat-flat-button color="primary" type="button" (click)="iniciarEdicao()">
-              <mat-icon>edit</mat-icon>
-              Editar
-            </button>
-            <a mat-stroked-button [routerLink]="['/animais', a.id]">
-              <mat-icon>public</mat-icon>
-              Página pública
+        @if (!editando()) {
+          <div class="ficha-id__nome">
+            <h2>{{ a.nome }}</h2>
+            <span class="ficha-id__selos-status">
+              @if (a.status) {
+                <app-status-animal-badge [status]="a.status" [ponto]="true" />
+              }
+              @if (!a.ativo) {
+                <app-selo cor="neutro" [ponto]="true">Inativo</app-selo>
+              }
+            </span>
+          </div>
+          <p class="ficha-id__meta">{{ metaAnimal(a) }}</p>
+          @if (a.castrado || a.vermifugado) {
+            <ul class="selos-cuidado ficha-id__cuidados" aria-label="Cuidados de saúde">
+              @if (a.castrado) {
+                <li><mat-icon aria-hidden="true">check</mat-icon>Castrado</li>
+              }
+              @if (a.vermifugado) {
+                <li><mat-icon aria-hidden="true">check</mat-icon>Vermifugado</li>
+              }
+            </ul>
+          }
+
+          <div class="ficha-id__acoes">
+            <button mat-flat-button type="button" (click)="iniciarEdicao()">Editar</button>
+            <a mat-stroked-button [routerLink]="['/animais', a.id]" target="_blank" rel="noopener">
+              Página pública<mat-icon iconPositionEnd aria-hidden="true">north_east</mat-icon>
             </a>
-          } @else {
+          </div>
+        } @else {
+          <div class="campo ficha-id__campo-nome">
+            <label class="campo__rotulo" for="ficha-nome">Nome</label>
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <input matInput id="ficha-nome" formControlName="nome" maxlength="150" />
+              @if (form.controls.nome.hasError('required')) {
+                <mat-error>Informe o nome.</mat-error>
+              } @else if (form.controls.nome.hasError('maxlength')) {
+                <mat-error>Máximo de 150 caracteres.</mat-error>
+              }
+            </mat-form-field>
+          </div>
+
+          <div class="campo ficha-id__campo-status">
+            <span class="campo__rotulo" id="ficha-rotulo-status">Status</span>
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-select formControlName="status" aria-labelledby="ficha-rotulo-status">
+                @for (st of statusOpcoes; track st) {
+                  <mat-option [value]="st">{{ rotuloStatus[st] }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+          </div>
+
+          <div class="campo ficha-id__campo-especie">
+            <span class="campo__rotulo" id="ficha-rotulo-especie">Espécie</span>
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-select formControlName="especie" aria-labelledby="ficha-rotulo-especie">
+                @for (e of especies; track e) {
+                  <mat-option [value]="e">{{ rotuloEspecie[e] }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+          </div>
+
+          <div class="campo ficha-id__campo-sexo">
+            <span class="campo__rotulo" id="ficha-rotulo-sexo">Sexo</span>
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-select formControlName="sexo" aria-labelledby="ficha-rotulo-sexo">
+                @for (s of sexos; track s) {
+                  <mat-option [value]="s">{{ rotuloSexo[s] }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+          </div>
+
+          <div class="campo ficha-id__campo-porte">
+            <span class="campo__rotulo" id="ficha-rotulo-porte">Porte</span>
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-select formControlName="porte" aria-labelledby="ficha-rotulo-porte">
+                @for (p of portes; track p) {
+                  <mat-option [value]="p">{{ rotuloPorte[p] }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+          </div>
+
+          <div class="campo ficha-id__campo-idade">
+            <label class="campo__rotulo" for="ficha-idade">Idade</label>
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <input
+                matInput
+                id="ficha-idade"
+                formControlName="idadeAproximada"
+                placeholder="Ex: 2 anos"
+                maxlength="50"
+              />
+              @if (form.controls.idadeAproximada.hasError('maxlength')) {
+                <mat-error>Máximo de 50 caracteres.</mat-error>
+              }
+            </mat-form-field>
+          </div>
+
+          <div class="ficha-id__acoes ficha-id__acoes--edicao">
             <button
               mat-flat-button
-              color="primary"
               type="submit"
+              class="ficha-id__salvar"
               [disabled]="salvando() || excluindo()"
             >
               @if (salvando()) {
@@ -313,298 +360,278 @@
               Cancelar
             </button>
             <button
-              mat-flat-button
+              mat-stroked-button
               type="button"
-              class="botao-perigo"
+              class="botao-perigo-contorno"
               [disabled]="salvando() || excluindo()"
               (click)="confirmarExclusao()"
             >
-              <mat-icon>delete</mat-icon>
               Excluir
             </button>
-          }
-        </div>
-      </mat-card>
+          </div>
+        }
+      </section>
 
-      <mat-card appearance="outlined" class="animal-ficha__card">
-        <mat-tab-group
-          [selectedIndex]="abaSelecionada()"
-          (selectedIndexChange)="aoTrocarAba($event)"
-          [mat-stretch-tabs]="false"
-        >
-          <mat-tab label="Resumo">
-            <div class="animal-ficha__aba">
-              <h3>Descrição</h3>
-              @if (!editando()) {
-                @if (a.descricao) {
-                  <p class="animal-ficha__descricao">{{ a.descricao }}</p>
-                } @else {
-                  <p class="animal-ficha__vazio">
-                    Sem descrição cadastrada — ela aparece na página pública do animal.
-                  </p>
-                }
+      <div class="ficha-abas" role="tablist" aria-label="Seções da ficha">
+        @for (aba of abas(); track aba.id; let i = $index) {
+          <button
+            type="button"
+            role="tab"
+            class="ficha-abas__aba"
+            [id]="'ficha-aba-' + aba.id"
+            [class.ficha-abas__aba--ativa]="abaSelecionada() === i"
+            [attr.aria-selected]="abaSelecionada() === i"
+            [attr.aria-controls]="'ficha-painel-' + aba.id"
+            [attr.tabindex]="abaSelecionada() === i ? 0 : -1"
+            (click)="aoTrocarAba(i)"
+            (keydown)="aoTeclarAba($event, i)"
+          >
+            {{ aba.rotulo }}
+            @if (aba.alerta) {
+              <span class="ficha-abas__alerta" [matTooltip]="aba.alerta"></span>
+              <span class="cdk-visually-hidden">({{ aba.alerta }})</span>
+            }
+          </button>
+        }
+      </div>
+
+      <section
+        class="ficha-painel"
+        role="tabpanel"
+        [id]="'ficha-painel-' + abas()[abaSelecionada()].id"
+        [attr.aria-labelledby]="'ficha-aba-' + abas()[abaSelecionada()].id"
+      >
+        @switch (abaSelecionada()) {
+          @case (0) {
+            <h3 class="ficha-painel__titulo">Sobre {{ a.nome }}</h3>
+            @if (!editando()) {
+              @if (a.descricao) {
+                <p class="animal-ficha__descricao">{{ a.descricao }}</p>
               } @else {
-                <mat-form-field appearance="outline" class="animal-ficha__campo-descricao">
-                  <mat-label>Descrição</mat-label>
+                <p class="ficha-painel__vazio">
+                  Sem descrição cadastrada — ela aparece na página pública do animal.
+                </p>
+              }
+            } @else {
+              <div class="campo">
+                <label class="campo__rotulo" for="ficha-descricao">Descrição</label>
+                <mat-form-field
+                  appearance="outline"
+                  subscriptSizing="dynamic"
+                  class="animal-ficha__campo-descricao"
+                >
                   <textarea
                     matInput
+                    id="ficha-descricao"
                     formControlName="descricao"
                     rows="4"
                     placeholder="Temperamento, cuidados, histórico..."
                   ></textarea>
                 </mat-form-field>
-              }
-
-              <hr class="etiqueta__separador" />
-
-              @if (!editando()) {
-                <dl class="animal-ficha__detalhes">
-                  <div>
-                    <dt>Cadastrado em</dt>
-                    <dd>{{ a.dataCadastro | date: 'dd/MM/yyyy' }}</dd>
-                  </div>
-                  <div>
-                    <dt>Situação</dt>
-                    <dd>{{ a.ativo ? 'Ativo no sistema' : 'Inativo (fora da vitrine)' }}</dd>
-                  </div>
-                  <div>
-                    <dt>Castrado</dt>
-                    <dd>{{ a.castrado ? 'Sim' : 'Não' }}</dd>
-                  </div>
-                  <div>
-                    <dt>Vermifugado</dt>
-                    <dd>{{ a.vermifugado ? 'Sim' : 'Não' }}</dd>
-                  </div>
-                </dl>
-              } @else {
-                <div class="animal-ficha__saude animal-ficha__saude--edicao">
-                  <mat-checkbox formControlName="castrado">Castrado</mat-checkbox>
-                  <mat-checkbox formControlName="vermifugado">Vermifugado</mat-checkbox>
-                  <mat-checkbox formControlName="ativo">Animal ativo no sistema</mat-checkbox>
-                </div>
-              }
-            </div>
-          </mat-tab>
-
-          <mat-tab label="Fotos">
-            <div class="animal-ficha__aba">
-              <app-animal-fotos [animalId]="animalId()" />
-            </div>
-          </mat-tab>
-
-          <mat-tab>
-            <ng-template mat-tab-label>
-              Vacinas ({{ vacinas().length }})
-              @if (dosesAtrasadas() > 0) {
-                <span
-                  class="animal-ficha__aba-alerta"
-                  [matTooltip]="
-                    dosesAtrasadas() === 1
-                      ? '1 dose atrasada'
-                      : dosesAtrasadas() + ' doses atrasadas'
-                  "
-                ></span>
-              }
-            </ng-template>
-            <div class="animal-ficha__aba">
-              <div class="animal-ficha__aba-cabecalho">
-                <h3>Carteira de vacinação</h3>
-                <a
-                  mat-flat-button
-                  color="primary"
-                  routerLink="/admin/vacinas/nova"
-                  [queryParams]="{ animalId: a.id, origem: 'ficha' }"
-                >
-                  <mat-icon>add</mat-icon>
-                  Registrar vacina
-                </a>
               </div>
 
-              @if (vacinas().length === 0) {
-                <p class="animal-ficha__vazio">Nenhuma vacina registrada para este animal.</p>
-              } @else {
-                <div class="animal-ficha__tabela-wrapper">
-                  <table mat-table [dataSource]="vacinas()" class="animal-ficha__tabela">
-                    <ng-container matColumnDef="nome">
-                      <th mat-header-cell *matHeaderCellDef>Vacina</th>
-                      <td mat-cell *matCellDef="let v">{{ v.nome }}</td>
-                    </ng-container>
-
-                    <ng-container matColumnDef="dataAplicacao">
-                      <th mat-header-cell *matHeaderCellDef>Aplicada em</th>
-                      <td mat-cell *matCellDef="let v">
-                        {{ v.dataAplicacao | date: 'dd/MM/yyyy' }}
-                      </td>
-                    </ng-container>
-
-                    <ng-container matColumnDef="proximaDose">
-                      <th mat-header-cell *matHeaderCellDef>Próxima dose</th>
-                      <td
-                        mat-cell
-                        *matCellDef="let v"
-                        [class.animal-ficha__dose--vencida]="doseVencida(v)"
-                        [class.animal-ficha__dose--proxima]="doseProxima(v)"
+              <div class="animal-ficha__controles">
+                @for (c of controlesSaude; track c.campo) {
+                  <div class="campo">
+                    <span class="campo__rotulo" [id]="'ficha-rotulo-' + c.campo">{{ c.rotulo }}</span>
+                    <div class="animal-ficha__caixa">
+                      <mat-checkbox
+                        [formControlName]="c.campo"
+                        [aria-labelledby]="'ficha-rotulo-' + c.campo"
                       >
-                        @if (v.proximaDose) {
-                          {{ v.proximaDose | date: 'dd/MM/yyyy' }}
-                          @if (doseVencida(v)) {
-                            <mat-icon matTooltip="Dose atrasada">event_busy</mat-icon>
-                          } @else if (doseProxima(v)) {
-                            <mat-icon matTooltip="Dose nos próximos 30 dias">
-                              event_upcoming
-                            </mat-icon>
-                          }
-                        } @else {
-                          —
-                        }
-                      </td>
-                    </ng-container>
-
-                    <ng-container matColumnDef="veterinario">
-                      <th mat-header-cell *matHeaderCellDef>Veterinário</th>
-                      <td mat-cell *matCellDef="let v">{{ v.veterinario || '—' }}</td>
-                    </ng-container>
-
-                    <ng-container matColumnDef="acoes" stickyEnd>
-                      <th mat-header-cell *matHeaderCellDef aria-label="Ações"></th>
-                      <td mat-cell *matCellDef="let v">
-                        <a
-                          mat-icon-button
-                          routerLink="/admin/vacinas/nova"
-                          [queryParams]="{
-                            animalId: a.id,
-                            nome: v.nome,
-                            veterinario: v.veterinario || null,
-                            origem: 'ficha',
-                          }"
-                          aria-label="Reaplicar"
-                          matTooltip="Reaplicar (nova dose hoje)"
-                        >
-                          <mat-icon>autorenew</mat-icon>
-                        </a>
-                        <a
-                          mat-icon-button
-                          [routerLink]="['/admin/vacinas', v.id, 'editar']"
-                          [queryParams]="{ origem: 'ficha' }"
-                          aria-label="Editar"
-                          matTooltip="Editar"
-                        >
-                          <mat-icon>edit</mat-icon>
-                        </a>
-                      </td>
-                    </ng-container>
-
-                    <tr mat-header-row *matHeaderRowDef="colunasVacinas()"></tr>
-                    <tr mat-row *matRowDef="let row; columns: colunasVacinas()"></tr>
-                  </table>
-                </div>
-              }
-            </div>
-          </mat-tab>
-
-          <mat-tab [label]="'Candidaturas (' + candidaturas().length + ')'">
-            <div class="animal-ficha__aba">
-              <div class="animal-ficha__aba-cabecalho">
-                <h3>
-                  Candidaturas de adoção
-                  @if (candidaturasPendentes() > 0) {
-                    <span class="animal-ficha__pendentes">
-                      {{ candidaturasPendentes() }} pendente{{
-                        candidaturasPendentes() > 1 ? 's' : ''
-                      }}
-                    </span>
-                  }
-                </h3>
-                @if (a.status === statusDisponivel) {
-                  <a
-                    mat-flat-button
-                    color="primary"
-                    routerLink="/admin/adocoes/nova"
-                    [queryParams]="{ animalId: a.id, origem: 'ficha' }"
-                  >
-                    <mat-icon>add</mat-icon>
-                    Registrar candidatura
-                  </a>
+                        {{ form.controls[c.campo].value ? 'Sim' : 'Não' }}
+                      </mat-checkbox>
+                    </div>
+                  </div>
                 }
               </div>
+            }
 
-              @if (candidaturas().length === 0) {
-                <p class="animal-ficha__vazio">
-                  Nenhuma candidatura de adoção para este animal até agora.
-                </p>
-              } @else {
-                <div class="animal-ficha__tabela-wrapper">
-                  <table mat-table [dataSource]="candidaturas()" class="animal-ficha__tabela">
-                    <ng-container matColumnDef="nomeAdotante">
-                      <th mat-header-cell *matHeaderCellDef>Adotante</th>
-                      <td mat-cell *matCellDef="let c">
-                        <div class="animal-ficha__adotante">
-                          <a
-                            class="animal-ficha__link-adotante"
-                            [routerLink]="['/admin/adocoes', c.id]"
-                            [queryParams]="{ origem: 'ficha', aba: 'adotante' }"
-                            matTooltip="Ver ficha da candidatura"
-                          >
-                            {{ c.nomeAdotante }}
-                          </a>
-                          @if (!mobile()) {
-                            <span>{{ c.emailAdotante }} · {{ c.telefoneAdotante }}</span>
-                          }
-                        </div>
-                      </td>
-                    </ng-container>
-
-                    <ng-container matColumnDef="status">
-                      <th mat-header-cell *matHeaderCellDef>Status</th>
-                      <td mat-cell *matCellDef="let c">
-                        @if (c.status) {
-                          <app-status-adocao-badge [status]="c.status" />
-                        }
-                      </td>
-                    </ng-container>
-
-                    <ng-container matColumnDef="dataSolicitacao">
-                      <th mat-header-cell *matHeaderCellDef>Solicitado em</th>
-                      <td mat-cell *matCellDef="let c">
-                        {{ c.dataSolicitacao | date: 'dd/MM/yyyy' }}
-                      </td>
-                    </ng-container>
-
-                    <ng-container matColumnDef="observacoes">
-                      <th mat-header-cell *matHeaderCellDef>Observações</th>
-                      <td
-                        mat-cell
-                        *matCellDef="let c"
-                        class="animal-ficha__observacoes"
-                        [matTooltip]="c.observacoes ?? ''"
-                      >
-                        {{ c.observacoes || '—' }}
-                      </td>
-                    </ng-container>
-
-                    <ng-container matColumnDef="acoes" stickyEnd>
-                      <th mat-header-cell *matHeaderCellDef aria-label="Ações"></th>
-                      <td mat-cell *matCellDef="let c">
-                        <button
-                          mat-icon-button
-                          (click)="alterarStatus(c)"
-                          aria-label="Alterar status"
-                          matTooltip="Alterar status"
-                        >
-                          <mat-icon>sync_alt</mat-icon>
-                        </button>
-                      </td>
-                    </ng-container>
-
-                    <tr mat-header-row *matHeaderRowDef="colunasCandidaturas()"></tr>
-                    <tr mat-row *matRowDef="let row; columns: colunasCandidaturas()"></tr>
-                  </table>
+            <dl class="animal-ficha__registro">
+              <div class="dado">
+                <dt class="dado__rotulo">Cadastrado em</dt>
+                <dd class="dado__valor">{{ a.dataCadastro | date: 'dd/MM/yyyy' }}</dd>
+              </div>
+              @if (!editando()) {
+                <div class="dado">
+                  <dt class="dado__rotulo">Situação</dt>
+                  <dd class="dado__valor">
+                    <app-selo [cor]="a.ativo ? 'sucesso' : 'neutro'" [ponto]="true">
+                      {{ a.ativo ? 'Ativo' : 'Inativo (fora da vitrine)' }}
+                    </app-selo>
+                  </dd>
                 </div>
               }
+            </dl>
+          }
+
+          @case (1) {
+            <div>
+              <h3 class="ficha-painel__titulo">Fotos de {{ a.nome }}</h3>
+              <p class="ficha-painel__subtitulo">
+                @if (qtdFotos() === 0) {
+                  Nenhuma foto ainda — a primeira enviada vira a capa na vitrine.
+                } @else {
+                  {{ qtdFotos() === 1 ? '1 foto' : qtdFotos() + ' fotos' }} · a principal é a capa
+                  na vitrine e nas listas.
+                }
+              </p>
             </div>
-          </mat-tab>
-        </mat-tab-group>
-      </mat-card>
+            <app-animal-fotos [animalId]="animalId()" (fotosAlteradas)="aoAlterarFotos($event)" />
+          }
+
+          @case (2) {
+            <div class="ficha-painel__cabecalho">
+              <div>
+                <h3 class="ficha-painel__titulo">Histórico de vacinas</h3>
+                <p class="ficha-painel__subtitulo">{{ resumoVacinas() }}</p>
+              </div>
+              <a
+                mat-flat-button
+                class="animal-ficha__acao-painel"
+                routerLink="/admin/vacinas/nova"
+                [queryParams]="{ animalId: a.id, origem: 'ficha' }"
+              >
+                Registrar vacina
+              </a>
+            </div>
+
+            @if (vacinas().length === 0) {
+              <p class="ficha-painel__vazio">Nenhuma vacina registrada para este animal.</p>
+            } @else {
+              <ul class="ficha-registros">
+                @for (v of vacinas(); track v.id) {
+                  <li class="animal-ficha__vacina">
+                    <div class="ficha-registros__topo">
+                      <mat-icon class="animal-ficha__vacina-icone" aria-hidden="true">vaccines</mat-icon>
+                      <h4 class="ficha-registros__titulo">{{ v.nome }}</h4>
+                      <a
+                        mat-icon-button
+                        routerLink="/admin/vacinas/nova"
+                        [queryParams]="{
+                          animalId: a.id,
+                          nome: v.nome,
+                          veterinario: v.veterinario || null,
+                          origem: 'ficha',
+                        }"
+                        [attr.aria-label]="'Reaplicar ' + v.nome"
+                        matTooltip="Reaplicar (nova dose hoje)"
+                      >
+                        <mat-icon>autorenew</mat-icon>
+                      </a>
+                      <a
+                        mat-icon-button
+                        [routerLink]="['/admin/vacinas', v.id, 'editar']"
+                        [queryParams]="{ origem: 'ficha' }"
+                        [attr.aria-label]="'Editar ' + v.nome"
+                        matTooltip="Editar"
+                      >
+                        <mat-icon>edit</mat-icon>
+                      </a>
+                    </div>
+                    @if (prazoVacina(v); as prazo) {
+                      <app-selo class="animal-ficha__vacina-prazo" [cor]="prazo.cor" [ponto]="true">
+                        {{ prazo.rotulo }}
+                      </app-selo>
+                    }
+                    <dl class="ficha-registros__dados animal-ficha__vacina-dados">
+                      <div class="dado">
+                        <dt class="dado__rotulo">Data de aplicação</dt>
+                        <dd class="dado__valor">{{ v.dataAplicacao | date: 'dd/MM/yyyy' }}</dd>
+                      </div>
+                      <div class="dado animal-ficha__vacina-veterinario">
+                        <dt class="dado__rotulo">Veterinário</dt>
+                        <dd class="dado__valor">{{ v.veterinario || '—' }}</dd>
+                      </div>
+                      <div class="dado">
+                        <dt class="dado__rotulo">Próxima dose</dt>
+                        <dd
+                          class="dado__valor"
+                          [class.animal-ficha__dose--vencida]="doseVencida(v)"
+                          [class.animal-ficha__dose--proxima]="doseProxima(v)"
+                        >
+                          {{ v.proximaDose ? (v.proximaDose | date: 'dd/MM/yyyy') : '—' }}
+                        </dd>
+                      </div>
+                    </dl>
+                  </li>
+                }
+              </ul>
+            }
+          }
+
+          @case (3) {
+            <div class="ficha-painel__cabecalho">
+              <div>
+                <h3 class="ficha-painel__titulo">Candidaturas à adoção</h3>
+                <p class="ficha-painel__subtitulo">{{ resumoCandidaturas() }}</p>
+              </div>
+              @if (a.status === statusDisponivel) {
+                <a
+                  mat-flat-button
+                  class="animal-ficha__acao-painel"
+                  routerLink="/admin/adocoes/nova"
+                  [queryParams]="{ animalId: a.id, origem: 'ficha' }"
+                >
+                  Registrar candidatura
+                </a>
+              }
+            </div>
+
+            @if (candidaturas().length === 0) {
+              <p class="ficha-painel__vazio">
+                Nenhuma candidatura de adoção para este animal até agora.
+              </p>
+            } @else {
+              <ul class="ficha-registros">
+                @for (c of candidaturas(); track c.id) {
+                  <li>
+                    <div class="ficha-registros__topo">
+                      <h4 class="ficha-registros__titulo">
+                        <a
+                          class="animal-ficha__link-adotante"
+                          [routerLink]="['/admin/adocoes', c.id]"
+                          [queryParams]="{ origem: 'ficha', aba: 'adotante' }"
+                        >
+                          {{ c.nomeAdotante }}
+                        </a>
+                      </h4>
+                      @if (c.status) {
+                        <app-status-adocao-badge [status]="c.status" [ponto]="true" />
+                      }
+                    </div>
+                    <div class="ficha-registros__dados animal-ficha__candidatura-dados">
+                      <dl class="dado">
+                        <dt class="dado__rotulo">Email</dt>
+                        <dd class="dado__valor">{{ c.emailAdotante }}</dd>
+                      </dl>
+                      <dl class="dado">
+                        <dt class="dado__rotulo">Telefone</dt>
+                        <dd class="dado__valor">{{ c.telefoneAdotante || '—' }}</dd>
+                      </dl>
+                      <dl class="dado">
+                        <dt class="dado__rotulo">Data da candidatura</dt>
+                        <dd class="dado__valor">{{ c.dataSolicitacao | date: 'dd/MM/yyyy' }}</dd>
+                      </dl>
+                      <button
+                        mat-stroked-button
+                        type="button"
+                        class="animal-ficha__alterar-status"
+                        (click)="alterarStatus(c)"
+                      >
+                        Alterar status
+                      </button>
+                    </div>
+                    @if (c.observacoes) {
+                      <p class="animal-ficha__observacoes">{{ c.observacoes }}</p>
+                    }
+                  </li>
+                }
+              </ul>
+            }
+          }
+        }
+      </section>
     </form>
     }
   }

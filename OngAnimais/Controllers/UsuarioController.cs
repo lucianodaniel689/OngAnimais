@@ -115,7 +115,7 @@ namespace OngAnimais.Controllers
         /// <param name="dto">Novos dados do usuário.</param>
         /// <returns>Dados atualizados do usuário.</returns>
         /// <response code="200">Usuário atualizado com sucesso.</response>
-        /// <response code="400">Email já em uso por outro usuário.</response>
+        /// <response code="400">Email já em uso, tentativa de rebaixar/desativar a própria conta ou o último administrador ativo.</response>
         /// <response code="404">Usuário não encontrado (ou usuário autenticado não é Admin — o 403 é respondido como 404).</response>
         [HttpPut("{id}")]
         [Authorize(Roles = nameof(PerfilUsuario.Admin))]
@@ -124,7 +124,7 @@ namespace OngAnimais.Controllers
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
         public async Task<IActionResult> Atualizar(int id, [FromBody] UsuarioUpdateDto dto)
         {
-            var usuario = await _modulo.AtualizarAsync(id, dto);
+            var usuario = await _modulo.AtualizarAsync(id, ObterIdUsuarioAutenticado(), dto);
 
             if (usuario is null)
                 return NotFound(ApiResponse<object>.Erro("Usuário não encontrado."));
@@ -235,14 +235,16 @@ namespace OngAnimais.Controllers
         /// <param name="id">ID do usuário a ser excluído.</param>
         /// <returns>Confirmação da exclusão.</returns>
         /// <response code="200">Usuário excluído com sucesso.</response>
+        /// <response code="400">Tentativa de excluir a própria conta ou o último administrador ativo.</response>
         /// <response code="404">Usuário não encontrado (ou usuário autenticado não é Admin — o 403 é respondido como 404).</response>
         [HttpDelete("{id}")]
         [Authorize(Roles = nameof(PerfilUsuario.Admin))]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status400BadRequest)]
         [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
         public async Task<IActionResult> Excluir(int id)
         {
-            var excluido = await _modulo.ExcluirAsync(id);
+            var excluido = await _modulo.ExcluirAsync(id, ObterIdUsuarioAutenticado());
 
             if (!excluido)
                 return NotFound(ApiResponse<object>.Erro("Usuário não encontrado."));

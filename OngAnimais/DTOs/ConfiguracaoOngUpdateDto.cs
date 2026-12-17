@@ -30,13 +30,6 @@ namespace OngAnimais.DTOs
         public string NomeOng { get; set; } = string.Empty;
 
         /// <summary>
-        /// Paleta de cores do site. (O logo não vem por aqui: é enviado/removido pelos endpoints
-        /// <c>POST</c>/<c>DELETE /api/configuracao/logo</c>, que geram também os ícones.)
-        /// </summary>
-        [Required(ErrorMessage = "A paleta de cores é obrigatória.")]
-        public PaletaCores? Paleta { get; set; }
-
-        /// <summary>
         /// URL da foto de reserva (animal sem foto / vitrine vazia).
         /// </summary>
         [StringLength(500, ErrorMessage = "A URL da imagem padrão deve ter no máximo 500 caracteres.")]
@@ -88,64 +81,7 @@ namespace OngAnimais.DTOs
         [StringLength(500, ErrorMessage = "A mensagem do WhatsApp deve ter no máximo 500 caracteres.")]
         public string? MensagemWhatsapp { get; set; }
 
-        // ---------- Página pública ----------
-
-        /// <summary>
-        /// Título principal da home.
-        /// </summary>
-        [Required(ErrorMessage = "O título da página inicial é obrigatório.")]
-        [StringLength(150, ErrorMessage = "O título da página inicial deve ter no máximo 150 caracteres.")]
-        public string HeroTitulo { get; set; } = string.Empty;
-
-        /// <summary>
-        /// Subtítulo da home.
-        /// </summary>
-        [Required(ErrorMessage = "O subtítulo da página inicial é obrigatório.")]
-        [StringLength(500, ErrorMessage = "O subtítulo da página inicial deve ter no máximo 500 caracteres.")]
-        public string HeroSubtitulo { get; set; } = string.Empty;
-
-        /// <summary>
-        /// Quantidade de animais no carrossel da home (1–20).
-        /// </summary>
-        [Required(ErrorMessage = "A quantidade de animais em destaque é obrigatória.")]
-        [Range(1, 20, ErrorMessage = "A quantidade de animais em destaque deve ser entre 1 e 20.")]
-        public int? QuantidadeDestaque { get; set; }
-
-        /// <summary>
-        /// Passos de "Como adotar", na ordem de exibição (1 a 6).
-        /// </summary>
-        [Required(ErrorMessage = "Os passos de adoção são obrigatórios.")]
-        [MinLength(1, ErrorMessage = "Informe pelo menos um passo de adoção.")]
-        [MaxLength(6, ErrorMessage = "Informe no máximo 6 passos de adoção.")]
-        public List<PassoAdocaoDto>? PassosAdocao { get; set; }
-
-        /// <summary>
-        /// Cards de "Formas de ajudar", na ordem de exibição (até 8; inativos não aparecem no site).
-        /// </summary>
-        [Required(ErrorMessage = "As formas de ajudar são obrigatórias (envie uma lista vazia para nenhuma).")]
-        [MaxLength(8, ErrorMessage = "Informe no máximo 8 formas de ajudar.")]
-        public List<FormaAjudarDto>? FormasAjudar { get; set; }
-
-        /// <summary>
-        /// Chave PIX para doações (vazio = card de doação não aparece).
-        /// </summary>
-        [StringLength(150, ErrorMessage = "A chave PIX deve ter no máximo 150 caracteres.")]
-        public string? DoacaoPixChave { get; set; }
-
-        /// <summary>
-        /// Instruções de doação / dados bancários.
-        /// </summary>
-        [StringLength(1000, ErrorMessage = "O texto de doação deve ter no máximo 1000 caracteres.")]
-        public string? DoacaoTexto { get; set; }
-
         // ---------- Animais ----------
-
-        /// <summary>
-        /// Espécies atendidas pela ONG (pelo menos uma).
-        /// </summary>
-        [Required(ErrorMessage = "As espécies atendidas são obrigatórias.")]
-        [MinLength(1, ErrorMessage = "Selecione pelo menos uma espécie atendida.")]
-        public List<EspecieAnimal>? EspeciesHabilitadas { get; set; }
 
         /// <summary>
         /// Espécies em que o campo "porte" é usado (pode ser vazia — ex.: ONG só de gatos).
@@ -166,18 +102,6 @@ namespace OngAnimais.DTOs
         public bool? ExibirVermifugado { get; set; }
 
         // ---------- Adoção ----------
-
-        /// <summary>
-        /// Se o site aceita novas candidaturas (falso = adoções pausadas).
-        /// </summary>
-        [Required(ErrorMessage = "Informe se o site aceita candidaturas.")]
-        public bool? AceitarCandidaturas { get; set; }
-
-        /// <summary>
-        /// Aviso exibido quando as candidaturas estão pausadas.
-        /// </summary>
-        [StringLength(500, ErrorMessage = "O aviso de candidaturas pausadas deve ter no máximo 500 caracteres.")]
-        public string? AvisoCandidaturasPausadas { get; set; }
 
         /// <summary>
         /// Se o animal aceita várias candidaturas pendentes (falso = a 1ª já reserva o animal).

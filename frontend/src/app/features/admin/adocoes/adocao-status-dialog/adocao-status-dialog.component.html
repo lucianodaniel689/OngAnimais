@@ -1,34 +1,62 @@
-<h2 mat-dialog-title>Alterar status da adoção</h2>
+<!-- Alterar status (design do Figma "Alterar status da adoção"): resumo adotante → animal com o
+     status atual, as transições válidas em cartões de escolha e as observações. -->
+<div class="dialogo__topo">
+  <h2 mat-dialog-title class="dialogo__titulo">Alterar status da adoção</h2>
+  <button type="button" class="dialogo__fechar" aria-label="Fechar" (click)="dialogRef.close()">
+    <mat-icon aria-hidden="true">close</mat-icon>
+  </button>
+</div>
 
-<form [formGroup]="form" (ngSubmit)="confirmar()">
-  <mat-dialog-content class="adocao-status-dialog__conteudo">
-    <p class="adocao-status-dialog__resumo">
-      <strong>{{ data.adocao.nomeAnimal }}</strong> — adotante: {{ data.adocao.nomeAdotante }}
-      ({{ data.adocao.telefoneAdotante }})
-    </p>
+<form [formGroup]="form" (ngSubmit)="confirmar()" class="dialogo__form">
+  <mat-dialog-content class="dialogo__corpo">
+    <div class="adocao-status-dialog__resumo">
+      <p class="dialogo__destaque">{{ data.adocao.nomeAdotante }} → {{ data.adocao.nomeAnimal }}</p>
+      @if (data.adocao.status) {
+        <app-status-adocao-badge [status]="data.adocao.status" [ponto]="true" />
+      }
+    </div>
 
-    <mat-form-field appearance="outline">
-      <mat-label>Status</mat-label>
-      <mat-select formControlName="status">
-        @for (s of statusOpcoes; track s) {
-          <mat-option [value]="s">{{ rotuloStatus[s] }}</mat-option>
+    <div class="adocao-status-dialog__opcoes">
+      <span class="adocao-status-dialog__rotulo" id="rotulo-novo-status">Selecione o novo status</span>
+      <mat-radio-group
+        formControlName="status"
+        class="opcoes-cartao"
+        aria-labelledby="rotulo-novo-status"
+      >
+        @for (opcao of opcoes; track opcao.status) {
+          <mat-radio-button
+            class="opcoes-cartao__opcao"
+            [class.opcoes-cartao__opcao--selecionada]="form.controls.status.value === opcao.status"
+            [value]="opcao.status"
+          >
+            <span class="opcoes-cartao__titulo">{{ opcao.rotulo }}</span>
+            <span class="opcoes-cartao__descricao">{{ opcao.efeito }}</span>
+          </mat-radio-button>
         }
-      </mat-select>
-    </mat-form-field>
+      </mat-radio-group>
+      @if (form.controls.status.touched && form.controls.status.invalid) {
+        <p class="adocao-status-dialog__erro" role="alert">Escolha o novo status.</p>
+      }
+    </div>
 
-    <mat-form-field appearance="outline">
-      <mat-label>Observações</mat-label>
-      <textarea
-        matInput
-        formControlName="observacoes"
-        rows="3"
-        placeholder="Ex: motivo da recusa"
-      ></textarea>
-    </mat-form-field>
+    <div class="campo">
+      <label class="campo__rotulo" for="adocao-status-observacoes">Observações</label>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <textarea
+          matInput
+          id="adocao-status-observacoes"
+          formControlName="observacoes"
+          rows="3"
+          placeholder="Adicione uma observação (opcional)"
+        ></textarea>
+      </mat-form-field>
+    </div>
   </mat-dialog-content>
 
-  <mat-dialog-actions align="end">
-    <button mat-button type="button" (click)="dialogRef.close()">Cancelar</button>
-    <button mat-flat-button color="primary" type="submit">Salvar</button>
+  <mat-dialog-actions class="dialogo__acoes">
+    <button mat-stroked-button class="botao-neutro" type="button" (click)="dialogRef.close()">
+      Cancelar
+    </button>
+    <button mat-flat-button type="submit">Salvar</button>
   </mat-dialog-actions>
 </form>

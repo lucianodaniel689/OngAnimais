@@ -1,10 +1,10 @@
+<!-- Ficha da candidatura (design do Figma "Ficha da candidatura"): link de volta, etiqueta de
+     identidade, aviso de próximo passo conforme o status, abas Candidatura/Adotante e o painel. -->
 <div class="adocao-ficha">
-  <header class="adocao-ficha__topo">
-    <a mat-icon-button [routerLink]="linkVoltar()" [queryParams]="queryParamsVoltar()" aria-label="Voltar">
-      <mat-icon>arrow_back</mat-icon>
-    </a>
-    <h1>Candidatura de adoção</h1>
-  </header>
+  <a class="ficha-voltar" [routerLink]="linkVoltar()" [queryParams]="queryParamsVoltar()">
+    <mat-icon aria-hidden="true">arrow_back</mat-icon>{{ rotuloVoltar() }}
+  </a>
+  <h1 class="cdk-visually-hidden">Ficha da candidatura</h1>
 
   @if (carregando()) {
     <app-loading />
@@ -12,145 +12,197 @@
     <p class="mensagem-erro" role="alert">{{ erro() }}</p>
   } @else {
     @if (adocao(); as a) {
-      @if (a.status) {
-        <div class="adocao-ficha__status-faixa" [class]="classeStatus(a.status)">
-          <mat-icon>{{ iconeStatus(a.status) }}</mat-icon>
-          <span>{{ rotuloStatus[a.status] }}</span>
-        </div>
-      }
-
-      <mat-card appearance="outlined" class="adocao-ficha__cabecalho etiqueta">
-        @if (a.fotoAnimalUrl) {
-          <img
-            class="adocao-ficha__foto"
-            [appFoto]="a.fotoAnimalUrl"
-            [larguras]="a.fotoAnimalLarguras"
-            sizes="72px"
-            [alt]="'Foto de ' + a.nomeAnimal"
-          />
-        } @else {
-          <div class="adocao-ficha__foto adocao-ficha__foto--vazia" aria-hidden="true">
-            <mat-icon>pets</mat-icon>
-          </div>
-        }
-
-        <div class="adocao-ficha__identidade">
-          <div class="adocao-ficha__nome-linha">
-            <h2>{{ a.nomeAnimal }}</h2>
-          </div>
-          <p class="adocao-ficha__meta">
-            Solicitado em {{ a.dataSolicitacao | date: 'dd/MM/yyyy' }}
-            @if (a.dataConclusao) {
-              · Concluído em {{ a.dataConclusao | date: 'dd/MM/yyyy' }}
-            }
-          </p>
+      <section class="etiqueta etiqueta--lateral ficha-id adocao-ficha__id" aria-label="Candidatura">
+        <div class="ficha-id__foto">
+          @if (a.fotoAnimalUrl) {
+            <img
+              [appFoto]="a.fotoAnimalUrl"
+              [larguras]="a.fotoAnimalLarguras"
+              sizes="(min-width: 769px) 128px, 88px"
+              [alt]="'Foto de ' + a.nomeAnimal"
+            />
+          } @else {
+            <span class="ficha-id__foto-vazia" aria-hidden="true"><mat-icon>pets</mat-icon></span>
+          }
         </div>
 
-        <div class="adocao-ficha__acoes">
+        <div class="ficha-id__nome ficha-id__nome--coluna">
+          <h2>Candidatura de {{ a.nomeAdotante }}</h2>
+          @if (a.status) {
+            <app-status-adocao-badge [status]="a.status" [ponto]="true" />
+          }
+        </div>
+        <p class="ficha-id__meta">
+          para {{ a.nomeAnimal }} · Solicitado em {{ a.dataSolicitacao | date: 'dd/MM/yyyy' }}
+        </p>
+
+        <div class="ficha-id__acoes ficha-id__acoes--empilhadas">
+          <!-- Em andamento (Pendente/Aprovada) é a ação principal; concluída só pode virar
+               devolução — contorno. Recusada/Cancelada são finais: sem o botão. -->
+          @if (statusEmAndamento()) {
+            <button mat-flat-button type="button" (click)="alterarStatus()">Alterar status</button>
+          } @else if (podeMudarStatus()) {
+            <button mat-stroked-button type="button" (click)="alterarStatus()">Alterar status</button>
+          }
           <a
             mat-stroked-button
+            class="adocao-ficha__ver-animal"
             [routerLink]="['/admin/animais', a.animalId]"
             [queryParams]="{ aba: 'candidaturas' }"
           >
-            <mat-icon>pets</mat-icon>
-            Ver animal
+            Ver ficha do animal<mat-icon iconPositionEnd aria-hidden="true">north_east</mat-icon>
           </a>
-          <button mat-flat-button color="primary" type="button" (click)="alterarStatus()">
-            <mat-icon>sync_alt</mat-icon>
-            Alterar status
-          </button>
         </div>
-      </mat-card>
+      </section>
 
-      <mat-card appearance="outlined" class="adocao-ficha__card">
-        <mat-tab-group
-          [selectedIndex]="abaSelecionada()"
-          (selectedIndexChange)="aoTrocarAba($event)"
-          [mat-stretch-tabs]="false"
-        >
-          <mat-tab label="Candidatura">
-            <div class="adocao-ficha__aba">
-              <h3>Observações do adotante</h3>
-              @if (a.observacoes) {
-                <p class="adocao-ficha__observacoes">{{ a.observacoes }}</p>
-              } @else {
-                <p class="adocao-ficha__vazio">Nenhuma observação registrada.</p>
-              }
+      @if (proximoPasso(); as passo) {
+        <p [class]="'ficha-aviso ficha-aviso--' + passo.tom" role="status">
+          {{ passo.texto }}
+        </p>
+      }
 
-              <hr class="etiqueta__separador" />
+      <div class="ficha-abas adocao-ficha__abas" role="tablist" aria-label="Seções da ficha">
+        @for (aba of abas(); track aba.id; let i = $index) {
+          <button
+            type="button"
+            role="tab"
+            class="ficha-abas__aba"
+            [id]="'ficha-aba-' + aba.id"
+            [class.ficha-abas__aba--ativa]="abaSelecionada() === i"
+            [attr.aria-selected]="abaSelecionada() === i"
+            [attr.aria-controls]="'ficha-painel-' + aba.id"
+            [attr.tabindex]="abaSelecionada() === i ? 0 : -1"
+            (click)="aoTrocarAba(i)"
+            (keydown)="aoTeclarAba($event, i)"
+          >
+            {{ aba.rotulo }}
+          </button>
+        }
+      </div>
 
-              <dl class="adocao-ficha__detalhes">
-                <div>
-                  <dt>Solicitado em</dt>
-                  <dd>{{ a.dataSolicitacao | date: 'dd/MM/yyyy' }}</dd>
-                </div>
-                @if (a.dataConclusao) {
-                  <div>
-                    <dt>Concluído em</dt>
-                    <dd>{{ a.dataConclusao | date: 'dd/MM/yyyy' }}</dd>
-                  </div>
+      <section
+        class="ficha-painel"
+        role="tabpanel"
+        [id]="'ficha-painel-' + abas()[abaSelecionada()].id"
+        [attr.aria-labelledby]="'ficha-aba-' + abas()[abaSelecionada()].id"
+      >
+        @if (abaSelecionada() === 0) {
+          <h3 class="ficha-painel__titulo">Mensagem do adotante</h3>
+          @if (a.observacoes) {
+            <p class="adocao-ficha__mensagem">{{ a.observacoes }}</p>
+          } @else {
+            <p class="ficha-painel__vazio">O adotante não deixou mensagem.</p>
+          }
+
+          <dl class="adocao-ficha__dados">
+            <div class="dado">
+              <dt class="dado__rotulo">Solicitado em</dt>
+              <dd class="dado__valor">{{ a.dataSolicitacao | date: 'dd/MM/yyyy' }}</dd>
+            </div>
+            <div class="dado">
+              <dt class="dado__rotulo">Concluído em</dt>
+              <dd class="dado__valor">
+                {{ a.dataConclusao ? (a.dataConclusao | date: 'dd/MM/yyyy') : '—' }}
+              </dd>
+            </div>
+            <div class="dado">
+              <dt class="dado__rotulo">Status</dt>
+              <dd class="dado__valor">
+                @if (a.status) {
+                  <app-status-adocao-badge [status]="a.status" [ponto]="true" />
                 }
-                @if (a.foiDevolvida) {
-                  <div>
-                    <dt>Devolução</dt>
-                    <dd>Sim — animal devolvido após a conclusão</dd>
-                  </div>
-                }
+              </dd>
+            </div>
+          </dl>
+        } @else {
+          <h3 class="ficha-painel__titulo">{{ a.nomeAdotante }}</h3>
+
+          <div class="adocao-ficha__contatos">
+            <div class="adocao-ficha__contato">
+              <dl class="dado">
+                <dt class="dado__rotulo">Email</dt>
+                <dd class="dado__valor">{{ a.emailAdotante }}</dd>
               </dl>
+              <a mat-stroked-button [href]="'mailto:' + a.emailAdotante">Enviar email</a>
             </div>
-          </mat-tab>
-
-          <mat-tab label="Adotante">
-            <div class="adocao-ficha__aba">
-              <h3>{{ a.nomeAdotante }}</h3>
-              <p class="adocao-ficha__contato">{{ a.emailAdotante }} · {{ a.telefoneAdotante }}</p>
-
-              <hr class="etiqueta__separador" />
-
-              <h4>Histórico de candidaturas</h4>
-
-              @if (devolucoes() > 0) {
-                <p class="adocao-ficha__alerta" role="alert">
-                  <mat-icon>warning</mat-icon>
-                  Este adotante já devolveu {{ devolucoes() }}
-                  {{ devolucoes() === 1 ? 'animal' : 'animais' }} após a adoção.
-                </p>
-              }
-
-              @if (historico().length === 0) {
-                <p class="adocao-ficha__vazio">Nenhuma candidatura registrada para este adotante.</p>
-              } @else {
-                <ul class="adocao-ficha__lista">
-                  @for (c of historico(); track c.id) {
-                    <li class="adocao-ficha__item">
-                      <div class="adocao-ficha__item-info">
-                        @if (c.id === a.id) {
-                          <span class="adocao-ficha__link-animal adocao-ficha__link-animal--atual">
-                            {{ c.nomeAnimal }} (esta candidatura)
-                          </span>
-                        } @else {
-                          <a class="adocao-ficha__link-animal" [routerLink]="['/admin/adocoes', c.id]">
-                            {{ c.nomeAnimal }}
-                          </a>
-                        }
-                        <span class="adocao-ficha__data">{{ c.dataSolicitacao | date: 'dd/MM/yyyy' }}</span>
-                      </div>
-                      <div class="adocao-ficha__item-status">
-                        @if (c.status) {
-                          <app-status-adocao-badge [status]="c.status" />
-                        }
-                        @if (c.foiDevolvida) {
-                          <span class="adocao-ficha__devolucao">Devolução</span>
-                        }
-                      </div>
-                    </li>
-                  }
-                </ul>
+            <div class="adocao-ficha__contato">
+              <dl class="dado">
+                <dt class="dado__rotulo">Telefone</dt>
+                <dd class="dado__valor">{{ a.telefoneAdotante || '—' }}</dd>
+              </dl>
+              @if (linkWhatsapp(); as link) {
+                <a mat-stroked-button [href]="link" target="_blank" rel="noopener">
+                  Falar no WhatsApp
+                </a>
               }
             </div>
-          </mat-tab>
-        </mat-tab-group>
-      </mat-card>
+            <div class="adocao-ficha__contato">
+              <dl class="dado">
+                <dt class="dado__rotulo">Endereço</dt>
+                <dd class="dado__valor">{{ a.enderecoAdotante || 'Não informado' }}</dd>
+              </dl>
+              @if (linkMapa(); as link) {
+                <a mat-stroked-button [href]="link" target="_blank" rel="noopener">
+                  Ver no mapa<span class="sr-only"> (abre em nova aba)</span>
+                </a>
+              }
+            </div>
+          </div>
+
+          @if (devolucoes() > 0) {
+            <p class="ficha-aviso ficha-aviso--alerta" role="alert">
+              Já devolveu {{ devolucoes() === 1 ? '1 animal' : devolucoes() + ' animais' }}
+            </p>
+          }
+
+          <div>
+            <h4 class="ficha-painel__titulo">Histórico de candidaturas</h4>
+            @if (historico().length === 0) {
+              <p class="ficha-painel__vazio">Nenhuma candidatura registrada para este adotante.</p>
+            } @else {
+              <ul class="adocao-ficha__historico">
+                @for (c of historico(); track c.id) {
+                  <li class="adocao-ficha__historico-item">
+                    <span class="adocao-ficha__miniatura">
+                      @if (c.fotoAnimalUrl) {
+                        <img
+                          [appFoto]="c.fotoAnimalUrl"
+                          [larguras]="c.fotoAnimalLarguras"
+                          sizes="48px"
+                          alt=""
+                        />
+                      } @else {
+                        <mat-icon aria-hidden="true">pets</mat-icon>
+                      }
+                    </span>
+                    <span class="adocao-ficha__historico-texto">
+                      @if (c.id === a.id) {
+                        <strong>{{ c.nomeAnimal }}</strong>
+                      } @else {
+                        <a [routerLink]="['/admin/adocoes', c.id]">{{ c.nomeAnimal }}</a>
+                      }
+                      <span>Solicitado em {{ c.dataSolicitacao | date: 'dd/MM/yyyy' }}</span>
+                    </span>
+                    <span class="adocao-ficha__historico-selos">
+                      @if (c.status) {
+                        <app-status-adocao-badge [status]="c.status" [ponto]="true" />
+                      }
+                      @if (c.id === a.id) {
+                        <span class="adocao-ficha__marcador">Esta candidatura</span>
+                      }
+                      @if (c.foiDevolvida) {
+                        <span class="adocao-ficha__marcador adocao-ficha__marcador--devolucao">
+                          Devolução
+                        </span>
+                      }
+                    </span>
+                  </li>
+                }
+              </ul>
+            }
+          </div>
+        }
+      </section>
     }
   }
 </div>

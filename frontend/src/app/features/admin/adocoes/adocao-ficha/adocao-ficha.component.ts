@@ -2,48 +2,35 @@ import { ChangeDetectionStrategy, Component, computed, effect, inject, input, si
 import { DatePipe } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { catchError, map, of } from 'rxjs';
-import { MatCardModule } from '@angular/material/card';
-import { MatTabsModule } from '@angular/material/tabs';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { AdocaoRespostaDto, AdocaoService, StatusAdocao } from '@app/core/api';
-import { ROTULO_STATUS_ADOCAO } from '@app/core/models';
 import { mensagemErro } from '@app/core/http/error.interceptor';
 import { FotoResponsivaDirective } from '@app/shared/components/foto-responsiva/foto-responsiva.directive';
 import { LoadingComponent, StatusAdocaoBadgeComponent } from '@app/shared/components';
+import { linkMapa } from '@app/core/http/link-mapa.util';
 import {
   AdocaoStatusDialogComponent,
   AdocaoStatusDialogResultado,
+  TRANSICOES_PERMITIDAS,
 } from '../adocao-status-dialog/adocao-status-dialog.component';
 
 /** Abas da ficha, na ordem em que aparecem. O nome é persistido no query param `?aba=`. */
 const ABAS = ['candidatura', 'adotante'] as const;
 
-/** Ícone da faixa de status — mesma leitura de cor de `StatusAdocaoBadgeComponent`. */
-const ICONE_POR_STATUS: Record<StatusAdocao, string> = {
-  [StatusAdocao.Pendente]: 'schedule',
-  [StatusAdocao.Aprovada]: 'thumb_up',
-  [StatusAdocao.Concluida]: 'celebration',
-  [StatusAdocao.Recusada]: 'cancel',
-  [StatusAdocao.Cancelada]: 'block',
-};
-
-/** Classe de cor da faixa de status — mesmas categorias semânticas do badge da lista. */
-const CLASSE_POR_STATUS: Record<StatusAdocao, string> = {
-  [StatusAdocao.Pendente]: 'adocao-ficha__status--alerta',
-  [StatusAdocao.Aprovada]: 'adocao-ficha__status--info',
-  [StatusAdocao.Concluida]: 'adocao-ficha__status--sucesso',
-  [StatusAdocao.Recusada]: 'adocao-ficha__status--perigo',
-  [StatusAdocao.Cancelada]: 'adocao-ficha__status--neutro',
-};
+/** Aviso de "próximo passo" abaixo da etiqueta (`.ficha-aviso--{tom}`). */
+interface ProximoPasso {
+  tom: 'alerta' | 'sucesso' | 'neutro';
+  texto: string;
+}
 
 /**
- * Ficha completa de uma candidatura de adoção — reúne numa aba os dados da
- * candidatura em si (animal, status, observações) e noutra os dados de quem
- * solicitou (contato + histórico de outras candidaturas), espelhando o padrão
- * já usado na ficha do animal.
+ * Ficha completa de uma candidatura de adoção (design do Figma "Ficha da candidatura") —
+ * etiqueta de identidade (animal + adotante + status), aviso do próximo passo conforme o status,
+ * e abas: Candidatura (mensagem do adotante e datas) e Adotante (contato com atalhos de email e
+ * WhatsApp, alerta de devolução e o histórico de candidaturas da mesma pessoa).
  */
 @Component({
   selector: 'app-adocao-ficha',
@@ -53,8 +40,6 @@ const CLASSE_POR_STATUS: Record<StatusAdocao, string> = {
     FotoResponsivaDirective,
     DatePipe,
     RouterLink,
-    MatCardModule,
-    MatTabsModule,
     MatButtonModule,
     MatIconModule,
     LoadingComponent,
@@ -77,8 +62,6 @@ export class AdocaoFichaComponent {
   /** Query param `?origem=ficha`: veio da aba Candidaturas da ficha do animal — "voltar" retorna lá. */
   readonly origem = input<string>();
 
-  readonly rotuloStatus = ROTULO_STATUS_ADOCAO;
-
   readonly adocaoId = computed(() => Number(this.id()));
   readonly abaSelecionada = computed(() => {
     const indice = ABAS.indexOf((this.aba() ?? 'candidatura') as (typeof ABAS)[number]);
@@ -94,6 +77,76 @@ export class AdocaoFichaComponent {
   /** Red flag: quantas adoções deste adotante terminaram em devolução. */
   readonly devolucoes = computed(() => this.historico().filter((c) => c.foiDevolvida).length);
 
+  readonly abas = computed(() => [
+    { id: ABAS[0], rotulo: 'Candidatura' },
+    { id: ABAS[1], rotulo: `Adotante (${this.historico().length})` },
+  ]);
+
+  /** Pendente/Aprovada: "Alterar status" é a ação principal da ficha. */
+  readonly statusEmAndamento = computed(() => {
+    const status = this.adocao()?.status;
+    return status === StatusAdocao.Pendente || status === StatusAdocao.Aprovada;
+  });
+
+  /** Há transição válida a partir do status atual (Recusada/Cancelada são finais). */
+  readonly podeMudarStatus = computed(() => {
+    const status = this.adocao()?.status;
+    return !!status && TRANSICOES_PERMITIDAS[status].length > 0;
+  });
+
+  /** O que a equipe precisa saber (ou fazer) agora, conforme o status. */
+  readonly proximoPasso = computed<ProximoPasso | null>(() => {
+    const a = this.adocao();
+    if (!a?.status) {
+      return null;
+    }
+    const animal = a.nomeAnimal ?? 'o animal';
+    const adotante = primeiroNome(a.nomeAdotante);
+    switch (a.status) {
+      case StatusAdocao.Pendente:
+        return { tom: 'alerta', texto: `Aguardando análise da equipe — aprove para reservar ${animal}.` };
+      case StatusAdocao.Aprovada:
+        return {
+          tom: 'sucesso',
+          texto: `Reservado para ${adotante} — conclua quando a adoção acontecer.`,
+        };
+      case StatusAdocao.Concluida: {
+        const data = a.dataConclusao ? ` em ${this.dataCurta(a.dataConclusao)}` : '';
+        return { tom: 'neutro', texto: `Adoção concluída${data} — ${animal} foi para a casa de ${adotante}.` };
+      }
+      case StatusAdocao.Recusada:
+        return { tom: 'neutro', texto: 'Candidatura encerrada — a solicitação não foi aprovada.' };
+      case StatusAdocao.Cancelada:
+        return a.foiDevolvida
+          ? { tom: 'alerta', texto: `Devolução — ${animal} voltou para a ONG depois da adoção.` }
+          : { tom: 'neutro', texto: 'Candidatura cancelada.' };
+    }
+  });
+
+  /** Link do WhatsApp do adotante (`null` sem telefone). Sem DDI, assume o do Brasil (55). */
+  readonly linkWhatsapp = computed(() => {
+    const digitos = (this.adocao()?.telefoneAdotante ?? '').replace(/\D/g, '');
+    if (digitos.length < 10) {
+      return null;
+    }
+    const numero = digitos.length <= 11 ? `55${digitos}` : digitos;
+    return `https://wa.me/${numero}`;
+  });
+
+  /** Busca do endereço do adotante no Google Maps (para combinar a entrega/visita). `null` nas
+   *  candidaturas antigas, de antes do endereço ser obrigatório. */
+  readonly linkMapa = computed(() => {
+    const endereco = this.adocao()?.enderecoAdotante?.trim();
+    return endereco ? linkMapa(endereco) : null;
+  });
+
+  /** Rótulo do link de volta — combina com o destino de `linkVoltar`. */
+  readonly rotuloVoltar = computed(() =>
+    this.origem() === 'ficha' && this.adocao()?.animalId
+      ? `Ficha de ${this.adocao()?.nomeAnimal ?? 'animal'}`
+      : 'Solicitações de adoção',
+  );
+
   /** Destino do "Voltar" — ficha do animal (se veio de lá) ou lista de candidaturas. */
   readonly linkVoltar = computed(() => {
     const animalId = this.adocao()?.animalId;
@@ -107,16 +160,6 @@ export class AdocaoFichaComponent {
     effect(() => this.carregar(this.adocaoId()));
   }
 
-  /** Ícone da faixa de status em destaque no topo da ficha. */
-  iconeStatus(status: StatusAdocao): string {
-    return ICONE_POR_STATUS[status];
-  }
-
-  /** Classe de cor da faixa de status em destaque no topo da ficha. */
-  classeStatus(status: StatusAdocao): string {
-    return CLASSE_POR_STATUS[status];
-  }
-
   /** Persiste a aba escolhida na URL (sem poluir o histórico de navegação). */
   aoTrocarAba(indice: number): void {
     this.router.navigate([], {
@@ -125,6 +168,24 @@ export class AdocaoFichaComponent {
       queryParamsHandling: 'merge',
       replaceUrl: true,
     });
+  }
+
+  /** Setas/Home/End movem entre as abas (padrão de `role="tablist"`). */
+  aoTeclarAba(evento: KeyboardEvent, indice: number): void {
+    const ultimo = ABAS.length - 1;
+    const destinos: Record<string, number> = {
+      ArrowRight: indice === ultimo ? 0 : indice + 1,
+      ArrowLeft: indice === 0 ? ultimo : indice - 1,
+      Home: 0,
+      End: ultimo,
+    };
+    const destino = destinos[evento.key];
+    if (destino === undefined) {
+      return;
+    }
+    evento.preventDefault();
+    this.aoTrocarAba(destino);
+    document.getElementById(`ficha-aba-${ABAS[destino]}`)?.focus();
   }
 
   /** Mesmo diálogo de transição de status usado na lista de adoções. */
@@ -136,7 +197,6 @@ export class AdocaoFichaComponent {
 
     const ref = this.dialog.open(AdocaoStatusDialogComponent, {
       data: { adocao },
-      width: 'min(420px, 92vw)',
     });
 
     ref.afterClosed().subscribe((resultado: AdocaoStatusDialogResultado | undefined) => {
@@ -188,6 +248,12 @@ export class AdocaoFichaComponent {
       });
   }
 
+  /** ISO → "dd/MM/yyyy" (texto do aviso; no template as datas usam o `DatePipe`). */
+  private dataCurta(iso: string): string {
+    const [ano, mes, dia] = iso.slice(0, 10).split('-');
+    return `${dia}/${mes}/${ano}`;
+  }
+
   /** Histórico completo do adotante — mesma consulta usada no diálogo que este componente substitui. */
   private carregarHistorico(adotanteId: number): void {
     this.adocaoService
@@ -206,4 +272,9 @@ export class AdocaoFichaComponent {
         this.historico.set(itens);
       });
   }
+}
+
+/** "Mariana Costa" → "Mariana" (texto do aviso de próximo passo). */
+function primeiroNome(nome: string | null | undefined): string {
+  return nome?.trim().split(/\s+/)[0] || 'o adotante';
 }

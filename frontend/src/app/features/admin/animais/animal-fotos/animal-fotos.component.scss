@@ -1,15 +1,9 @@
+// Galeria da aba Fotos (design do Figma): miniaturas com cantos de 8px, quadradas no celular
+// (2 colunas) e 290×180 no desktop (3 colunas); dropzone embaixo.
 .animal-fotos {
   display: flex;
   flex-direction: column;
-  gap: var(--esp-4);
-  margin-top: var(--esp-6);
-}
-
-.animal-fotos__titulo {
-  margin: 0;
-  font-size: var(--texto-lg);
-  font-weight: var(--peso-semibold);
-  color: var(--cor-texto);
+  gap: var(--esp-5);
 }
 
 .animal-fotos__progresso {
@@ -21,58 +15,76 @@
   color: var(--cor-texto-suave);
 }
 
-.animal-fotos__vazio {
-  color: var(--cor-texto-suave);
-  font-size: var(--texto-sm);
-}
-
 .animal-fotos__grade {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: var(--esp-3);
-
-  @media (min-width: 640px) {
-    grid-template-columns: repeat(3, 1fr);
-  }
-
-  @media (min-width: 960px) {
-    grid-template-columns: repeat(4, 1fr);
-  }
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .animal-fotos__item {
   position: relative;
-  aspect-ratio: 4 / 3;
-  border-radius: var(--raio-md);
+  aspect-ratio: 1;
   overflow: hidden;
-  background: var(--cor-superficie-alt);
-  border: 1px solid var(--cor-borda);
+  border-radius: 8px;
+  background-color: var(--cor-superficie-alt);
 }
 
 .animal-fotos__imagem {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  display: block;
 }
 
-.animal-fotos__chip {
+// Pílula de papel "★ Principal" no canto de cima.
+.animal-fotos__principal {
   position: absolute;
   top: var(--esp-2);
   left: var(--esp-2);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 12px 0 9px;
+  border-radius: var(--raio-full);
+  background-color: var(--cor-superficie);
+  color: var(--cor-link);
+  font-size: var(--texto-xs);
+  font-weight: 800;
 }
 
+.animal-fotos__principal mat-icon {
+  width: 13px;
+  height: 13px;
+  font-size: 13px;
+}
+
+// Ações sobre a foto (tornar principal / excluir) — não estão no Figma, mas a galeria precisa delas.
 .animal-fotos__acoes {
   position: absolute;
-  bottom: var(--esp-1);
   right: var(--esp-1);
+  bottom: var(--esp-1);
   display: flex;
-  gap: var(--esp-1);
-  background: rgba(43, 38, 34, 0.55);
+  gap: 2px;
+  padding: 0 2px;
   border-radius: var(--raio-full);
-  padding: 0 var(--esp-1);
+  background: rgb(51 44 38 / 0.6);
 
   ::ng-deep .mat-mdc-icon-button {
     color: var(--cor-texto-inverso);
+  }
+}
+
+@media (min-width: 769px) {
+  .animal-fotos__grade {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--esp-4);
+  }
+
+  .animal-fotos__item {
+    aspect-ratio: 290 / 180;
   }
 }

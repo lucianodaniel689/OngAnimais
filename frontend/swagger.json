@@ -1001,7 +1001,7 @@
         "tags": [
           "Configuracao"
         ],
-        "summary": "Obtém as configurações que o site precisa para montar as páginas (identidade,\r\ncontato, conteúdo da home, espécies atendidas, formulário de adoção e módulos).\r\nPúblico — não traz as regras internas de adoção.",
+        "summary": "Obtém as configurações que o site precisa para montar as páginas (identidade,\r\ncontato, espécies atendidas, formulário de adoção e módulos).\r\nPúblico — não traz as regras internas de adoção.",
         "operationId": "Configuracao_ObterPublica",
         "responses": {
           "200": {
@@ -1160,150 +1160,6 @@
               "text/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiResponseOfObject"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Usuário não é Admin (o 403 é respondido como 404 para não revelar o recurso) ou configuração não encontrada.",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponseOfObject"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponseOfObject"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponseOfObject"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/configuracao/logo": {
-      "post": {
-        "tags": [
-          "Configuracao"
-        ],
-        "summary": "Envia (ou troca) o logo da ONG. A imagem vira o logo do site e, a partir dela, o\r\nbackend gera o favicon da aba do navegador e o ícone de atalho do celular. Salvo na\r\nhora — não depende do `PUT` da configuração. Fica registrado na auditoria.",
-        "operationId": "Configuracao_AtualizarLogo",
-        "requestBody": {
-          "content": {
-            "multipart/form-data": {
-              "schema": {
-                "required": [
-                  "Arquivo"
-                ],
-                "type": "object",
-                "properties": {
-                  "Arquivo": {
-                    "type": "string",
-                    "description": "Imagem do logo (.jpg, .jpeg, .png, .webp ou .gif). PNG com fundo transparente fica melhor.",
-                    "format": "binary"
-                  }
-                }
-              },
-              "encoding": {
-                "Arquivo": {
-                  "style": "form"
-                }
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Logo salvo com sucesso.",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponseOfConfiguracaoOngRespostaDto"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponseOfConfiguracaoOngRespostaDto"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponseOfConfiguracaoOngRespostaDto"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Arquivo inválido (tipo, tamanho ou resolução).",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponseOfObject"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponseOfObject"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponseOfObject"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Usuário não é Admin (o 403 é respondido como 404 para não revelar o recurso) ou configuração não encontrada.",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponseOfObject"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponseOfObject"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponseOfObject"
-                }
-              }
-            }
-          }
-        }
-      },
-      "delete": {
-        "tags": [
-          "Configuracao"
-        ],
-        "summary": "Remove o logo da ONG — o site volta ao símbolo e ao favicon padrão. Fica registrado na auditoria.",
-        "operationId": "Configuracao_RemoverLogo",
-        "responses": {
-          "200": {
-            "description": "Logo removido com sucesso.",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponseOfConfiguracaoOngRespostaDto"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponseOfConfiguracaoOngRespostaDto"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponseOfConfiguracaoOngRespostaDto"
                 }
               }
             }
@@ -2137,7 +1993,7 @@
             }
           },
           "400": {
-            "description": "Email já em uso por outro usuário.",
+            "description": "Email já em uso, tentativa de rebaixar/desativar a própria conta ou o último administrador ativo.",
             "content": {
               "text/plain": {
                 "schema": {
@@ -2199,6 +2055,26 @@
         "responses": {
           "200": {
             "description": "Usuário excluído com sucesso.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Tentativa de excluir a própria conta ou o último administrador ativo.",
             "content": {
               "text/plain": {
                 "schema": {
@@ -2989,6 +2865,7 @@
         "required": [
           "animalId",
           "emailAdotante",
+          "enderecoAdotante",
           "nomeAdotante",
           "telefoneAdotante"
         ],
@@ -3019,6 +2896,12 @@
             "minLength": 0,
             "type": "string",
             "description": "Telefone de contato do adotante."
+          },
+          "enderecoAdotante": {
+            "maxLength": 255,
+            "minLength": 0,
+            "type": "string",
+            "description": "Endereço do adotante (rua, número, bairro e cidade) — a ONG precisa saber para onde\r\no animal vai."
           },
           "observacoes": {
             "type": "string",
@@ -3079,6 +2962,11 @@
           "telefoneAdotante": {
             "type": "string",
             "description": "Telefone de contato do adotante.",
+            "nullable": true
+          },
+          "enderecoAdotante": {
+            "type": "string",
+            "description": "Endereço do adotante. Nulo em candidaturas anteriores à exigência do endereço.",
             "nullable": true
           },
           "status": {
@@ -3764,33 +3652,6 @@
             "description": "Nome da ONG.",
             "nullable": true
           },
-          "logoUrl": {
-            "type": "string",
-            "description": "URL da maior versão do logo (nulo = símbolo padrão). Exibir com as OngAnimais.DTOs.ConfiguracaoOngPublicaDto.LogoLarguras\r\n(srcset), igual às fotos de animal.",
-            "nullable": true
-          },
-          "logoLarguras": {
-            "type": "array",
-            "items": {
-              "type": "integer",
-              "format": "int32"
-            },
-            "description": "Larguras (px) das versões do logo disponíveis.",
-            "nullable": true
-          },
-          "faviconUrl": {
-            "type": "string",
-            "description": "Ícone da aba do navegador (PNG 64px), gerado do logo. Nulo = ícone padrão do site.",
-            "nullable": true
-          },
-          "iconeAppUrl": {
-            "type": "string",
-            "description": "Ícone de atalho na tela inicial do celular (PNG 180px), gerado do logo.",
-            "nullable": true
-          },
-          "paleta": {
-            "$ref": "#/components/schemas/PaletaCores"
-          },
           "imagemPadraoUrl": {
             "type": "string",
             "description": "URL da foto de reserva (animal sem foto / vitrine vazia).",
@@ -3831,55 +3692,6 @@
             "description": "Mensagem pré-preenchida dos links do WhatsApp.",
             "nullable": true
           },
-          "heroTitulo": {
-            "type": "string",
-            "description": "Título principal da home.",
-            "nullable": true
-          },
-          "heroSubtitulo": {
-            "type": "string",
-            "description": "Subtítulo da home.",
-            "nullable": true
-          },
-          "quantidadeDestaque": {
-            "type": "integer",
-            "description": "Quantidade de animais no carrossel da home.",
-            "format": "int32"
-          },
-          "passosAdocao": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/PassoAdocaoDto"
-            },
-            "description": "Passos de \"Como adotar\", na ordem.",
-            "nullable": true
-          },
-          "formasAjudar": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/FormaAjudarDto"
-            },
-            "description": "Cards de \"Formas de ajudar\", na ordem. Na resposta pública vêm só os ativos;\r\nna resposta de Admin, todos (para edição).",
-            "nullable": true
-          },
-          "doacaoPixChave": {
-            "type": "string",
-            "description": "Chave PIX para doações (nulo = card de doação não aparece).",
-            "nullable": true
-          },
-          "doacaoTexto": {
-            "type": "string",
-            "description": "Instruções de doação / dados bancários.",
-            "nullable": true
-          },
-          "especiesHabilitadas": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/EspecieAnimal"
-            },
-            "description": "Espécies atendidas pela ONG — as únicas oferecidas no cadastro e nos filtros.",
-            "nullable": true
-          },
           "especiesComPorte": {
             "type": "array",
             "items": {
@@ -3895,15 +3707,6 @@
           "exibirVermifugado": {
             "type": "boolean",
             "description": "Exibe o selo \"vermifugado\" na página pública."
-          },
-          "aceitarCandidaturas": {
-            "type": "boolean",
-            "description": "Se o site aceita novas candidaturas (falso = mostrar OngAnimais.DTOs.ConfiguracaoOngPublicaDto.AvisoCandidaturasPausadas)."
-          },
-          "avisoCandidaturasPausadas": {
-            "type": "string",
-            "description": "Aviso exibido quando as candidaturas estão pausadas.",
-            "nullable": true
           },
           "telefoneObrigatorio": {
             "type": "boolean",
@@ -3939,33 +3742,6 @@
             "description": "Nome da ONG.",
             "nullable": true
           },
-          "logoUrl": {
-            "type": "string",
-            "description": "URL da maior versão do logo (nulo = símbolo padrão). Exibir com as OngAnimais.DTOs.ConfiguracaoOngPublicaDto.LogoLarguras\r\n(srcset), igual às fotos de animal.",
-            "nullable": true
-          },
-          "logoLarguras": {
-            "type": "array",
-            "items": {
-              "type": "integer",
-              "format": "int32"
-            },
-            "description": "Larguras (px) das versões do logo disponíveis.",
-            "nullable": true
-          },
-          "faviconUrl": {
-            "type": "string",
-            "description": "Ícone da aba do navegador (PNG 64px), gerado do logo. Nulo = ícone padrão do site.",
-            "nullable": true
-          },
-          "iconeAppUrl": {
-            "type": "string",
-            "description": "Ícone de atalho na tela inicial do celular (PNG 180px), gerado do logo.",
-            "nullable": true
-          },
-          "paleta": {
-            "$ref": "#/components/schemas/PaletaCores"
-          },
           "imagemPadraoUrl": {
             "type": "string",
             "description": "URL da foto de reserva (animal sem foto / vitrine vazia).",
@@ -4006,55 +3782,6 @@
             "description": "Mensagem pré-preenchida dos links do WhatsApp.",
             "nullable": true
           },
-          "heroTitulo": {
-            "type": "string",
-            "description": "Título principal da home.",
-            "nullable": true
-          },
-          "heroSubtitulo": {
-            "type": "string",
-            "description": "Subtítulo da home.",
-            "nullable": true
-          },
-          "quantidadeDestaque": {
-            "type": "integer",
-            "description": "Quantidade de animais no carrossel da home.",
-            "format": "int32"
-          },
-          "passosAdocao": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/PassoAdocaoDto"
-            },
-            "description": "Passos de \"Como adotar\", na ordem.",
-            "nullable": true
-          },
-          "formasAjudar": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/FormaAjudarDto"
-            },
-            "description": "Cards de \"Formas de ajudar\", na ordem. Na resposta pública vêm só os ativos;\r\nna resposta de Admin, todos (para edição).",
-            "nullable": true
-          },
-          "doacaoPixChave": {
-            "type": "string",
-            "description": "Chave PIX para doações (nulo = card de doação não aparece).",
-            "nullable": true
-          },
-          "doacaoTexto": {
-            "type": "string",
-            "description": "Instruções de doação / dados bancários.",
-            "nullable": true
-          },
-          "especiesHabilitadas": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/EspecieAnimal"
-            },
-            "description": "Espécies atendidas pela ONG — as únicas oferecidas no cadastro e nos filtros.",
-            "nullable": true
-          },
           "especiesComPorte": {
             "type": "array",
             "items": {
@@ -4070,15 +3797,6 @@
           "exibirVermifugado": {
             "type": "boolean",
             "description": "Exibe o selo \"vermifugado\" na página pública."
-          },
-          "aceitarCandidaturas": {
-            "type": "boolean",
-            "description": "Se o site aceita novas candidaturas (falso = mostrar OngAnimais.DTOs.ConfiguracaoOngPublicaDto.AvisoCandidaturasPausadas)."
-          },
-          "avisoCandidaturasPausadas": {
-            "type": "string",
-            "description": "Aviso exibido quando as candidaturas estão pausadas.",
-            "nullable": true
           },
           "telefoneObrigatorio": {
             "type": "boolean",
@@ -4124,22 +3842,14 @@
       },
       "ConfiguracaoOngUpdateDto": {
         "required": [
-          "aceitarCandidaturas",
           "diasAlertaVacina",
           "especiesComPorte",
-          "especiesHabilitadas",
           "exibirCastrado",
           "exibirVermifugado",
           "exibirWhatsappAnimal",
-          "formasAjudar",
-          "heroSubtitulo",
-          "heroTitulo",
           "moduloVacinas",
           "multiplasCandidaturas",
           "nomeOng",
-          "paleta",
-          "passosAdocao",
-          "quantidadeDestaque",
           "recusarPendentesAoConcluir",
           "statusAnimalDevolvido",
           "telefoneObrigatorio"
@@ -4151,9 +3861,6 @@
             "minLength": 0,
             "type": "string",
             "description": "Nome da ONG exibido no cabeçalho, rodapé e títulos das páginas."
-          },
-          "paleta": {
-            "$ref": "#/components/schemas/PaletaCores"
           },
           "imagemPadraoUrl": {
             "maxLength": 500,
@@ -4210,64 +3917,6 @@
             "description": "Mensagem pré-preenchida dos links do WhatsApp.",
             "nullable": true
           },
-          "heroTitulo": {
-            "maxLength": 150,
-            "minLength": 0,
-            "type": "string",
-            "description": "Título principal da home."
-          },
-          "heroSubtitulo": {
-            "maxLength": 500,
-            "minLength": 0,
-            "type": "string",
-            "description": "Subtítulo da home."
-          },
-          "quantidadeDestaque": {
-            "maximum": 20,
-            "minimum": 1,
-            "type": "integer",
-            "description": "Quantidade de animais no carrossel da home (1–20).",
-            "format": "int32"
-          },
-          "passosAdocao": {
-            "maxItems": 6,
-            "minItems": 1,
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/PassoAdocaoDto"
-            },
-            "description": "Passos de \"Como adotar\", na ordem de exibição (1 a 6)."
-          },
-          "formasAjudar": {
-            "maxItems": 8,
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/FormaAjudarDto"
-            },
-            "description": "Cards de \"Formas de ajudar\", na ordem de exibição (até 8; inativos não aparecem no site)."
-          },
-          "doacaoPixChave": {
-            "maxLength": 150,
-            "minLength": 0,
-            "type": "string",
-            "description": "Chave PIX para doações (vazio = card de doação não aparece).",
-            "nullable": true
-          },
-          "doacaoTexto": {
-            "maxLength": 1000,
-            "minLength": 0,
-            "type": "string",
-            "description": "Instruções de doação / dados bancários.",
-            "nullable": true
-          },
-          "especiesHabilitadas": {
-            "minItems": 1,
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/EspecieAnimal"
-            },
-            "description": "Espécies atendidas pela ONG (pelo menos uma)."
-          },
           "especiesComPorte": {
             "type": "array",
             "items": {
@@ -4282,17 +3931,6 @@
           "exibirVermifugado": {
             "type": "boolean",
             "description": "Exibe o selo \"vermifugado\" na página pública."
-          },
-          "aceitarCandidaturas": {
-            "type": "boolean",
-            "description": "Se o site aceita novas candidaturas (falso = adoções pausadas)."
-          },
-          "avisoCandidaturasPausadas": {
-            "maxLength": 500,
-            "minLength": 0,
-            "type": "string",
-            "description": "Aviso exibido quando as candidaturas estão pausadas.",
-            "nullable": true
           },
           "multiplasCandidaturas": {
             "type": "boolean",
@@ -4346,63 +3984,6 @@
         ],
         "type": "string",
         "description": "Espécies de animais aceitas pelo sistema."
-      },
-      "FormaAjudarDto": {
-        "required": [
-          "descricao",
-          "icone",
-          "rotuloAcao",
-          "titulo"
-        ],
-        "type": "object",
-        "properties": {
-          "icone": {
-            "minLength": 1,
-            "pattern": "^[a-z0-9_]{1,50}$",
-            "type": "string",
-            "description": "Nome do ícone do Material Icons (ex.: \"pets\", \"volunteer_activism\")."
-          },
-          "titulo": {
-            "maxLength": 60,
-            "minLength": 0,
-            "type": "string",
-            "description": "Título do card."
-          },
-          "descricao": {
-            "maxLength": 300,
-            "minLength": 0,
-            "type": "string",
-            "description": "Descrição do card."
-          },
-          "rotuloAcao": {
-            "maxLength": 60,
-            "minLength": 0,
-            "type": "string",
-            "description": "Texto do link do card (ex.: \"Quero ser voluntário\")."
-          },
-          "rota": {
-            "maxLength": 100,
-            "minLength": 0,
-            "pattern": "^/([a-z0-9-]+(/[a-z0-9-]+)*)?$",
-            "type": "string",
-            "description": "Rota interna do site (ex.: \"/adotar\"). Só caminhos internos — o padrão barra URL\r\nexterna, \"javascript:\" e \"//host\" (que o navegador trata como URL externa).",
-            "nullable": true
-          },
-          "ancora": {
-            "maxLength": 50,
-            "minLength": 0,
-            "pattern": "^#[a-z0-9-]+$",
-            "type": "string",
-            "description": "Âncora na própria página (ex.: \"#contato\").",
-            "nullable": true
-          },
-          "ativo": {
-            "type": "boolean",
-            "description": "Se o card aparece no site. A resposta pública só traz os cards ativos."
-          }
-        },
-        "additionalProperties": false,
-        "description": "Um card da seção \"Formas de ajudar\" da home (usado no update e nas respostas da configuração).\r\nO link do card é uma OngAnimais.DTOs.FormaAjudarDto.Rota interna do site ou uma OngAnimais.DTOs.FormaAjudarDto.Ancora da\r\nprópria página — exatamente um dos dois (validado no módulo)."
       },
       "FotoRespostaDto": {
         "type": "object",
@@ -4466,47 +4047,6 @@
         },
         "additionalProperties": false,
         "description": "DTO para atualização dos dados de uma foto."
-      },
-      "PaletaCores": {
-        "enum": [
-          "Kraft",
-          "Floresta",
-          "Oceano",
-          "Lavanda",
-          "Terra"
-        ],
-        "type": "string",
-        "description": "Paleta de cores do site, escolhida pela ONG no painel de configurações. Os valores de cada\r\npaleta (tons, contraste) ficam no frontend; o backend só guarda qual está em uso.\r\nOs valores precisam bater com o CHECK constraint da coluna 'configuracoes_ong.paleta'."
-      },
-      "PassoAdocaoDto": {
-        "required": [
-          "descricao",
-          "icone",
-          "titulo"
-        ],
-        "type": "object",
-        "properties": {
-          "icone": {
-            "minLength": 1,
-            "pattern": "^[a-z0-9_]{1,50}$",
-            "type": "string",
-            "description": "Nome do ícone do Material Icons (ex.: \"search\", \"favorite\", \"home\")."
-          },
-          "titulo": {
-            "maxLength": 60,
-            "minLength": 0,
-            "type": "string",
-            "description": "Título curto do passo."
-          },
-          "descricao": {
-            "maxLength": 300,
-            "minLength": 0,
-            "type": "string",
-            "description": "Descrição do passo."
-          }
-        },
-        "additionalProperties": false,
-        "description": "Um passo da seção \"Como adotar\" da home (usado no update e nas respostas da configuração)."
       },
       "PerfilUsuario": {
         "enum": [

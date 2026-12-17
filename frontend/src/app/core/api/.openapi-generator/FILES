@@ -52,12 +52,9 @@ model/configuracao-ong-publica-dto.ts
 model/configuracao-ong-resposta-dto.ts
 model/configuracao-ong-update-dto.ts
 model/especie-animal.ts
-model/forma-ajudar-dto.ts
 model/foto-resposta-dto.ts
 model/foto-update-dto.ts
 model/models.ts
-model/paleta-cores.ts
-model/passo-adocao-dto.ts
 model/perfil-usuario.ts
 model/porte-animal.ts
 model/resultado-paginado-of-adocao-resposta-dto.ts

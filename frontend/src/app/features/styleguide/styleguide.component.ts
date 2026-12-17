@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatCardModule } from '@angular/material/card';
@@ -24,8 +24,10 @@ import {
 import { ESPECIES } from '@app/core/models';
 import {
   AnimalCardComponent,
+  AnimalCardEsqueletoComponent,
   ArquivoRejeitado,
   AvatarIniciaisComponent,
+  FOTO_SEM_IMAGEM,
   FotoResponsivaDirective,
   CarrosselComponent,
   CarrosselSlideDirective,
@@ -34,6 +36,9 @@ import {
   LoadingComponent,
   LogoOngComponent,
   MascaraTelefoneDirective,
+  FiltroPilulasComponent,
+  OpcaoFiltro,
+  PaginacaoComponent,
   SeloComponent,
   StatTileComponent,
   StatusAdocaoBadgeComponent,
@@ -43,7 +48,6 @@ import {
 } from '@app/shared/components';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { MatRadioModule } from '@angular/material/radio';
-import { ORDEM_PALETAS, PALETAS } from '@app/core/config/paletas';
 
 interface AmostraCor {
   nome: string;
@@ -71,6 +75,7 @@ interface AmostraCor {
     StatusAnimalBadgeComponent,
     StatusAdocaoBadgeComponent,
     AnimalCardComponent,
+    AnimalCardEsqueletoComponent,
     CarrosselComponent,
     CarrosselSlideDirective,
     UploadImagensComponent,
@@ -83,16 +88,17 @@ interface AmostraCor {
     ReactiveFormsModule,
     MatRadioModule,
     LogoOngComponent,
+    FiltroPilulasComponent,
+    PaginacaoComponent,
   ],
   templateUrl: './styleguide.component.html',
   styleUrl: './styleguide.component.scss',
 })
 export class StyleguideComponent {
+  /** Imagem padrão de animal sem foto (exemplo da diretiva `appFoto`). */
+  readonly fotoSemImagem = FOTO_SEM_IMAGEM;
   private snackbar = inject(MatSnackBar);
   private dialog = inject(MatDialog);
-
-  /** Paletas que a ONG pode escolher (catálogo — a em uso aparece nas amostras de cores). */
-  readonly paletas = ORDEM_PALETAS.map((valor) => ({ valor, ...PALETAS[valor] }));
 
   /** Exemplo da máscara de telefone (`appTelefone` + `telefoneValidator`). */
   readonly telefoneExemplo = new FormControl('', { nonNullable: true, validators: [telefoneValidator] });
@@ -115,11 +121,12 @@ export class StyleguideComponent {
     const ref = this.dialog.open(ConfirmDialogComponent, {
       data: {
         titulo: 'Excluir animal',
-        mensagem: 'Tem certeza que deseja excluir "Thor"? Essa ação não pode ser desfeita.',
+        pergunta: 'Deseja excluir Thor?',
+        mensagem: 'Thor não possui registros vinculados.',
+        rodape: 'Essa ação não pode ser desfeita.',
         textoConfirmar: 'Excluir',
         perigoso: true,
       } satisfies ConfirmDialogData,
-      width: 'min(400px, 92vw)',
     });
     ref.afterClosed().subscribe((confirmado) => {
       this.snackbar.open(confirmado ? 'Confirmado.' : 'Cancelado.', 'Fechar', { duration: 3000 });
@@ -130,18 +137,16 @@ export class StyleguideComponent {
     const ref = this.dialog.open(ConfirmDialogComponent, {
       data: {
         titulo: 'Excluir animal e vínculos',
-        mensagem:
-          '"Thor" possui registros vinculados. Ao confirmar, tudo isto será excluído junto com o animal:',
+        mensagem: 'Thor possui registros vinculados. Tudo isto será excluído junto:',
         itens: [
-          { icone: 'volunteer_activism', texto: '2 adoções (candidaturas) — o histórico será perdido' },
-          { icone: 'vaccines', texto: '1 vacina registrada' },
+          { icone: 'description', texto: '2 candidaturas — o histórico será perdido', destaque: true },
+          { icone: 'vaccines', texto: '1 vacina' },
           { icone: 'photo_library', texto: '3 fotos (os arquivos também são apagados)' },
         ],
         rodape: 'Essa ação não pode ser desfeita.',
         textoConfirmar: 'Excluir tudo',
         perigoso: true,
       } satisfies ConfirmDialogData,
-      width: 'min(460px, 92vw)',
     });
     ref.afterClosed().subscribe((confirmado) => {
       this.snackbar.open(confirmado ? 'Confirmado.' : 'Cancelado.', 'Fechar', { duration: 3000 });
@@ -155,15 +160,31 @@ export class StyleguideComponent {
     { nome: 'Secundária', variavel: '--cor-secundaria' },
     { nome: 'Secundária escura', variavel: '--cor-secundaria-escura' },
     { nome: 'Secundária clara', variavel: '--cor-secundaria-clara' },
+    { nome: 'Realce', variavel: '--cor-realce' },
     { nome: 'Sucesso', variavel: '--cor-sucesso' },
+    { nome: 'Sucesso escura (texto)', variavel: '--cor-sucesso-escura' },
     { nome: 'Alerta', variavel: '--cor-alerta' },
+    { nome: 'Alerta escura (texto)', variavel: '--cor-alerta-escura' },
     { nome: 'Perigo', variavel: '--cor-perigo' },
+    { nome: 'Perigo escura (texto)', variavel: '--cor-perigo-escura' },
     { nome: 'Info', variavel: '--cor-info' },
     { nome: 'Texto', variavel: '--cor-texto' },
     { nome: 'Texto suave', variavel: '--cor-texto-suave' },
     { nome: 'Borda (barbante)', variavel: '--cor-borda' },
     { nome: 'Superfície', variavel: '--cor-superficie' },
   ];
+
+  /** Exemplo do `app-filtro-pilulas` (com contagem; "Ave" com zero fica desabilitada). */
+  readonly opcoesFiltroExemplo: OpcaoFiltro[] = [
+    { valor: 'Cachorro', rotulo: 'Cachorro', quantidade: 3 },
+    { valor: 'Gato', rotulo: 'Gato', quantidade: 4 },
+    { valor: 'Ave', rotulo: 'Ave', quantidade: 0 },
+  ];
+  readonly filtroExemplo = signal<string | null>(null);
+
+  /** Exemplo do `app-paginacao`. */
+  readonly paginaExemplo = signal(1);
+  readonly tamanhoExemplo = signal(10);
 
   readonly statusAnimal: StatusAnimal[] = [
     StatusAnimal.Disponivel,
