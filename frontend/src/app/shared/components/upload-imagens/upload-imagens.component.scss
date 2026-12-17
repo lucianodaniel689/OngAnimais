@@ -3,11 +3,11 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--esp-2);
-  padding: var(--esp-6) var(--esp-4);
-  border: 2px dashed var(--cor-borda);
+  gap: 10px;
+  padding: var(--esp-5) 20px;
+  border: 1.4px dashed var(--cor-borda);
   border-radius: var(--raio-md);
-  background: var(--cor-superficie-alt);
+  background: var(--cor-fundo);
   cursor: pointer;
   text-align: center;
   transition: border-color var(--transicao-rapida), background var(--transicao-rapida);
@@ -29,21 +29,25 @@
 }
 
 .upload-imagens__icone {
-  font-size: 2.5rem;
-  width: 2.5rem;
-  height: 2.5rem;
+  font-size: 26px;
+  width: 26px;
+  height: 26px;
   color: var(--cor-primaria);
 }
 
+// Rótulo na cor de link (design do Figma) e dica miúda embaixo.
 .upload-imagens__rotulo {
   margin: 0;
-  font-weight: var(--peso-medio);
-  color: var(--cor-texto);
+  color: var(--cor-link);
+  font-size: var(--texto-sm);
+  font-weight: 800;
+  line-height: 1.4;
 }
 
 .upload-imagens__dica {
   margin: 0;
-  font-size: var(--texto-sm);
+  font-size: var(--texto-xs);
+  line-height: 1.4;
   color: var(--cor-texto-suave);
 }
 

@@ -1,103 +1,242 @@
-<div class="pagina pagina--estreita perfil">
-  <header class="perfil__cabecalho">
-    <h1>Meu perfil</h1>
-    <p>Atualize seus dados pessoais ou troque sua senha.</p>
-  </header>
+<!-- Meu perfil (design do Figma "Meu perfil"): etiqueta com a conta e dois cartões independentes,
+     cada um com o próprio botão — "Dados pessoais" e "Trocar senha". Sem perfil/situação: ninguém
+     muda o próprio acesso. -->
+<div class="perfil">
+  <h1 class="cdk-visually-hidden">Meu perfil</h1>
 
-  <mat-card appearance="outlined" class="card-conteudo card-conteudo--form perfil__card">
-    <h2>Dados pessoais</h2>
+  @if (usuario(); as u) {
+    <section class="etiqueta etiqueta--lateral ficha-id perfil__id" aria-label="Sua conta">
+      <div class="ficha-id__foto">
+        <app-avatar-iniciais [nome]="u.nome" [tamanho]="88" [quadrado]="true" />
+      </div>
+      <div class="ficha-id__nome">
+        <h2>{{ u.nome }}</h2>
+      </div>
+      <p class="ficha-id__meta">{{ u.email }}</p>
+      <div class="ficha-id__cuidados ficha-id__selos-status">
+        <app-selo [cor]="ehAdmin() ? 'primaria' : 'neutro'" [ponto]="true">{{ rotuloPerfil() }}</app-selo>
+        <app-selo [cor]="u.ativo ? 'sucesso' : 'neutro'" [ponto]="true">
+          {{ u.ativo ? 'Ativo' : 'Inativo' }}
+        </app-selo>
+      </div>
+      <p class="ficha-id__acoes perfil__desde">No painel desde {{ u.createdAt | date: 'dd/MM/yyyy' }}</p>
+    </section>
+  }
 
-    @if (carregandoDados()) {
-      <app-loading [tamanho]="36" />
-    } @else {
-      @if (erroDados(); as msg) {
-        <p class="mensagem-erro" role="alert">{{ msg }}</p>
-      }
+  <div class="perfil__cartoes">
+    <!-- Dados pessoais -->
+    <form
+      [formGroup]="formDados"
+      (ngSubmit)="salvarDados()"
+      class="formulario__cartao perfil__cartao"
+      aria-labelledby="perfil-titulo-dados"
+      novalidate
+    >
+      <h2 class="formulario__secao-titulo" id="perfil-titulo-dados">Dados pessoais</h2>
 
-      <form [formGroup]="formDados" (ngSubmit)="salvarDados()" class="form-coluna">
-        <mat-form-field appearance="outline">
-          <mat-label>Nome</mat-label>
-          <input matInput formControlName="nome" maxlength="150" />
-          @if (formDados.controls.nome.hasError('required')) {
-            <mat-error>Informe o nome.</mat-error>
-          } @else if (formDados.controls.nome.hasError('maxlength')) {
-            <mat-error>Máximo de 150 caracteres.</mat-error>
-          }
-        </mat-form-field>
+      @if (carregandoDados()) {
+        <app-loading [tamanho]="36" />
+      } @else {
+        @if (dadosSalvos()) {
+          <p class="formulario__sucesso" role="status">
+            <mat-icon aria-hidden="true">check_circle</mat-icon>Dados salvos.
+          </p>
+        }
+        @if (erroDados(); as msg) {
+          <p class="formulario__erros" role="alert">
+            <mat-icon aria-hidden="true">error</mat-icon>{{ msg }}
+          </p>
+        }
 
-        <mat-form-field appearance="outline">
-          <mat-label>Email</mat-label>
-          <input matInput type="email" formControlName="email" maxlength="255" />
-          @if (formDados.controls.email.hasError('required')) {
-            <mat-error>Informe o email.</mat-error>
-          } @else if (formDados.controls.email.hasError('email')) {
-            <mat-error>Email inválido.</mat-error>
-          }
-        </mat-form-field>
+        <p class="formulario__obrigatorios">* Campos obrigatórios</p>
 
-        <div class="form-acoes">
-          <button mat-flat-button color="primary" type="submit" [disabled]="salvandoDados()">
+        <div class="campo">
+          <label class="campo__rotulo" for="perfil-nome">
+            Nome<span class="campo__obrigatorio" aria-hidden="true">*</span>
+          </label>
+          <mat-form-field appearance="outline">
+            <input matInput id="perfil-nome" formControlName="nome" maxlength="150" required />
+            @if (formDados.controls.nome.hasError('required')) {
+              <mat-error>Informe o nome.</mat-error>
+            } @else if (formDados.controls.nome.hasError('maxlength')) {
+              <mat-error>Máximo de 150 caracteres.</mat-error>
+            }
+          </mat-form-field>
+        </div>
+
+        <div class="campo">
+          <label class="campo__rotulo" for="perfil-email">
+            Email<span class="campo__obrigatorio" aria-hidden="true">*</span>
+          </label>
+          <mat-form-field appearance="outline">
+            <input
+              matInput
+              id="perfil-email"
+              type="email"
+              formControlName="email"
+              maxlength="255"
+              required
+            />
+            @if (formDados.controls.email.hasError('required')) {
+              <mat-error>Informe o email.</mat-error>
+            } @else if (formDados.controls.email.hasError('email')) {
+              <mat-error>Email inválido.</mat-error>
+            }
+          </mat-form-field>
+        </div>
+
+        <p class="formulario__aviso">
+          <mat-icon aria-hidden="true">info</mat-icon>O nome no topo do painel muda no próximo login.
+        </p>
+
+        <div class="formulario__acoes">
+          <button mat-flat-button type="submit" class="formulario__principal" [disabled]="salvandoDados()">
             @if (salvandoDados()) {
-              <mat-progress-spinner mode="indeterminate" diameter="20" />
+              <mat-progress-spinner mode="indeterminate" diameter="18" />
+              Salvando...
             } @else {
               Salvar dados
             }
           </button>
         </div>
-      </form>
-    }
-  </mat-card>
+      }
+    </form>
 
-  <mat-card appearance="outlined" class="card-conteudo card-conteudo--form perfil__card">
-    <h2>Alterar senha</h2>
-
-    @if (erroSenha(); as msg) {
-      <p class="mensagem-erro" role="alert">{{ msg }}</p>
-    }
-
+    <!-- Trocar senha -->
     <form
       [formGroup]="formSenha"
       #formSenhaDirective="ngForm"
       (ngSubmit)="alterarSenha()"
-      class="form-coluna"
+      class="formulario__cartao perfil__cartao"
+      aria-labelledby="perfil-titulo-senha"
+      novalidate
     >
-      <mat-form-field appearance="outline">
-        <mat-label>Senha atual</mat-label>
-        <input matInput type="password" formControlName="senhaAtual" />
-        @if (formSenha.controls.senhaAtual.hasError('required')) {
-          <mat-error>Informe a senha atual.</mat-error>
-        }
-      </mat-form-field>
+      <h2 class="formulario__secao-titulo" id="perfil-titulo-senha">Trocar senha</h2>
 
-      <mat-form-field appearance="outline">
-        <mat-label>Nova senha</mat-label>
-        <input matInput type="password" formControlName="novaSenha" />
-        @if (formSenha.controls.novaSenha.hasError('required')) {
-          <mat-error>Informe a nova senha.</mat-error>
-        } @else if (formSenha.controls.novaSenha.hasError('minlength')) {
-          <mat-error>Mínimo de 6 caracteres.</mat-error>
-        }
-      </mat-form-field>
+      @if (senhaAlterada()) {
+        <p class="formulario__sucesso" role="status">
+          <mat-icon aria-hidden="true">check_circle</mat-icon>Senha alterada.
+        </p>
+      }
+      @if (erroSenha(); as msg) {
+        <p class="formulario__erros" role="alert">
+          <mat-icon aria-hidden="true">error</mat-icon>{{ msg }}
+        </p>
+      }
 
-      <mat-form-field appearance="outline">
-        <mat-label>Confirmar nova senha</mat-label>
-        <input matInput type="password" formControlName="confirmarSenha" />
-        @if (formSenha.controls.confirmarSenha.hasError('required')) {
-          <mat-error>Confirme a nova senha.</mat-error>
-        } @else if (formSenha.hasError('senhasDiferentes') && formSenha.controls.confirmarSenha.touched) {
-          <mat-error>As senhas não coincidem.</mat-error>
-        }
-      </mat-form-field>
+      <p class="formulario__obrigatorios">* Campos obrigatórios</p>
 
-      <div class="form-acoes">
-        <button mat-flat-button color="primary" type="submit" [disabled]="alterandoSenha()">
+      <div class="campo">
+        <label class="campo__rotulo" for="perfil-senha-atual">
+          Senha atual<span class="campo__obrigatorio" aria-hidden="true">*</span>
+        </label>
+        <mat-form-field appearance="outline">
+          <input
+            matInput
+            id="perfil-senha-atual"
+            [type]="esconderSenha() ? 'password' : 'text'"
+            formControlName="senhaAtual"
+            autocomplete="current-password"
+            placeholder="Digite sua senha atual"
+            required
+          />
+          <button
+            mat-icon-button
+            matSuffix
+            type="button"
+            [disabled]="alterandoSenha()"
+            (click)="esconderSenha.set(!esconderSenha())"
+            [attr.aria-label]="esconderSenha() ? 'Mostrar senhas' : 'Ocultar senhas'"
+            [attr.aria-pressed]="!esconderSenha()"
+          >
+            <mat-icon>{{ esconderSenha() ? 'visibility' : 'visibility_off' }}</mat-icon>
+          </button>
+          @if (formSenha.controls.senhaAtual.hasError('required')) {
+            <mat-error>Informe a senha atual.</mat-error>
+          } @else if (formSenha.controls.senhaAtual.hasError('incorreta')) {
+            <mat-error>Senha atual incorreta.</mat-error>
+          }
+        </mat-form-field>
+      </div>
+
+      <div class="campo">
+        <label class="campo__rotulo" for="perfil-nova-senha">
+          Nova senha<span class="campo__obrigatorio" aria-hidden="true">*</span>
+        </label>
+        <mat-form-field appearance="outline">
+          <input
+            matInput
+            id="perfil-nova-senha"
+            [type]="esconderSenha() ? 'password' : 'text'"
+            formControlName="novaSenha"
+            autocomplete="new-password"
+            placeholder="Crie uma nova senha"
+            required
+          />
+          <button
+            mat-icon-button
+            matSuffix
+            type="button"
+            [disabled]="alterandoSenha()"
+            (click)="esconderSenha.set(!esconderSenha())"
+            [attr.aria-label]="esconderSenha() ? 'Mostrar senhas' : 'Ocultar senhas'"
+            [attr.aria-pressed]="!esconderSenha()"
+          >
+            <mat-icon>{{ esconderSenha() ? 'visibility' : 'visibility_off' }}</mat-icon>
+          </button>
+          <mat-hint>Mínimo de 6 caracteres</mat-hint>
+          @if (formSenha.controls.novaSenha.hasError('required')) {
+            <mat-error>Informe a nova senha.</mat-error>
+          } @else if (formSenha.controls.novaSenha.hasError('minlength')) {
+            <mat-error>Mínimo de 6 caracteres.</mat-error>
+          }
+        </mat-form-field>
+      </div>
+
+      <div class="campo">
+        <label class="campo__rotulo" for="perfil-confirmar-senha">
+          Confirmar nova senha<span class="campo__obrigatorio" aria-hidden="true">*</span>
+        </label>
+        <mat-form-field appearance="outline">
+          <input
+            matInput
+            id="perfil-confirmar-senha"
+            [type]="esconderSenha() ? 'password' : 'text'"
+            formControlName="confirmarSenha"
+            autocomplete="new-password"
+            placeholder="Repita a nova senha"
+            required
+          />
+          <button
+            mat-icon-button
+            matSuffix
+            type="button"
+            [disabled]="alterandoSenha()"
+            (click)="esconderSenha.set(!esconderSenha())"
+            [attr.aria-label]="esconderSenha() ? 'Mostrar senhas' : 'Ocultar senhas'"
+            [attr.aria-pressed]="!esconderSenha()"
+          >
+            <mat-icon>{{ esconderSenha() ? 'visibility' : 'visibility_off' }}</mat-icon>
+          </button>
+          @if (formSenha.controls.confirmarSenha.hasError('required')) {
+            <mat-error>Confirme a nova senha.</mat-error>
+          } @else if (formSenha.controls.confirmarSenha.hasError('senhasDiferentes')) {
+            <mat-error>As senhas não coincidem.</mat-error>
+          }
+        </mat-form-field>
+      </div>
+
+      <div class="formulario__acoes">
+        <button mat-flat-button type="submit" class="formulario__principal" [disabled]="alterandoSenha()">
           @if (alterandoSenha()) {
-            <mat-progress-spinner mode="indeterminate" diameter="20" />
+            <mat-progress-spinner mode="indeterminate" diameter="18" />
+            Trocando...
           } @else {
-            Alterar senha
+            Trocar senha
           }
         </button>
       </div>
     </form>
-  </mat-card>
+  </div>
 </div>
+

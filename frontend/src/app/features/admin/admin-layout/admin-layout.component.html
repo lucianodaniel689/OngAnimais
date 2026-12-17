@@ -1,3 +1,5 @@
+<!-- Painel da equipe (design do Figma "Dashboard · Desktop/Celular"): menu lateral fixo no
+     desktop; no celular, barra com a marca + botão que abre o menu como gaveta. -->
 <mat-sidenav-container class="admin">
   <mat-sidenav
     class="admin__sidenav"
@@ -7,50 +9,109 @@
     [fixedInViewport]="modo() === 'over'"
   >
     <div class="admin__marca">
-      <app-logo-ong [altura]="28" />
-      <span>{{ nomeOng() }}</span>
+      <a routerLink="/admin" class="admin__marca-link" (click)="aoNavegar()">
+        <app-logo-ong [altura]="23" />
+        <span class="admin__marca-nome">{{ nomeOng() }}</span>
+      </a>
+      @if (modo() === 'over') {
+        <button type="button" class="admin__botao-quadrado" (click)="aberto.set(false)" aria-label="Fechar menu">
+          <mat-icon>close</mat-icon>
+        </button>
+      }
     </div>
 
-    <mat-nav-list>
-      @for (item of menu(); track item.rota) {
+    <nav class="admin__nav" aria-label="Menu do painel">
+      <!-- Principais: o trabalho do dia a dia, sempre visíveis. -->
+      @for (item of menuPrincipal(); track item.rota) {
         <a
-          mat-list-item
+          class="admin__item"
           [routerLink]="item.rota"
-          [class.ativo]="rotaAtiva() === item.rota"
+          [class.admin__item--ativo]="rotaAtiva() === item.rota"
           [attr.aria-current]="rotaAtiva() === item.rota ? 'page' : null"
           (click)="aoNavegar()"
         >
-          <mat-icon matListItemIcon>{{ item.icone }}</mat-icon>
-          <span matListItemTitle>{{ item.rotulo }}</span>
+          <mat-icon aria-hidden="true">{{ item.icone }}</mat-icon>
+          {{ item.rotulo }}
         </a>
       }
-    </mat-nav-list>
+
+      <!-- Uso eventual (gestão e conta): escondidos até abrir "Mais opções". -->
+      @if (menuSecundario().length) {
+        <div class="admin__grupo">
+          <button
+            type="button"
+            class="admin__grupo-botao"
+            [attr.aria-expanded]="maisOpcoesAberto()"
+            aria-controls="admin-mais-opcoes"
+            (click)="alternarMaisOpcoes()"
+          >
+            Mais opções
+            <mat-icon aria-hidden="true" class="admin__grupo-seta" [class.admin__grupo-seta--aberta]="maisOpcoesAberto()">expand_more</mat-icon>
+          </button>
+
+          <div id="admin-mais-opcoes" class="admin__grupo-itens" [hidden]="!maisOpcoesAberto()">
+            @for (item of menuSecundario(); track item.rota) {
+              <a
+                class="admin__item admin__item--secundario"
+                [routerLink]="item.rota"
+                [class.admin__item--ativo]="rotaAtiva() === item.rota"
+                [attr.aria-current]="rotaAtiva() === item.rota ? 'page' : null"
+                (click)="aoNavegar()"
+              >
+                <mat-icon aria-hidden="true">{{ item.icone }}</mat-icon>
+                {{ item.rotulo }}
+              </a>
+            }
+          </div>
+        </div>
+      }
+    </nav>
 
     <div class="admin__sidenav-rodape">
-      <a mat-list-item routerLink="/" (click)="aoNavegar()">
-        <mat-icon matListItemIcon>public</mat-icon>
-        <span matListItemTitle>Ver site</span>
-      </a>
+      @if (usuario(); as u) {
+        <p class="admin__conta">
+          <span class="admin__conta-nome">{{ u.nome }} · {{ perfilRotulo() }}</span>
+        </p>
+      }
+      <a mat-stroked-button class="admin__ver-site" routerLink="/" (click)="aoNavegar()"
+        >Ver site<mat-icon iconPositionEnd aria-hidden="true">north_east</mat-icon></a
+      >
+      <button type="button" class="admin__sair" (click)="sair()">
+        <mat-icon aria-hidden="true">logout</mat-icon>
+        Sair
+      </button>
     </div>
   </mat-sidenav>
 
   <mat-sidenav-content class="admin__conteudo">
-    <mat-toolbar class="admin__toolbar">
-      <button mat-icon-button (click)="alternar()" aria-label="Alternar menu">
+    <header class="admin__topo">
+      <!-- Desktop: caminho da página + conta. Celular: marca + botão do menu. -->
+      <p class="admin__caminho">Área da equipe / {{ tituloPagina() }}</p>
+      @if (usuario(); as u) {
+        <p class="admin__topo-conta">{{ u.nome }} · {{ perfilRotulo() }}</p>
+      }
+
+      <a routerLink="/admin" class="admin__marca-link admin__topo-marca">
+        <app-logo-ong [altura]="23" />
+        <span class="admin__marca-nome">{{ nomeOng() }}</span>
+      </a>
+      <button type="button" class="admin__botao-quadrado admin__topo-menu" (click)="alternar()" aria-label="Abrir menu">
         <mat-icon>menu</mat-icon>
       </button>
-      <span class="admin__titulo">Painel administrativo</span>
-      <span class="admin__spacer"></span>
-      @if (usuario(); as u) {
-        <span class="admin__usuario">{{ u.nome }}</span>
-      }
-      <button mat-icon-button (click)="sair()" aria-label="Sair">
-        <mat-icon>logout</mat-icon>
-      </button>
-    </mat-toolbar>
+    </header>
 
     <main class="admin__main">
+      <!-- Celular: o caminho vai no topo do conteúdo (a barra só tem a marca). O dashboard,
+           que é a raiz, não mostra. -->
+      @if (tituloPagina() !== 'Dashboard') {
+        <p class="admin__caminho-celular">Área da equipe / {{ tituloPagina() }}</p>
+      }
       <router-outlet />
+
+      @if (usuario(); as u) {
+        <!-- Só no celular (no desktop a conta já aparece no topo e no menu). -->
+        <p class="admin__rodape-celular">{{ u.nome }} · {{ perfilRotulo() }}</p>
+      }
     </main>
   </mat-sidenav-content>
 </mat-sidenav-container>

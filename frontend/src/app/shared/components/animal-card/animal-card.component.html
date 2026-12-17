@@ -1,6 +1,9 @@
-<mat-card
-  class="animal-card etiqueta"
-  appearance="outlined"
+<!-- Cartão do "mural" (design do Figma "Home lúdica"): retrato com cantos arredondados, etiqueta
+     numerada inclinada sobre ele (opcional), nome em serifa, "idade · sexo · porte", a descrição e
+     "Conhecer {nome} →" no rodapé (o sinal visível de que o cartão abre o detalhe — mesma ação das
+     fichas do carrossel). O cartão inteiro é o botão que abre o detalhe. -->
+<div
+  class="animal-card"
   role="button"
   tabindex="0"
   [attr.aria-label]="'Ver detalhes de ' + animal().nome"
@@ -8,47 +11,32 @@
   (keydown.enter)="abrirModal()"
   (keydown.space)="$event.preventDefault(); abrirModal()"
 >
-  <div class="animal-card__midia">
-    <!-- sizes = largura do card na grade de /adotar: 4 colunas (≥1024px, ~260px cada no container
-         de 1120px), 3 (≥768px), 2 (≥480px). Na coluna única do celular o card ocupa ~100vw, mas o
-         sizes declara 50vw DE PROPÓSITO: limita a densidade efetiva a ~1,5× — celular comum baixa a
-         de 480px em vez da de 800px. Medido: com 100vw os 7 cards (todos dentro da distância de
-         pré-carregamento numa coluna) somavam ~700 KB e atrasavam a 1ª foto (LCP) no 4G. Foto de
-         card não precisa da densidade total; o carrossel da home continua com ela. -->
-    <img
-      mat-card-image
-      [appFoto]="animal().fotoPrincipalUrl"
-      [larguras]="animal().fotoPrincipalLarguras"
-      [fotoPadrao]="fotoPadrao"
-      sizes="(min-width: 1024px) 270px, (min-width: 768px) 33vw, 50vw"
-      [alt]="'Foto de ' + animal().nome"
-      [attr.loading]="prioridade() === 'adiada' ? 'lazy' : null"
-      [attr.fetchpriority]="prioridade() === 'alta' ? 'high' : null"
-    />
-    @if (animal().status; as status) {
-      <div class="animal-card__status">
-        <app-status-animal-badge [status]="status" />
-      </div>
+  <img
+    class="animal-card__foto"
+    [appFoto]="animal().fotoPrincipalUrl"
+    [larguras]="animal().fotoPrincipalLarguras"
+    [fotoPadrao]="fotoPadrao"
+    [attr.sizes]="tamanhos()"
+    [alt]="'Foto de ' + animal().nome"
+    [attr.loading]="prioridade() === 'adiada' ? 'lazy' : null"
+    [attr.fetchpriority]="prioridade() === 'alta' ? 'high' : null"
+  />
+
+  @if (numeroFormatado(); as n) {
+    <span class="animal-card__numero" [attr.data-tom]="tom()" aria-hidden="true">{{ n }}</span>
+  }
+
+  <div class="animal-card__perfil">
+    <h3 class="animal-card__nome">{{ animal().nome }}</h3>
+    @if (meta()) {
+      <p class="animal-card__meta">{{ meta() }}</p>
     }
-  </div>
-
-  <hr class="etiqueta__separador" />
-
-  <mat-card-content class="animal-card__conteudo">
-    <div class="animal-card__cabecalho">
-      <h3 class="animal-card__nome">{{ animal().nome }}</h3>
-      @if (animal().idadeAproximada; as idade) {
-        <span class="animal-card__idade">{{ idade }}</span>
-      }
-    </div>
-    <p class="animal-card__meta">{{ especieRotulo() }} · {{ animal().porte }}</p>
     @if (animal().descricao) {
       <p class="animal-card__descricao">{{ animal().descricao }}</p>
     }
-  </mat-card-content>
-
-  <mat-card-actions class="animal-card__acao">
-    <span>Ver detalhes</span>
-    <mat-icon aria-hidden="true">arrow_forward</mat-icon>
-  </mat-card-actions>
-</mat-card>
+    <!-- Decorativo para leitor de tela: o botão já se anuncia como "Ver detalhes de {nome}". -->
+    <span class="animal-card__acao" aria-hidden="true"
+      >Conhecer {{ animal().nome }}<span class="animal-card__seta">→</span></span
+    >
+  </div>
+</div>

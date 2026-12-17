@@ -1,43 +1,180 @@
+// Cabeçalho do design do Figma (home "lúdica"): mesmo fundo da página, sem linha, 82px no
+// desktop (19px + pílula de 44px + 19px) e 72px no celular. Fica fixo no topo ao rolar.
 .cabecalho {
   position: sticky;
   top: 0;
   z-index: 50;
-  padding: 0;
-  background-color: var(--cor-superficie);
-  border-bottom: 1px solid var(--cor-borda);
-  box-shadow: var(--sombra-sm);
+  background-color: var(--cor-fundo);
 }
 
 .cabecalho__interno {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  width: 100%;
-  gap: var(--esp-4);
+  gap: 10px;
+  height: 72px;
 }
 
 .cabecalho__marca {
   display: inline-flex;
   align-items: center;
-  gap: var(--esp-2);
-  font-weight: var(--peso-bold);
-  font-size: var(--texto-lg);
+  gap: 10px;
+  min-width: 0;
   color: var(--cor-texto);
   text-decoration: none;
 }
 
+.cabecalho__nome {
+  overflow: hidden;
+  font-family: var(--fonte-serifa);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 30px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+// Celular: o "Adotar" divide a barra com a marca — se o nome não couber numa linha, quebra em
+// duas equilibradas ("Anjos / Resgatados") em vez de cortar com reticências.
+@media (max-width: 899.98px) {
+  .cabecalho__nome {
+    display: -webkit-box;
+    font-size: 20px;
+    // 1.25, não menos: a Playfair desce abaixo da linha ("g", "p") e o line-clamp corta o que
+    // passar da caixa — com 1.1 o "g" de "Gatinhos" saía cortado.
+    line-height: 1.25;
+    white-space: normal;
+    text-wrap: balance;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+}
+
+// Celular bem estreito (320px): a 20px um nome como "Casa dos Gatinhos" não cabe em duas linhas.
+@media (max-width: 359.98px) {
+  .cabecalho__nome {
+    font-size: 17px;
+  }
+}
+
+// "Adotar" (só no celular): a ação principal à vista, ao lado do menu — pílula de 44px na cor
+// do CTA. No desktop sai (o hero e os cartões já levam aos animais).
+.cabecalho__adotar {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  height: 44px;
+  margin-left: auto;
+  padding: 0 18px;
+  border-radius: var(--raio-full);
+  background-color: var(--cor-secundaria);
+  color: var(--cor-texto-inverso);
+  font-size: 15px;
+  font-weight: 800;
+  text-decoration: none;
+  transition: background-color var(--transicao-rapida);
+}
+
+.cabecalho__adotar:hover {
+  background-color: var(--cor-secundaria-escura);
+}
+
+.cabecalho__adotar:focus-visible {
+  outline: 2px solid var(--cor-primaria);
+  outline-offset: 2px;
+}
 
 .cabecalho__nav {
   display: none;
-  gap: var(--esp-1);
+  align-items: center;
+  gap: 30px;
 }
 
-.cabecalho__nav .ativo {
-  color: var(--cor-primaria-escura);
-  font-weight: var(--peso-semibold);
+.cabecalho__link {
+  color: var(--cor-texto);
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 20px;
+  text-decoration: none;
 }
 
-// Rótulo não-clicável com o nome do usuário no menu mobile.
+.cabecalho__link:not(.cabecalho__link--pilula):hover {
+  color: var(--cor-link);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+// "Visite a ONG →" — pílula verde-clara de 44px.
+.cabecalho__link--pilula {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 20px;
+  border-radius: var(--raio-full);
+  background-color: var(--cor-secundaria-clara);
+  transition: background-color var(--transicao-rapida);
+}
+
+.cabecalho__link--pilula:hover {
+  background-color: var(--cor-primaria-clara);
+}
+
+.cabecalho__seta {
+  transition: transform var(--transicao-rapida);
+}
+
+.cabecalho__link--pilula:hover .cabecalho__seta {
+  transform: translateX(2px);
+}
+
+.cabecalho__link:focus-visible,
+.cabecalho__marca:focus-visible {
+  outline: 2px solid var(--cor-primaria);
+  outline-offset: 4px;
+  border-radius: var(--raio-sm);
+}
+
+// Botão de menu (só no celular) — pílula do mesmo tom da "Visite a ONG".
+.cabecalho__menu-botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background-color: var(--cor-secundaria-clara);
+  color: var(--cor-texto);
+  cursor: pointer;
+  transition: background-color var(--transicao-rapida);
+}
+
+.cabecalho__menu-botao:hover {
+  background-color: var(--cor-primaria-clara);
+}
+
+.cabecalho__menu-botao:focus-visible {
+  outline: 2px solid var(--cor-primaria);
+  outline-offset: 2px;
+}
+
+.cabecalho__menu-botao mat-icon {
+  width: 22px;
+  height: 22px;
+  font-size: 22px;
+}
+
+// --- Itens do menu ----------------------------------------------------------------
+.cabecalho__menu-separador {
+  height: 1px;
+  margin: var(--esp-1) 0;
+  background-color: var(--cor-borda);
+}
+
+// Rótulo não-clicável com o nome do funcionário logado.
 .cabecalho__usuario-info {
   padding: var(--esp-2) var(--esp-4);
   font-size: var(--texto-xs);
@@ -45,12 +182,26 @@
   color: var(--cor-texto-suave);
 }
 
-// --- Desktop ----------------------------------------------------------------
-@media (min-width: 768px) {
-  .cabecalho__menu-botao {
-    display: none;
+// --- Desktop: atalhos na barra; o menu sai (o acesso da equipe fica no rodapé) -----
+@media (min-width: 900px) {
+  .cabecalho__interno {
+    height: 82px;
   }
+
+  .cabecalho__nome {
+    font-size: 24px;
+  }
+
   .cabecalho__nav {
-    display: inline-flex;
+    display: flex;
+  }
+
+  .cabecalho__interno {
+    gap: var(--esp-4);
+  }
+
+  .cabecalho__menu-botao,
+  .cabecalho__adotar {
+    display: none;
   }
 }

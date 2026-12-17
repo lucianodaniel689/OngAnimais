@@ -1,27 +1,37 @@
-// Largura, cards, erro, campos e ações vêm das classes globais de `styles/_padroes.scss`.
-// Aqui fica só o que é desta página: dois cards empilhados com o cabeçalho acima.
-
+// Meu perfil (design do Figma): a etiqueta vem de `.ficha-id` e os cartões de `.formulario__*`
+// (`styles/_padroes.scss`). Aqui só a grade da página e os tamanhos desta etiqueta.
 .perfil {
   display: flex;
   flex-direction: column;
   gap: var(--esp-5);
 }
 
-.perfil__cabecalho {
-  margin-bottom: var(--esp-1);
+// Avatar de 88px, nome em Fredoka 36px e "No painel desde" no lugar da coluna de ações.
+.perfil__id {
+  --ficha-id-foto: 88px;
+  --ficha-id-nome: 36px;
+  --ficha-id-acoes: max-content;
 }
 
-.perfil__cabecalho h1 {
+.perfil__desde {
   margin: 0;
-  font-size: var(--texto-xl);
-}
-
-.perfil__cabecalho p {
-  margin: var(--esp-1) 0 0;
   color: var(--cor-texto-suave);
+  font-size: 13px;
 }
 
-.perfil__card h2 {
-  margin: 0 0 var(--esp-4);
-  font-size: var(--texto-lg);
+// Dois cartões independentes: empilhados no celular, lado a lado no desktop.
+.perfil__cartoes {
+  display: grid;
+  gap: var(--esp-5);
+  align-items: start;
+}
+
+.perfil__cartao {
+  gap: var(--esp-4);
+}
+
+@media (min-width: 769px) {
+  .perfil__cartoes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }

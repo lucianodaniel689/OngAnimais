@@ -1,87 +1,194 @@
-<div class="pagina pagina--estreita">
-  <header class="pagina-cabecalho pagina-cabecalho--voltar">
-    <a mat-icon-button [routerLink]="linkVoltar()" [queryParams]="queryParamsVoltar()" aria-label="Voltar">
-      <mat-icon>arrow_back</mat-icon>
-    </a>
-    <h1>Nova solicitação de adoção</h1>
-  </header>
+<!-- Registrar candidatura (sem design próprio no Figma): padrão global `.formulario__*` (modelo
+     "Cadastrar animal"). Para quem pediu para adotar por telefone, WhatsApp ou pessoalmente. -->
+<div class="formulario">
+  <a class="ficha-voltar" [routerLink]="linkVoltar()" [queryParams]="queryParamsVoltar()">
+    <mat-icon aria-hidden="true">arrow_back</mat-icon>{{ rotuloVoltar() }}
+  </a>
 
-  <mat-card appearance="outlined" class="card-conteudo card-conteudo--form">
-    @if (carregandoOpcoes()) {
-      <app-loading [tamanho]="36" />
-    } @else {
+  <div class="formulario__cabecalho">
+    <h1 class="formulario__titulo">Registrar candidatura</h1>
+  </div>
+
+  @if (carregandoOpcoes()) {
+    <app-loading [tamanho]="36" />
+  } @else if (animaisDisponiveis().length === 0) {
+    <div class="formulario__cartao">
+      <p class="formulario__aviso" role="status">
+        <mat-icon aria-hidden="true">info</mat-icon>
+        Não há animais disponíveis para adoção no momento. Só animais com status Disponível recebem
+        candidaturas.
+      </p>
+      <div class="formulario__acoes">
+        <a mat-stroked-button class="botao-neutro" [routerLink]="linkVoltar()" [queryParams]="queryParamsVoltar()">
+          Voltar
+        </a>
+      </div>
+    </div>
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="enviar()" class="formulario__cartao" novalidate>
       @if (erro(); as msg) {
-        <p class="mensagem-erro" role="alert">{{ msg }}</p>
+        <p class="formulario__erros" role="alert">
+          <mat-icon aria-hidden="true">error</mat-icon>{{ msg }}
+        </p>
+      } @else if (camposComErro() > 0) {
+        <p class="formulario__erros" role="alert">
+          <mat-icon aria-hidden="true">error</mat-icon>
+          {{ camposComErro() === 1 ? 'Confira o campo destacado' : 'Confira os ' + camposComErro() + ' campos destacados' }}
+        </p>
       }
 
-      @if (animaisDisponiveis().length === 0) {
-        <p class="adocao-form__vazio">
-          Não há animais disponíveis para adoção no momento.
-        </p>
-      } @else {
-        <form [formGroup]="form" (ngSubmit)="enviar()" class="form-coluna">
+      <section class="formulario__secao" aria-labelledby="adocao-secao-1">
+        <h2 class="formulario__secao-titulo" id="adocao-secao-1">
+          <span class="formulario__numero" aria-hidden="true">1</span>Animal
+        </h2>
+        <p class="formulario__obrigatorios">* Campos obrigatórios</p>
+        <div class="campo">
+          <span class="campo__rotulo" id="adocao-rotulo-animal">
+            Animal<span class="campo__obrigatorio" aria-hidden="true">*</span>
+          </span>
           <mat-form-field appearance="outline">
-            <mat-label>Animal</mat-label>
-            <mat-select formControlName="animalId">
+            <mat-select
+              formControlName="animalId"
+              aria-labelledby="adocao-rotulo-animal"
+              placeholder="Escolha um animal disponível"
+              required
+            >
               @for (a of animaisDisponiveis(); track a.id) {
-                <mat-option [value]="a.id">{{ a.nome }} ({{ a.especie }})</mat-option>
+                <mat-option [value]="a.id">{{ a.nome }} · {{ rotuloEspecie(a) }}</mat-option>
               }
             </mat-select>
             @if (form.controls.animalId.hasError('required')) {
-              <mat-error>Selecione o animal.</mat-error>
+              <mat-error>Escolha o animal.</mat-error>
             }
           </mat-form-field>
+        </div>
+      </section>
 
-          <mat-form-field appearance="outline">
-            <mat-label>Nome do adotante</mat-label>
-            <input matInput formControlName="nome" maxlength="150" />
-            @if (form.controls.nome.hasError('required')) {
-              <mat-error>Informe o nome.</mat-error>
-            }
-          </mat-form-field>
+      <section class="formulario__secao" aria-labelledby="adocao-secao-2">
+        <h2 class="formulario__secao-titulo" id="adocao-secao-2">
+          <span class="formulario__numero" aria-hidden="true">2</span>Quem quer adotar
+        </h2>
+        <div class="formulario__campos">
+          <div class="campo formulario__inteiro">
+            <label class="campo__rotulo" for="adocao-nome">
+              Nome<span class="campo__obrigatorio" aria-hidden="true">*</span>
+            </label>
+            <mat-form-field appearance="outline">
+              <input matInput id="adocao-nome" formControlName="nome" maxlength="150" autocomplete="off" required />
+              @if (form.controls.nome.hasError('required')) {
+                <mat-error>Informe o nome.</mat-error>
+              } @else if (form.controls.nome.hasError('maxlength')) {
+                <mat-error>Máximo de 150 caracteres.</mat-error>
+              }
+            </mat-form-field>
+          </div>
 
-          <mat-form-field appearance="outline">
-            <mat-label>Email</mat-label>
-            <input matInput type="email" formControlName="email" />
-            @if (form.controls.email.hasError('required')) {
-              <mat-error>Informe o email.</mat-error>
-            } @else if (form.controls.email.hasError('email')) {
-              <mat-error>Email inválido.</mat-error>
-            }
-          </mat-form-field>
+          <div class="campo">
+            <label class="campo__rotulo" for="adocao-email">
+              Email<span class="campo__obrigatorio" aria-hidden="true">*</span>
+            </label>
+            <mat-form-field appearance="outline">
+              <input
+                matInput
+                id="adocao-email"
+                type="email"
+                formControlName="email"
+                maxlength="255"
+                autocomplete="off"
+                required
+              />
+              @if (form.controls.email.hasError('required')) {
+                <mat-error>Informe o email.</mat-error>
+              } @else if (form.controls.email.hasError('email')) {
+                <mat-error>Email inválido.</mat-error>
+              }
+            </mat-form-field>
+          </div>
 
-          <mat-form-field appearance="outline">
-            <mat-label>Telefone</mat-label>
-            <input matInput formControlName="telefone" appTelefone placeholder="(11) 91234-5678" maxlength="20" />
-            @if (form.controls.telefone.hasError('required')) {
-              <mat-error>Informe o telefone.</mat-error>
-            } @else if (form.controls.telefone.hasError('telefone')) {
-              <mat-error>Informe o telefone completo, com DDD.</mat-error>
-            }
-          </mat-form-field>
+          <div class="campo">
+            <label class="campo__rotulo" for="adocao-telefone">
+              Telefone<span class="campo__obrigatorio" aria-hidden="true">*</span>
+            </label>
+            <mat-form-field appearance="outline">
+              <input
+                matInput
+                id="adocao-telefone"
+                formControlName="telefone"
+                appTelefone
+                placeholder="(11) 91234-5678"
+                maxlength="20"
+                autocomplete="off"
+                required
+              />
+              @if (form.controls.telefone.hasError('required')) {
+                <mat-error>Informe o telefone.</mat-error>
+              } @else if (form.controls.telefone.hasError('telefone')) {
+                <mat-error>Informe o telefone completo, com DDD.</mat-error>
+              }
+            </mat-form-field>
+          </div>
 
+          <div class="campo formulario__inteiro">
+            <label class="campo__rotulo" for="adocao-endereco">
+              Endereço<span class="campo__obrigatorio" aria-hidden="true">*</span>
+            </label>
+            <mat-form-field appearance="outline">
+              <input
+                matInput
+                id="adocao-endereco"
+                formControlName="endereco"
+                placeholder="Rua, número, bairro e cidade"
+                maxlength="255"
+                autocomplete="off"
+                required
+              />
+              @if (form.controls.endereco.hasError('required') || form.controls.endereco.hasError('pattern')) {
+                <mat-error>Informe o endereço.</mat-error>
+              }
+            </mat-form-field>
+          </div>
+        </div>
+      </section>
+
+      <section class="formulario__secao" aria-labelledby="adocao-secao-3">
+        <h2 class="formulario__secao-titulo" id="adocao-secao-3">
+          <span class="formulario__numero" aria-hidden="true">3</span>Mensagem
+        </h2>
+        <div class="campo">
+          <label class="campo__rotulo" for="adocao-observacoes">Observações</label>
           <mat-form-field appearance="outline">
-            <mat-label>Observações</mat-label>
             <textarea
               matInput
+              id="adocao-observacoes"
               formControlName="observacoes"
               rows="4"
-              placeholder="Informações adicionais sobre a solicitação..."
+              maxlength="1000"
+              placeholder="Ex.: Tem quintal, já tem um cachorro e pode buscar no sábado."
             ></textarea>
           </mat-form-field>
+        </div>
+      </section>
 
-          <div class="form-acoes">
-            <a mat-stroked-button [routerLink]="linkVoltar()" [queryParams]="queryParamsVoltar()" type="button">Cancelar</a>
-            <button mat-flat-button color="primary" type="submit" [disabled]="carregando()">
-              @if (carregando()) {
-                <mat-progress-spinner mode="indeterminate" diameter="20" />
-              } @else {
-                Abrir solicitação
-              }
-            </button>
-          </div>
-        </form>
-      }
-    }
-  </mat-card>
+      <div class="formulario__acoes">
+        <button
+          mat-stroked-button
+          type="button"
+          class="botao-neutro"
+          [routerLink]="linkVoltar()"
+          [queryParams]="queryParamsVoltar()"
+          [disabled]="carregando()"
+        >
+          Cancelar
+        </button>
+        <button mat-flat-button type="submit" class="formulario__principal" [disabled]="carregando()">
+          @if (carregando()) {
+            <mat-progress-spinner mode="indeterminate" diameter="18" />
+            Registrando...
+          } @else {
+            Registrar candidatura
+          }
+        </button>
+      </div>
+    </form>
+  }
 </div>

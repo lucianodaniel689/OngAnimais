@@ -8,9 +8,6 @@
  * Do not edit the class manually.
  */
 import { EspecieAnimal } from './especie-animal';
-import { FormaAjudarDto } from './forma-ajudar-dto';
-import { PaletaCores } from './paleta-cores';
-import { PassoAdocaoDto } from './passo-adocao-dto';
 import { StatusAnimal } from './status-animal';
 
 
@@ -22,7 +19,6 @@ export interface ConfiguracaoOngUpdateDto {
      * Nome da ONG exibido no cabeçalho, rodapé e títulos das páginas.
      */
     nomeOng: string;
-    paleta: PaletaCores;
     /**
      * URL da foto de reserva (animal sem foto / vitrine vazia).
      */
@@ -56,38 +52,6 @@ export interface ConfiguracaoOngUpdateDto {
      */
     mensagemWhatsapp?: string | null;
     /**
-     * Título principal da home.
-     */
-    heroTitulo: string;
-    /**
-     * Subtítulo da home.
-     */
-    heroSubtitulo: string;
-    /**
-     * Quantidade de animais no carrossel da home (1–20).
-     */
-    quantidadeDestaque: number;
-    /**
-     * Passos de \"Como adotar\", na ordem de exibição (1 a 6).
-     */
-    passosAdocao: Array<PassoAdocaoDto>;
-    /**
-     * Cards de \"Formas de ajudar\", na ordem de exibição (até 8; inativos não aparecem no site).
-     */
-    formasAjudar: Array<FormaAjudarDto>;
-    /**
-     * Chave PIX para doações (vazio = card de doação não aparece).
-     */
-    doacaoPixChave?: string | null;
-    /**
-     * Instruções de doação / dados bancários.
-     */
-    doacaoTexto?: string | null;
-    /**
-     * Espécies atendidas pela ONG (pelo menos uma).
-     */
-    especiesHabilitadas: Array<EspecieAnimal>;
-    /**
      * Espécies em que o campo \"porte\" é usado (pode ser vazia — ex.: ONG só de gatos).
      */
     especiesComPorte: Array<EspecieAnimal>;
@@ -99,14 +63,6 @@ export interface ConfiguracaoOngUpdateDto {
      * Exibe o selo \"vermifugado\" na página pública.
      */
     exibirVermifugado: boolean;
-    /**
-     * Se o site aceita novas candidaturas (falso = adoções pausadas).
-     */
-    aceitarCandidaturas: boolean;
-    /**
-     * Aviso exibido quando as candidaturas estão pausadas.
-     */
-    avisoCandidaturasPausadas?: string | null;
     /**
      * Se o animal aceita várias candidaturas pendentes (falso = a 1ª já reserva o animal).
      */

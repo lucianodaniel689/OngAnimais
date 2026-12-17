@@ -30,6 +30,10 @@ export interface AdocaoCreateDto {
      */
     telefoneAdotante: string;
     /**
+     * Endereço do adotante (rua, número, bairro e cidade) — a ONG precisa saber para onde  o animal vai.
+     */
+    enderecoAdotante: string;
+    /**
      * Observações adicionais do solicitante.
      */
     observacoes?: string | null;

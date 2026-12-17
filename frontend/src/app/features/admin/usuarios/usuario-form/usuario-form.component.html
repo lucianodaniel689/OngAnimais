@@ -1,67 +1,179 @@
-<div class="pagina pagina--estreita">
-  <header class="pagina-cabecalho pagina-cabecalho--voltar">
-    <a mat-icon-button routerLink="/admin/usuarios" aria-label="Voltar">
-      <mat-icon>arrow_back</mat-icon>
-    </a>
-    <h1>Cadastrar funcionário</h1>
-  </header>
+<!-- Cadastrar funcionário (design do Figma "Cadastrar funcionário"), no padrão global
+     `.formulario__*` (modelo "Cadastrar animal"). Só cadastro: edição/exclusão ficam na ficha em
+     modal. -->
+<div class="formulario">
+  <a class="ficha-voltar" routerLink="/admin/usuarios">
+    <mat-icon aria-hidden="true">arrow_back</mat-icon>Funcionários
+  </a>
 
-  <mat-card appearance="outlined" class="card-conteudo card-conteudo--form">
+  <div class="formulario__cabecalho">
+    <h1 class="formulario__titulo">Cadastrar funcionário</h1>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="enviar()" class="formulario__cartao" novalidate>
     @if (erro(); as msg) {
-      <p class="mensagem-erro" role="alert">{{ msg }}</p>
+      <p class="formulario__erros" role="alert">
+        <mat-icon aria-hidden="true">error</mat-icon>{{ msg }}
+      </p>
+    } @else if (camposComErro() > 0) {
+      <p class="formulario__erros" role="alert">
+        <mat-icon aria-hidden="true">error</mat-icon>
+        {{ camposComErro() === 1 ? 'Confira o campo destacado' : 'Confira os ' + camposComErro() + ' campos destacados' }}
+      </p>
     }
 
-    <form [formGroup]="form" (ngSubmit)="enviar()" class="form-coluna">
-      <mat-form-field appearance="outline">
-        <mat-label>Nome</mat-label>
-        <input matInput formControlName="nome" maxlength="150" />
-        @if (form.controls.nome.hasError('required')) {
-          <mat-error>Informe o nome.</mat-error>
-        } @else if (form.controls.nome.hasError('maxlength')) {
-          <mat-error>Máximo de 150 caracteres.</mat-error>
-        }
-      </mat-form-field>
+    <section class="formulario__secao" aria-labelledby="funcionario-secao-1">
+      <h2 class="formulario__secao-titulo" id="funcionario-secao-1">
+        <span class="formulario__numero" aria-hidden="true">1</span>Quem é
+      </h2>
+      <p class="formulario__obrigatorios">* Campos obrigatórios</p>
+      <div class="formulario__campos">
+        <div class="campo formulario__inteiro">
+          <label class="campo__rotulo" for="funcionario-nome">
+            Nome<span class="campo__obrigatorio" aria-hidden="true">*</span>
+          </label>
+          <mat-form-field appearance="outline">
+            <input matInput id="funcionario-nome" formControlName="nome" maxlength="150" required />
+            @if (form.controls.nome.hasError('required')) {
+              <mat-error>Informe o nome.</mat-error>
+            } @else if (form.controls.nome.hasError('maxlength')) {
+              <mat-error>Máximo de 150 caracteres.</mat-error>
+            }
+          </mat-form-field>
+        </div>
 
-      <mat-form-field appearance="outline">
-        <mat-label>Email</mat-label>
-        <input matInput type="email" formControlName="email" maxlength="255" />
-        @if (form.controls.email.hasError('required')) {
-          <mat-error>Informe o email.</mat-error>
-        } @else if (form.controls.email.hasError('email')) {
-          <mat-error>Email inválido.</mat-error>
-        }
-      </mat-form-field>
-
-      <mat-form-field appearance="outline">
-        <mat-label>Senha</mat-label>
-        <input matInput type="password" formControlName="senha" autocomplete="new-password" />
-        @if (form.controls.senha.hasError('required')) {
-          <mat-error>Informe a senha.</mat-error>
-        } @else if (form.controls.senha.hasError('minlength')) {
-          <mat-error>Mínimo de 6 caracteres.</mat-error>
-        }
-      </mat-form-field>
-
-      <mat-form-field appearance="outline">
-        <mat-label>Perfil de acesso</mat-label>
-        <mat-select formControlName="perfil">
-          @for (p of perfis; track p) {
-            <mat-option [value]="p">{{ rotuloPerfil[p] }}</mat-option>
-          }
-        </mat-select>
-        <mat-hint>Administrador também gerencia funcionários</mat-hint>
-      </mat-form-field>
-
-      <div class="form-acoes">
-        <a mat-stroked-button routerLink="/admin/usuarios" type="button">Cancelar</a>
-        <button mat-flat-button color="primary" type="submit" [disabled]="carregando()">
-          @if (carregando()) {
-            <mat-progress-spinner mode="indeterminate" diameter="20" />
-          } @else {
-            Cadastrar
-          }
-        </button>
+        <div class="campo formulario__inteiro">
+          <label class="campo__rotulo" for="funcionario-email">
+            Email<span class="campo__obrigatorio" aria-hidden="true">*</span>
+          </label>
+          <mat-form-field appearance="outline">
+            <input
+              matInput
+              id="funcionario-email"
+              type="email"
+              formControlName="email"
+              maxlength="255"
+              autocomplete="off"
+              required
+            />
+            @if (form.controls.email.hasError('required')) {
+              <mat-error>Informe o email.</mat-error>
+            } @else if (form.controls.email.hasError('email')) {
+              <mat-error>Email inválido.</mat-error>
+            }
+          </mat-form-field>
+        </div>
       </div>
-    </form>
-  </mat-card>
+    </section>
+
+    <section class="formulario__secao" aria-labelledby="funcionario-secao-2">
+      <h2 class="formulario__secao-titulo" id="funcionario-secao-2">
+        <span class="formulario__numero" aria-hidden="true">2</span>Acesso
+      </h2>
+
+      <div class="campo">
+        <span class="campo__rotulo" id="funcionario-rotulo-perfil">
+          Perfil<span class="campo__obrigatorio" aria-hidden="true">*</span>
+        </span>
+        <mat-radio-group
+          formControlName="perfil"
+          class="opcoes-cartao opcoes-cartao--lado-a-lado"
+          aria-labelledby="funcionario-rotulo-perfil"
+        >
+          @for (p of perfis; track p.valor) {
+            <mat-radio-button
+              class="opcoes-cartao__opcao"
+              [class.opcoes-cartao__opcao--selecionada]="form.controls.perfil.value === p.valor"
+              [value]="p.valor"
+            >
+              <span class="opcoes-cartao__titulo">{{ p.rotulo }}</span>
+              <span class="opcoes-cartao__descricao">{{ p.descricao }}</span>
+            </mat-radio-button>
+          }
+        </mat-radio-group>
+      </div>
+
+      <div class="formulario__campos">
+        <div class="campo">
+          <label class="campo__rotulo" for="funcionario-senha">
+            Senha inicial<span class="campo__obrigatorio" aria-hidden="true">*</span>
+          </label>
+          <mat-form-field appearance="outline">
+            <input
+              matInput
+              id="funcionario-senha"
+              [type]="esconderSenha() ? 'password' : 'text'"
+              formControlName="senha"
+              autocomplete="new-password"
+              required
+            />
+            <button
+              mat-icon-button
+              matSuffix
+              type="button"
+              (click)="esconderSenha.set(!esconderSenha())"
+              [attr.aria-label]="esconderSenha() ? 'Mostrar senha' : 'Ocultar senha'"
+            >
+              <mat-icon>{{ esconderSenha() ? 'visibility' : 'visibility_off' }}</mat-icon>
+            </button>
+            @if (form.controls.senha.hasError('required')) {
+              <mat-error>Informe a senha.</mat-error>
+            } @else if (form.controls.senha.hasError('minlength')) {
+              <mat-error>Mínimo de 6 caracteres.</mat-error>
+            }
+          </mat-form-field>
+        </div>
+
+        <div class="campo">
+          <label class="campo__rotulo" for="funcionario-confirmar">
+            Confirmar senha<span class="campo__obrigatorio" aria-hidden="true">*</span>
+          </label>
+          <mat-form-field appearance="outline">
+            <input
+              matInput
+              id="funcionario-confirmar"
+              [type]="esconderSenha() ? 'password' : 'text'"
+              formControlName="confirmarSenha"
+              autocomplete="new-password"
+              required
+            />
+            <button
+              mat-icon-button
+              matSuffix
+              type="button"
+              (click)="esconderSenha.set(!esconderSenha())"
+              [attr.aria-label]="esconderSenha() ? 'Mostrar senha' : 'Ocultar senha'"
+            >
+              <mat-icon>{{ esconderSenha() ? 'visibility' : 'visibility_off' }}</mat-icon>
+            </button>
+            @if (form.controls.confirmarSenha.hasError('required')) {
+              <mat-error>Confirme a senha.</mat-error>
+            } @else if (form.controls.confirmarSenha.hasError('senhasDiferentes')) {
+              <mat-error>As senhas não coincidem.</mat-error>
+            }
+          </mat-form-field>
+        </div>
+      </div>
+    </section>
+
+    <div class="formulario__acoes">
+      <button
+        mat-stroked-button
+        type="button"
+        class="botao-neutro"
+        routerLink="/admin/usuarios"
+        [disabled]="carregando()"
+      >
+        Cancelar
+      </button>
+      <button mat-flat-button type="submit" class="formulario__principal" [disabled]="carregando()">
+        @if (carregando()) {
+          <mat-progress-spinner mode="indeterminate" diameter="18" />
+          Cadastrando...
+        } @else {
+          Cadastrar funcionário
+        }
+      </button>
+    </div>
+  </form>
 </div>

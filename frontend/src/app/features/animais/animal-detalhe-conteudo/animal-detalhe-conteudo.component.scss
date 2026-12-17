@@ -1,4 +1,9 @@
-.animal-detalhe-conteudo__estado {
+// Detalhe do animal (design do Figma "Amora · Desktop/Celular"): galeria + etiqueta de canil.
+// Celular: galeria de borda a borda, etiqueta e formulário recuados por `--detalhe-margem`
+// (24px na modal; 0 na página, que já tem a margem do container). Desktop (≥ 768px): galeria
+// à esquerda (~5/11) e etiqueta à direita (~6/11) — 360px e 448px na modal de 900px.
+
+.detalhe__estado {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -7,122 +12,264 @@
   text-align: center;
 }
 
-.animal-detalhe-conteudo__grade {
+.detalhe__grade {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--esp-5);
 }
 
-// Sombra/raio ficam no wrapper (não na imagem): o carrossel já recorta o
-// conteúdo internamente (`overflow: hidden`), o que cortaria um box-shadow
-// aplicado direto na `<img>`.
-.animal-detalhe-conteudo__midia {
-  border-radius: var(--raio-lg);
-  box-shadow: var(--sombra-md);
+// --- Galeria -------------------------------------------------------------------------
+// Variante destaque do carrossel (pontos numa pílula sobre a foto), aqui centralizada e sem
+// arredondamento, como no design.
+.detalhe__galeria {
+  --carrossel-raio: 0;
+  --carrossel-indicadores-esquerda: 0;
+  --carrossel-indicadores-direita: 0;
 }
 
-.animal-detalhe-conteudo__imagem {
+.detalhe__foto {
   display: block;
   width: 100%;
-  height: 100%;
+  aspect-ratio: 1 / 1;
   object-fit: cover;
-  aspect-ratio: 4 / 3;
+  object-position: center 35%; // rosto do animal costuma estar no terço de cima
+  background-color: var(--cor-superficie-alt);
 }
 
-.animal-detalhe-conteudo__cabecalho {
+// --- Etiqueta com os dados --------------------------------------------------------------
+// Papel, canto cortado, furo e contorno vêm de `.etiqueta .etiqueta--lateral`.
+.detalhe__etiqueta {
+  display: flex;
+  flex-direction: column;
+  align-self: start;
+  margin-inline: var(--detalhe-margem, 0);
+  padding: 32px var(--esp-5) var(--esp-5);
+  filter: var(--etiqueta-sombra);
+}
+
+.detalhe__cabecalho {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: var(--esp-3);
-  flex-wrap: wrap;
 }
 
-.animal-detalhe-conteudo__cabecalho h1 {
+.detalhe__nome {
   margin: 0;
-  font-size: var(--texto-2xl);
+  min-width: 0;
+  font-family: var(--fonte-serifa);
+  font-size: 38px;
+  font-weight: 700;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
 }
 
-.animal-detalhe-conteudo__meta {
-  color: var(--cor-texto-suave);
-  margin: var(--esp-2) 0 0;
-}
-
-// Selos de saúde (castrado/vermifugado) — informação positiva, tom musgo.
-.animal-detalhe-conteudo__saude {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--esp-2);
-  list-style: none;
+.detalhe__meta {
   margin: var(--esp-3) 0 0;
-  padding: 0;
+  color: var(--cor-texto-suave);
+  font-size: 15px;
 }
 
-.animal-detalhe-conteudo__saude-item {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--esp-1);
-  padding: var(--esp-1) var(--esp-2);
-  background-color: var(--cor-sucesso-bg);
-  border-radius: var(--raio-sm);
-  color: var(--cor-sucesso);
-  font-size: var(--texto-sm);
+// Selos de saúde: pílulas kraft com ✓ (tinta escura — não mais o verde-musgo).
+// Pílulas kraft com ✓: padrão global `.selos-cuidado` — aqui só o espaço acima.
+.detalhe__cuidados {
+  margin-top: var(--esp-4);
+}
 
-  mat-icon {
-    font-size: 18px;
-    width: 18px;
-    height: 18px;
-    color: var(--cor-sucesso);
+.detalhe__descricao {
+  margin: var(--esp-4) 0 0;
+  color: var(--cor-texto-suave);
+  font-size: var(--texto-md);
+  line-height: 1.5;
+  white-space: pre-line; // quebras de linha digitadas no painel
+}
+
+// Ações: botões na largura toda, 52px (o "Quero adotar" é o `.botao-cta`).
+.detalhe__acoes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3);
+  margin-top: var(--esp-5);
+}
+
+.detalhe__botao {
+  --mdc-outlined-button-container-height: 52px;
+  --mdc-filled-button-container-height: 52px;
+  width: 100%;
+}
+
+// Confirmação (enviado) e aviso (indisponível): separados do resto da etiqueta por uma linha.
+.detalhe__compartilhar {
+  align-self: flex-start;
+  margin-top: var(--esp-4);
+}
+
+.detalhe__aviso {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--esp-3);
+  margin-top: var(--esp-5);
+  padding-top: var(--esp-5);
+  border-top: 1px solid var(--cor-borda);
+}
+
+.detalhe__aviso-titulo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-family: var(--fonte-serifa);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.detalhe__aviso-titulo mat-icon {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  font-size: 22px;
+}
+
+// Enviado: check fino e título no verde-musgo (≥ 4,5:1 sobre o papel).
+.detalhe__aviso-titulo--sucesso {
+  color: var(--cor-sucesso);
+}
+
+// Indisponível: frase em negrito (fonte de texto, não display), ícone de relógio.
+.detalhe__aviso-titulo--texto {
+  align-items: flex-start;
+  font-family: var(--fonte-base);
+  font-size: var(--texto-md);
+  font-weight: 800;
+  line-height: 1.5;
+}
+
+.detalhe__aviso-titulo--texto mat-icon {
+  margin-top: 1px;
+}
+
+.detalhe__aviso-texto {
+  margin: 0;
+}
+
+.detalhe__aviso .detalhe__botao {
+  margin-top: var(--esp-2);
+}
+
+// --- Formulário "Quero adotar" -----------------------------------------------------------
+// Abaixo da galeria + etiqueta, na largura toda, separado por uma linha. Campos em
+// `.form-grade` (2 colunas ≥ 600px), com o rótulo acima do campo (design do Figma) e caixa
+// de papel de 48px com cantos de 12px.
+.detalhe__form {
+  margin: var(--esp-5) var(--detalhe-margem, 0) 0;
+  padding-top: var(--esp-5);
+  border-top: 1px solid var(--cor-borda);
+  scroll-margin-top: var(--esp-4);
+}
+
+// Campo com rótulo acima: padrão global `.campo` (`_padroes.scss`); aqui só o que o design da
+// modal tem a mais — rótulo de 14px e caixa de 48px.
+.detalhe__rotulo {
+  font-size: var(--texto-sm);
+}
+
+.detalhe__campo mat-form-field {
+  --mat-form-field-container-height: 48px;
+  --mat-form-field-container-vertical-padding: 12px;
+}
+
+.detalhe__form-titulo {
+  margin: 0;
+  font-family: var(--fonte-serifa);
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.detalhe__form-dica {
+  margin: var(--esp-2) 0 var(--esp-5);
+  color: var(--cor-texto-suave);
+}
+
+// Cada campo com a própria altura (sem isso o Telefone estica até a altura das Observações).
+.detalhe__form .form-grade {
+  align-items: start;
+}
+
+.detalhe__form-acoes {
+  display: grid;
+  gap: var(--esp-3);
+  margin-top: var(--esp-2);
+}
+
+// --- Barra fixa do celular ("Quero adotar" + WhatsApp) ----------------------------------
+// Grudada no pé da área que rola (o corpo da modal ou a página), de borda a borda da modal, com
+// fundo e linha em cima para não se misturar ao conteúdo. No fim do conteúdo ela repousa no lugar.
+// No celular as ações da etiqueta saem (a barra é a mesma ação); no desktop a barra não existe.
+.detalhe__barra {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  gap: var(--esp-3);
+  margin-top: var(--esp-5);
+  padding: var(--esp-3) var(--detalhe-margem, 0) calc(var(--esp-3) + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--cor-borda);
+  background-color: var(--cor-fundo);
+}
+
+.detalhe__barra-adotar {
+  flex: 1 1 auto;
+}
+
+.detalhe__barra-whatsapp {
+  --mdc-outlined-button-container-height: 52px;
+  flex: 0 0 auto;
+}
+
+@media (max-width: 767.98px) {
+  .detalhe__acoes {
+    display: none;
   }
 }
 
-.animal-detalhe-conteudo__descricao {
-  margin: var(--esp-3) 0;
-}
+@media (min-width: 768px) {
+  .detalhe__barra {
+    display: none;
+  }
 
-.animal-detalhe-conteudo__indisponivel {
-  padding: var(--esp-3);
-  border-radius: var(--raio-sm);
-  background-color: var(--cor-superficie-alt);
-  color: var(--cor-texto-suave);
-}
-
-.animal-detalhe-conteudo__acoes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--esp-3);
-}
-
-.animal-detalhe-conteudo__sucesso {
-  display: flex;
-  align-items: center;
-  gap: var(--esp-2);
-  padding: var(--esp-3);
-  border-radius: var(--raio-sm);
-  background-color: var(--cor-sucesso-bg);
-  color: var(--cor-sucesso);
-}
-
-.animal-detalhe-conteudo__form-card {
-  margin-top: var(--esp-5);
-  padding: var(--esp-4);
-}
-
-.animal-detalhe-conteudo__form-card h2 {
-  margin: 0 0 var(--esp-1);
-  font-size: var(--texto-lg);
-}
-
-.animal-detalhe-conteudo__form-dica {
-  color: var(--cor-texto-suave);
-  font-size: var(--texto-sm);
-  margin: 0 0 var(--esp-3);
-}
-
-// Erro, campos empilhados e ações do formulário "Quero adotar" vêm das classes globais
-// (`.mensagem-erro`, `.form-coluna`, `.form-acoes` em `_padroes.scss`).
-
-@media (min-width: 640px) {
-  .animal-detalhe-conteudo__grade {
-    grid-template-columns: 1fr 1fr;
+  .detalhe__grade {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: 28px;
     align-items: start;
+  }
+
+  // 360×400 no design (um pouco mais alta que larga).
+  .detalhe__foto {
+    aspect-ratio: 9 / 10;
+  }
+
+  .detalhe__etiqueta {
+    padding: 40px var(--esp-5) var(--esp-5);
+  }
+
+  .detalhe__nome {
+    font-size: 44px;
+  }
+
+  .detalhe__form-titulo {
+    font-size: 28px;
+  }
+
+  // Lado a lado, mesma largura, Cancelar à esquerda.
+  .detalhe__form-acoes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--esp-4);
+  }
+
+  .detalhe__cancelar {
+    order: -1;
   }
 }

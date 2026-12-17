@@ -1,17 +1,23 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
+  Injector,
+  afterNextRender,
   computed,
   effect,
   inject,
   input,
   output,
   signal,
+  viewChild,
 } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { catchError, forkJoin, map, of } from 'rxjs';
-import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
+import { MatDialogRef } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -31,22 +37,30 @@ import { CarrosselComponent } from '@app/shared/components/carrossel/carrossel.c
 import { CarrosselSlideDirective } from '@app/shared/components/carrossel/carrossel-slide.directive';
 import { mensagemErro } from '@app/core/http/error.interceptor';
 import { urlMidia } from '@app/core/http/media-url.util';
-import { FotoResponsivaDirective } from '@app/shared/components/foto-responsiva/foto-responsiva.directive';
+import {
+  FOTO_SEM_IMAGEM,
+  FotoResponsivaDirective,
+} from '@app/shared/components/foto-responsiva/foto-responsiva.directive';
 import {
   MascaraTelefoneDirective,
   telefoneValidator,
 } from '@app/shared/components/mascara-telefone/mascara-telefone.directive';
 import { ConfiguracaoOngService } from '@app/core/config/configuracao-ong.service';
 
-const IMAGEM_PADRAO = 'https://placehold.co/800x600/f7e4c1/b97d1f?text=OngAnimais';
 /** Corte da observação dentro da mensagem de WhatsApp (não do valor salvo no banco) —
  *  ver comentário em `linkWhatsappPosEnvio`. */
 const OBSERVACOES_MAX_WHATSAPP = 200;
 
+/** Contador para ids únicos dos campos (o `<label for>` precisa de um id por instância). */
+let proximoId = 0;
+
 /**
- * Conteúdo do detalhe de um animal: foto, dados e o formulário público de
- * "Quero adotar". Sem chrome de página — reaproveitado tanto na página
- * `/animais/:id` quanto no modal aberto a partir do card na home.
+ * Conteúdo do detalhe de um animal (design do Figma "Amora"): galeria + etiqueta de canil com
+ * os dados e as ações, e o formulário público de "Quero adotar" abaixo. Estados: padrão,
+ * formulário aberto, enviado (confirmação na etiqueta) e indisponível (aviso + link para
+ * `/adotar`). Sem chrome de página — reaproveitado na página `/animais/:id` e na modal aberta
+ * pela home/`/adotar`. No celular a galeria vai de borda a borda; a margem lateral da etiqueta e
+ * do formulário vem de `--detalhe-margem` (a modal usa 24px; a página já tem a do container).
  * Uso: `<app-animal-detalhe-conteudo [animalId]="123" />`.
  */
 @Component({
@@ -57,7 +71,7 @@ const OBSERVACOES_MAX_WHATSAPP = 200;
     FotoResponsivaDirective,
     MascaraTelefoneDirective,
     ReactiveFormsModule,
-    MatCardModule,
+    RouterLink,
     MatButtonModule,
     MatIconModule,
     MatFormFieldModule,
@@ -77,6 +91,13 @@ export class AnimalDetalheConteudoComponent {
   private fotoService = inject(FotoService);
   private adocaoService = inject(AdocaoService);
   private configuracao = inject(ConfiguracaoOngService);
+  private documento = inject(DOCUMENT);
+  private injector = inject(Injector);
+  /** Presente só quando o conteúdo está dentro da modal (na página `/animais/:id` é `null`). */
+  private dialogRef = inject(MatDialogRef, { optional: true });
+
+  /** Seção do formulário — ao abrir, rola até ela (no celular fica abaixo da dobra). */
+  private readonly secaoForm = viewChild<ElementRef<HTMLElement>>('secaoForm');
 
   readonly animalId = input.required<number>();
   /** Emitido quando o animal termina de carregar (ou falha, com `null`). Só a página
@@ -125,6 +146,19 @@ export class AnimalDetalheConteudoComponent {
     );
   });
 
+  /** "Compartilhar no WhatsApp": manda o link da página do animal para quem a pessoa escolher
+   *  (`wa.me/?text=` sem número abre a lista de contatos). Funciona sem WhatsApp da ONG
+   *  configurado. A prévia do link é a do `index.html` (o WhatsApp não executa JavaScript). */
+  readonly linkCompartilhar = computed(() => {
+    const a = this.animal();
+    if (!a?.id) {
+      return null;
+    }
+    const url = `${this.documento.location.origin}/animais/${a.id}`;
+    const texto = `Conheça ${a.nome}, para adoção na ${this.configuracao.nomeOng()}: ${url}`;
+    return `https://wa.me/?text=${encodeURIComponent(texto)}`;
+  });
+
   /** Link de WhatsApp oferecido depois que a solicitação já foi salva no banco — reforça
    *  o contato com um aviso instantâneo pra equipe, sem duplicar dados (reaproveita o que
    *  a pessoa acabou de digitar no formulário). `''` até o primeiro envio bem-sucedido. */
@@ -150,15 +184,20 @@ export class AnimalDetalheConteudoComponent {
     );
   });
 
-  readonly imagemPadrao = IMAGEM_PADRAO;
+  readonly imagemPadrao = FOTO_SEM_IMAGEM;
 
-  // Os 3 campos que o backend exige (`nomeAdotante`/`emailAdotante`/`telefoneAdotante`, todos
-  // obrigatórios em `AdocaoCreateDto`) + observações opcional — grava no banco (`adocoes.observacoes`,
+  /** Prefixo dos ids dos campos do formulário (rótulo acima do campo, ligado por `for`). */
+  readonly idCampo = `detalhe-animal-${++proximoId}`;
+
+  // Os 4 campos que o backend exige (`nomeAdotante`/`emailAdotante`/`telefoneAdotante`/
+  // `enderecoAdotante`, todos obrigatórios em `AdocaoCreateDto`) + observações opcional — grava no banco (`adocoes.observacoes`,
   // coluna `TEXT`, sem limite no backend) e também entra na mensagem do WhatsApp pós-envio.
   readonly form = this.fb.nonNullable.group({
     nome: ['', [Validators.required, Validators.maxLength(150)]],
     email: ['', [Validators.required, Validators.email, Validators.maxLength(255)]],
     telefone: ['', [Validators.required, Validators.maxLength(20), telefoneValidator]],
+    // Só espaços não conta como endereço (o `[Required]` do backend também recusa).
+    endereco: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(255)]],
     observacoes: ['', [Validators.maxLength(500)]],
   });
 
@@ -168,6 +207,18 @@ export class AnimalDetalheConteudoComponent {
 
   abrirForm(): void {
     this.mostrarForm.set(true);
+    afterNextRender(
+      () => this.secaoForm()?.nativeElement.scrollIntoView({ behavior: 'smooth', block: 'start' }),
+      { injector: this.injector },
+    );
+  }
+
+  /**
+   * Fecha a modal ao seguir um link interno (ex.: "Conhecer outros animais"). O `MatDialog` só
+   * fecha sozinho no "voltar" do navegador, não numa navegação do roteador.
+   */
+  fecharModal(): void {
+    this.dialogRef?.close();
   }
 
   enviar(): void {
@@ -192,6 +243,7 @@ export class AnimalDetalheConteudoComponent {
           nomeAdotante: v.nome,
           emailAdotante: v.email,
           telefoneAdotante: v.telefone,
+          enderecoAdotante: v.endereco.trim(),
           observacoes: v.observacoes || undefined,
         },
       })

@@ -45,3 +45,49 @@
     color: var(--cor-texto-suave);
   }
 }
+
+// --- Variante `ponto` (design do Figma) ---------------------------------------
+// Mesma dos selos de status com `[ponto]`: pílula de 30px, ponto de 6px na cor do selo e texto
+// em tinta escura (o texto colorido da variante padrão não passa 4,5:1 em todas as cores).
+:host(.selo--com-ponto) ::ng-deep {
+  .mat-mdc-chip {
+    --mdc-chip-container-shape-radius: var(--raio-full);
+    --mdc-chip-outline-width: 0;
+    --mdc-chip-label-text-color: var(--cor-texto);
+    --mdc-chip-label-text-size: 13px;
+    --mdc-chip-label-text-weight: 800;
+    min-height: 30px;
+    color: var(--cor-texto);
+    font-size: 13px;
+    font-weight: 800;
+  }
+
+  .selo__ponto {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin-right: 6px;
+    border-radius: var(--raio-full);
+    vertical-align: 2px;
+    background-color: var(--selo-cor);
+  }
+
+  .selo--sucesso {
+    --selo-cor: var(--cor-sucesso);
+  }
+  .selo--alerta {
+    --selo-cor: var(--cor-alerta);
+  }
+  .selo--info {
+    --selo-cor: var(--cor-info);
+  }
+  .selo--perigo {
+    --selo-cor: var(--cor-perigo);
+  }
+  .selo--primaria {
+    --selo-cor: var(--cor-primaria);
+  }
+  .selo--neutro {
+    --selo-cor: var(--cor-texto-suave);
+  }
+}

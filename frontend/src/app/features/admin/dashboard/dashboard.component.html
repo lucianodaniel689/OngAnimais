@@ -1,91 +1,103 @@
+<!-- Dashboard do painel (design do Figma "Dashboard · Desktop/Celular"): saudação, cartões de
+     número (cada um abre a lista já filtrada) e as solicitações de adoção pendentes. -->
 <header class="dash__cabecalho">
-  <h1>Olá{{ usuario() ? ', ' + usuario()!.nome : '' }}!</h1>
-  <p>Resumo das atividades da ONG.</p>
+  <h1 class="dash__titulo">Olá{{ primeiroNome() ? ', ' + primeiroNome() : '' }}!</h1>
+  <p class="dash__subtitulo">Resumo das atividades da ONG.</p>
 </header>
 
-<section class="dash__kpis">
+<section class="dash__kpis" aria-label="Resumo">
   <app-stat-tile
     titulo="Animais disponíveis para adoção"
     [valor]="animaisDisponiveis()"
     [erro]="erroAnimais()"
     icone="pets"
-    cor="secundaria"
+    cor="primaria"
     rota="/admin/animais"
     [queryParams]="filtroAnimaisDisponiveis"
   />
+  <!-- Em tom de alerta só quando há pendências (zero pendências não pede atenção). -->
   <app-stat-tile
     titulo="Adoções pendentes"
     [valor]="adocoesPendentesTotal()"
     [erro]="erroAdocoes()"
-    icone="volunteer_activism"
-    cor="alerta"
+    icone="schedule"
+    [cor]="adocoesPendentesTotal() ? 'alerta' : 'primaria'"
     rota="/admin/adocoes"
     [queryParams]="filtroAdocoesPendentes"
   />
   @if (ehAdmin()) {
     <app-stat-tile
+      class="dash__kpi-largo"
       titulo="Funcionários ativos"
       [valor]="funcionariosAtivos()"
       [erro]="erroFuncionarios()"
-      icone="badge"
+      icone="group"
       cor="primaria"
       rota="/admin/usuarios"
       [queryParams]="filtroFuncionariosAtivos"
+      [horizontalNoCelular]="true"
     />
   }
 </section>
 
-<mat-card appearance="outlined" class="card-conteudo">
+<section class="dash__pendentes" aria-labelledby="dash-pendentes-titulo">
   <div class="dash__pendentes-cabecalho">
     <div>
-      <h2>Solicitações de adoção pendentes</h2>
-      <p class="instrucao-toque">
-        <mat-icon>touch_app</mat-icon>
-        Toque em uma solicitação para abrir a ficha e responder.
-      </p>
+      <h2 class="dash__pendentes-titulo" id="dash-pendentes-titulo">
+        Solicitações de adoção pendentes
+      </h2>
     </div>
-    <a mat-stroked-button color="primary" routerLink="/admin/adocoes" [queryParams]="filtroAdocoesPendentes">
-      Ver todas
-      <mat-icon>arrow_forward</mat-icon>
-    </a>
+    <a
+      mat-stroked-button
+      class="dash__ver-todas"
+      routerLink="/admin/adocoes"
+      [queryParams]="filtroAdocoesPendentes"
+      >Ver todas<mat-icon iconPositionEnd aria-hidden="true">north_east</mat-icon></a
+    >
   </div>
 
   @if (carregandoPendentes()) {
     <app-loading [tamanho]="32" />
   } @else if (erroAdocoes()) {
-    <p class="mensagem-erro" role="alert">Não foi possível carregar as solicitações pendentes.</p>
+    <p class="mensagem-erro dash__pendentes-erro" role="alert">
+      Não foi possível carregar as solicitações pendentes.
+    </p>
   } @else if (adocoesPendentesPreview().length === 0) {
-    <p class="estado-vazio">Nenhuma solicitação pendente no momento. 🎉</p>
-  } @else {
-    <!-- Mesmo padrão das listas do admin: linha inteira clicável → ficha da candidatura
-         (onde fica "Alterar status"). Duas colunas para caber bem no celular. -->
-    <div class="tabela-wrapper">
-      <table mat-table [dataSource]="adocoesPendentesPreview()" class="tabela-clicavel">
-        <ng-container matColumnDef="animal">
-          <th mat-header-cell *matHeaderCellDef>Animal / adotante</th>
-          <td mat-cell *matCellDef="let a">
-            <div class="dash__pendente">
-              <mat-icon class="dash__pendente-icone">pets</mat-icon>
-              <div class="dash__pendente-info">
-                <strong>{{ a.nomeAnimal }}</strong>
-                <span>{{ a.nomeAdotante }}</span>
-              </div>
-            </div>
-          </td>
-        </ng-container>
-
-        <ng-container matColumnDef="dataSolicitacao">
-          <th mat-header-cell *matHeaderCellDef>Solicitado em</th>
-          <td mat-cell *matCellDef="let a">{{ a.dataSolicitacao | date: 'dd/MM/yyyy' }}</td>
-        </ng-container>
-
-        <tr mat-header-row *matHeaderRowDef="colunasPendentes"></tr>
-        <tr
-          mat-row
-          *matRowDef="let row; columns: colunasPendentes"
-          (click)="abrirCandidatura(row.id)"
-        ></tr>
-      </table>
+    <div class="dash__vazio">
+      <mat-icon aria-hidden="true">inbox</mat-icon>
+      <p>Nenhuma solicitação pendente no momento.</p>
     </div>
+  } @else {
+    <!-- Cada linha é um link para a ficha da candidatura (onde fica "Alterar status"). -->
+    <ul class="dash__lista">
+      @for (a of adocoesPendentesPreview(); track a.id) {
+        <li>
+          <a class="dash__linha" [routerLink]="['/admin/adocoes', a.id]">
+            @if (a.fotoAnimalUrl) {
+              <img
+                class="dash__foto"
+                [appFoto]="a.fotoAnimalUrl"
+                [larguras]="a.fotoAnimalLarguras"
+                sizes="48px"
+                alt=""
+                loading="lazy"
+              />
+            } @else {
+              <span class="dash__foto dash__foto--vazia" aria-hidden="true">
+                <mat-icon>pets</mat-icon>
+              </span>
+            }
+            <span class="dash__linha-info">
+              <strong>{{ a.nomeAnimal }}</strong>
+              <span>{{ a.nomeAdotante }}</span>
+            </span>
+            <span class="dash__linha-data">
+              Solicitado em {{ a.dataSolicitacao | date: 'dd/MM/yyyy' }}
+            </span>
+            <mat-icon class="dash__linha-seta" aria-hidden="true">chevron_right</mat-icon>
+          </a>
+        </li>
+      }
+    </ul>
   }
-</mat-card>
+</section>

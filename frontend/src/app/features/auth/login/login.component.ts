@@ -1,23 +1,29 @@
 import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
-import { MatCardModule } from '@angular/material/card';
+import { Router, RouterLink } from '@angular/router';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { AuthService } from '@app/core/auth/auth.service';
+import { ConfiguracaoOngService } from '@app/core/config/configuracao-ong.service';
+import { LogoOngComponent } from '@app/shared/components';
 import { mensagemErro } from '@app/core/http/error.interceptor';
 
-/** Tela de login. Reactive Form com validações espelhando o backend. */
+/**
+ * Tela de login da equipe (design do Figma "Login"): etiqueta de canil com a marca da ONG,
+ * Email/Senha com rótulo acima e "Entrar". Reactive Form com validações espelhando o backend;
+ * enquanto entra, os campos ficam desabilitados e o botão mostra "Entrando...".
+ */
 @Component({
   selector: 'app-login',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ReactiveFormsModule,
-    MatCardModule,
+    RouterLink,
+    LogoOngComponent,
     MatFormFieldModule,
     MatInputModule,
     MatButtonModule,
@@ -31,6 +37,8 @@ export class LoginComponent {
   private fb = inject(FormBuilder);
   private auth = inject(AuthService);
   private router = inject(Router);
+
+  readonly nomeOng = inject(ConfiguracaoOngService).nomeOng;
 
   /**
    * URL para voltar após o login (vinda de ?returnUrl=, via componentInputBinding). Pode vir
@@ -59,14 +67,17 @@ export class LoginComponent {
 
     this.carregando.set(true);
     this.erro.set(null);
+    const credenciais = this.form.getRawValue();
+    this.form.disable();
 
-    this.auth.login(this.form.getRawValue()).subscribe({
+    this.auth.login(credenciais).subscribe({
       next: () => {
         this.carregando.set(false);
         this.router.navigateByUrl(this.destinoAposLogin());
       },
       error: (err) => {
         this.carregando.set(false);
+        this.form.enable();
         this.erro.set(mensagemErro(err, 'Não foi possível entrar. Verifique suas credenciais.'));
       },
     });

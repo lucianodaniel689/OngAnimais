@@ -1,483 +1,492 @@
-// --- Hero: vitrine (carrossel grande) ------------------------------------------
-// A foto do animal é o hero. No celular a vitrine vai de borda a borda (sem padding do
-// .container, sem arredondamento) e é quadrada, com teto de 62vh — assim o botão "Quero adotar"
-// ainda aparece sem rolar. No desktop volta para dentro do container, alta e arredondada.
+// Home do design do Figma "Home lúdica" (dez/2026, frame de 1280px). Seções encostadas:
+// hero e mural no fundo da página, faixa no realce, "Formas de ajudar" no fundo e "Venha nos
+// conhecer" no pêssego. Títulos de seção na fonte de cartaz
+// (Bebas Neue), nomes e frases de destaque na serifa (Playfair Display). O design só tem o
+// desktop: no celular tudo empilha, com os mesmos elementos.
+
+// A home é o contexto de empilhamento do rastro de patinhas (z-index -1): ele fica acima do fundo
+// da página e abaixo de todas as seções.
+:host {
+  position: relative;
+  display: block;
+  isolation: isolate;
+}
+
+// Atalhos do cabeçalho (#mural, #ajudar, #contato) — sem isso o título da seção ficaria
+// escondido atrás do cabeçalho fixo.
+.mural,
+.ajudar,
+.contato {
+  scroll-margin-top: 82px;
+}
+
+// --- Cabeçalho comum das seções: título de cartaz + subtítulo -----------------------------
+// Chamada em caixa alta: o selo do hero.
+.hero__selo {
+  margin: 0;
+  font-size: var(--texto-xs);
+  font-weight: 800;
+  line-height: 16px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+.secao-titulo {
+  margin: 0;
+  font-family: var(--fonte-cartaz);
+  font-size: 40px;
+  font-weight: 400;
+  line-height: 1.08;
+  text-transform: uppercase;
+}
+
+.secao-subtitulo {
+  margin: 4px 0 0;
+  font-size: var(--texto-lg);
+  line-height: 25px;
+}
+
+// Mesmo respiro e título nas três seções de conteúdo.
+.mural,
+.ajudar,
+.contato {
+  padding-block: 44px;
+}
+
+@media (min-width: 900px) {
+  .mural,
+  .ajudar,
+  .contato {
+    padding-block: 56px;
+  }
+
+  .secao-titulo {
+    font-size: 53px;
+    line-height: 57px;
+  }
+}
+
+// =========================================================================================
+// HERO — "Convite à adoção"
+// =========================================================================================
 .hero {
-  padding-bottom: var(--esp-6);
+  padding-block: 24px 28px;
 }
 
-.hero__vitrine {
-  padding-inline: 0;
-  --carrossel-raio: 0;
-}
-
-.hero__slide {
-  position: relative;
-  display: block;
-  cursor: pointer;
-}
-
-.hero__slide--vazio {
-  cursor: default;
-}
-
-.hero__slide:focus-visible {
-  outline: 3px solid var(--cor-primaria);
-  outline-offset: -3px;
-}
-
-.hero__foto,
-.hero__placeholder {
-  display: block;
-  width: 100%;
-  aspect-ratio: 1 / 1;
-  max-height: 62vh;
-  background-color: var(--cor-superficie-alt);
-}
-
-.hero__foto {
-  object-fit: cover;
-  // Rosto do animal costuma estar no terço de cima — corta mais embaixo que em cima.
-  object-position: center 35%;
-}
-
-.hero__placeholder {
+// Celular/tablet: título, carrossel e convite, um embaixo do outro.
+.hero__grade {
   display: grid;
-  place-items: center;
+  grid-template-areas: 'cabeca' 'vitrine' 'convite';
+  gap: 24px;
 }
 
-// Fundo desfocado do modo "resolução baixa" — só existe no desktop (ver media query abaixo);
-// no celular a área é pequena e a foto em `cover` ainda fica boa.
-.hero__fundo {
-  display: none;
-}
-
-// A etiqueta de canil "pendurada" na foto: nome grande + descrição + convite. Opaca (papel),
-// então dispensa gradiente escurecendo a foto. Canto esquerdo; os indicadores do carrossel
-// (variante destaque) ficam no direito.
-.hero__etiqueta {
-  position: absolute;
-  left: var(--esp-3);
-  bottom: var(--esp-3);
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  // No celular, deixa espaço à direita para a pílula dos indicadores (6 pontos ≈ 130px).
-  max-width: calc(100% - 170px);
-  padding: var(--esp-4) var(--esp-4) var(--esp-3);
-  border: 1px solid var(--cor-borda);
-  border-radius: var(--raio-md);
-  background-color: var(--cor-superficie);
-  box-shadow: var(--sombra-md);
-}
-
-// Passar o mouse em qualquer ponto da foto levanta a etiqueta (o slide inteiro é o clique).
-.hero__slide:hover .hero__etiqueta,
-.hero__slide:focus-visible .hero__etiqueta {
-  transform: translateY(-4px);
-  box-shadow: var(--sombra-lg);
-}
-
-.hero__nome {
-  font-family: var(--fonte-display);
-  font-size: var(--texto-2xl);
-  font-weight: var(--peso-semibold);
-  line-height: 1.1;
-  overflow-wrap: anywhere;
-}
-
-.hero__descricao {
-  color: var(--cor-texto-suave);
-  font-size: var(--texto-sm);
-  text-wrap: balance; // "6 / meses" sozinho na linha de baixo fica estranho
-}
-
-.hero__conhecer {
-  margin-top: var(--esp-2);
-  color: var(--cor-primaria-escura);
-  font-size: var(--texto-sm);
-  font-weight: var(--peso-semibold);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .hero__slide:hover .hero__etiqueta,
-  .hero__slide:focus-visible .hero__etiqueta {
-    transform: none;
-  }
-}
-
-// --- Hero: chamada (título + CTA) ----------------------------------------------
-.hero__chamada {
-  display: grid;
-  gap: var(--esp-4);
-  padding-top: var(--esp-5);
-}
-
-.hero__texto h1 {
-  margin: 0;
-  font-family: var(--fonte-display);
-  font-size: clamp(1.875rem, 5vw, 2.75rem);
-  font-weight: var(--peso-semibold);
-  line-height: 1.1;
-  text-wrap: balance; // evita uma palavra sozinha na última linha
-}
-
-.hero__subtitulo {
-  margin: var(--esp-2) 0 0;
-  max-width: 52ch;
-  color: var(--cor-texto-suave);
-  font-size: var(--texto-md);
-  text-wrap: pretty;
-}
-
-// Celular: CTA na largura toda, alvo de toque grande.
-.hero__acoes {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: var(--esp-2);
-}
-
-.hero__contagem {
-  margin: 0;
-  text-align: center;
-  color: var(--cor-texto-suave);
-  font-size: var(--texto-sm);
-}
-
-@media (min-width: 768px) {
-  .hero__vitrine {
-    padding-inline: var(--esp-5);
-    padding-top: var(--esp-4);
-    --carrossel-raio: var(--raio-lg);
-  }
-
-  .hero__foto,
-  .hero__placeholder {
-    aspect-ratio: auto;
-    height: clamp(420px, 68vh, 680px);
-    max-height: none;
-  }
-
-  // Foto com menos resolução que a tela pede: inteira e sem ampliar além do natural, sobre um
-  // fundo da própria foto desfocado e esmaecido no kraft — em vez de esticada até borrar.
-  .hero__slide--resolucao-baixa {
-    overflow: hidden;
-    background-color: var(--cor-superficie-alt);
-  }
-
-  .hero__slide--resolucao-baixa .hero__foto {
-    position: relative;
-    object-fit: contain;
-    background-color: transparent;
-  }
-
-  .hero__fundo {
-    display: block;
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    filter: blur(28px) saturate(0.9);
-    opacity: 0.55;
-    transform: scale(1.15); // esconde a borda clara que o blur cria nas laterais
-  }
-
-  .hero__etiqueta {
-    left: var(--esp-5);
-    bottom: var(--esp-5);
-    max-width: 380px;
-    padding: var(--esp-5) var(--esp-5) var(--esp-4);
-  }
-
-  .hero__nome {
-    font-size: var(--texto-3xl);
-  }
-
-  .hero__chamada {
-    grid-template-columns: 1.4fr 1fr;
-    align-items: center;
-    gap: var(--esp-6);
-  }
-
-  .hero__subtitulo {
-    font-size: var(--texto-lg);
-  }
-
-  .hero__cta {
-    width: 100%;
-  }
-}
-
-// --- Como funciona -------------------------------------------------------------
-.passos {
-  margin-top: var(--esp-7);
-  padding-block: var(--esp-6);
-  background-color: var(--cor-superficie-alt);
-}
-
-.passos__cabecalho {
-  text-align: center;
-  margin-bottom: var(--esp-5);
-}
-
-.passos__cabecalho p {
-  color: var(--cor-texto-suave);
-}
-
-.passos__grade {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--esp-5);
-}
-
-.passos__item {
-  position: relative;
-  text-align: center;
-  padding: var(--esp-4);
-}
-
-.passos__numero {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 28px;
-  height: 28px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--raio-full);
-  background-color: var(--cor-primaria);
-  color: var(--cor-texto-inverso);
-  font-size: var(--texto-sm);
-  font-weight: var(--peso-bold);
-}
-
-.passos__icone {
-  color: var(--cor-primaria);
-  font-size: 2.5rem;
-  width: 2.5rem;
-  height: 2.5rem;
-  margin-bottom: var(--esp-2);
-}
-
-.passos__item h3 {
-  margin-bottom: var(--esp-1);
-}
-
-.passos__item p {
-  color: var(--cor-texto-suave);
-  font-size: var(--texto-sm);
-  max-width: 320px;
-  margin-inline: auto;
-}
-
-// A quantidade de passos é configurável (1–6): o componente passa o nº de colunas em
-// `--passos-colunas` (4 passos → 2×2, 5–6 → 3 colunas) para não sobrar buraco na grade.
-@media (min-width: 768px) {
-  .passos__grade {
-    grid-template-columns: repeat(var(--passos-colunas, 3), 1fr);
-  }
-}
-
-// --- Formas de ajudar ----------------------------------------------------------
-.ajudar {
-  margin-top: var(--esp-7);
-  padding-block: var(--esp-6);
-  background-color: var(--cor-superficie-alt);
-}
-
-.ajudar__cabecalho {
-  text-align: center;
-  margin-bottom: var(--esp-5);
-}
-
-.ajudar__cabecalho p {
-  color: var(--cor-texto-suave);
-}
-
-.ajudar__grade {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--esp-5);
-}
-
-.ajudar__item {
-  display: flex;
-  flex-direction: column;
-  gap: var(--esp-2);
-  padding: var(--esp-5) var(--esp-4) var(--esp-4);
-  background-color: var(--cor-superficie);
-  border-radius: var(--raio-md);
-  box-shadow: var(--sombra-sm);
-}
-
-.ajudar__icone {
-  color: var(--cor-primaria-escura);
-  font-size: 1.75rem;
-  width: 1.75rem;
-  height: 1.75rem;
-}
-
-.ajudar__item h3 {
-  margin: 0;
-}
-
-.ajudar__item p {
-  flex: 1 0 auto;
-  margin: 0;
-  color: var(--cor-texto-suave);
-  font-size: var(--texto-sm);
-}
-
-.ajudar__link {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--esp-1);
-  color: var(--cor-primaria-escura);
-  font-weight: var(--peso-medio);
-  font-size: var(--texto-sm);
-}
-
-.ajudar__link:hover {
-  text-decoration: none;
-}
-
-.ajudar__link mat-icon {
-  font-size: 1.1rem;
-  width: 1.1rem;
-  height: 1.1rem;
-  transition: transform var(--transicao-rapida);
-}
-
-.ajudar__link:hover mat-icon {
-  transform: translateX(3px);
-}
-
-@media (min-width: 640px) {
-  .ajudar__grade {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-// Quantidade de cards configurável (até 8): `--formas-colunas` vem do componente (3 cards →
-// 3 colunas, 5–6 → 3, 7–8 → 4) para a linha não ficar com buraco no fim.
-@media (min-width: 1024px) {
-  .ajudar__grade {
-    grid-template-columns: repeat(var(--formas-colunas, 4), 1fr);
-  }
-}
-
-// Doação (só aparece com chave PIX configurada): faixa larga abaixo dos cards — no celular
-// empilha ícone/texto/PIX; a partir de 768px fica em linha.
-.ajudar__doacao {
-  display: flex;
-  flex-direction: column;
-  gap: var(--esp-3);
-  margin-top: var(--esp-5);
-  padding: var(--esp-5) var(--esp-4) var(--esp-4);
-  background-color: var(--cor-superficie);
-  border-radius: var(--raio-md);
-  box-shadow: var(--sombra-sm);
-}
-
-.ajudar__doacao-texto {
-  flex: 1 1 auto;
-}
-
-.ajudar__doacao-texto h3 {
-  margin: 0;
-}
-
-.ajudar__doacao-texto p {
-  margin: var(--esp-1) 0 0;
-  color: var(--cor-texto-suave);
-  font-size: var(--texto-sm);
-  white-space: pre-line; // quebras de linha digitadas no painel (ex.: dados bancários)
-}
-
-.ajudar__pix {
+.hero__cabeca {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: var(--esp-1);
+  gap: 20px;
+  min-width: 0;
+  grid-area: cabeca;
 }
 
-.ajudar__pix-rotulo {
-  font-size: var(--texto-sm);
-  color: var(--cor-texto-suave);
+// "✦ ANIMAIS PARA ADOÇÃO" — selo de realce inclinado −3°.
+.hero__selo {
+  display: inline-flex;
+  gap: 10px;
+  margin: 6px 0 0 2px;
+  padding: 8px 12px;
+  border-radius: 5px;
+  background-color: var(--cor-realce);
+  transform: rotate(-3deg);
 }
 
-.ajudar__pix-chave {
-  font-weight: var(--peso-medio);
-  overflow-wrap: anywhere; // chave aleatória do PIX é uma palavra longa sem espaços
+// Cartaz: 120px no desktop (102px de entrelinha); encolhe para caber a linha mais longa
+// (`--titulo-letras`, calculado no componente) — a Bebas Neue tem ~0,4em por letra.
+.hero__titulo {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  font-family: var(--fonte-cartaz);
+  font-size: min(120px, calc((100vw - 48px) * 2.3 / var(--titulo-letras, 10)));
+  font-weight: 400;
+  line-height: 0.85;
+  letter-spacing: -1px;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
 }
 
-@media (min-width: 768px) {
-  .ajudar__doacao {
+.hero__titulo-linha--destaque {
+  color: var(--cor-primaria);
+}
+
+.hero__convite {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 20px;
+  min-width: 0;
+  grid-area: convite;
+}
+
+.hero__texto {
+  max-width: 440px;
+  margin: 0;
+  font-size: 17px;
+  line-height: 25px;
+}
+
+// "Ver animais para adoção ↓" — pílula escura de 52px (o `.botao-cta` dá cor e altura).
+.hero__cta {
+  --mdc-filled-button-container-shape: var(--raio-full);
+  --mdc-filled-button-label-text-size: 15px;
+  width: 100%;
+}
+
+.hero__cta-seta {
+  margin-left: 10px;
+}
+
+.hero__vitrine {
+  min-width: 0;
+  grid-area: vitrine;
+}
+
+// Carregando ou sem animais: o mesmo painel escuro, com o spinner ou a foto institucional.
+.hero__painel-vazio {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  aspect-ratio: 5 / 6; // o mesmo painel do carrossel de fichas
+  border-radius: 32px;
+  background-color: var(--cor-primaria-clara);
+}
+
+.hero__foto-padrao {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@media (min-width: 600px) {
+  .hero__cta {
+    width: auto;
+  }
+
+  .hero__painel-vazio {
+    aspect-ratio: 6 / 5;
+  }
+
+  // Tablet: o carrossel não estica além de 640px.
+  .hero__vitrine {
+    width: 100%;
+    max-width: 640px;
+  }
+}
+
+// Desktop: o carrossel é a peça principal — 60% da largura, à direita; o cartaz e o convite
+// dividem a coluna da esquerda, centrados na altura do painel.
+@media (min-width: 1024px) {
+  .hero {
+    padding-block: 32px;
+  }
+
+  .hero__grade {
+    grid-template-areas:
+      'cabeca vitrine'
+      'convite vitrine';
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    grid-template-rows: 1fr 1fr;
+    column-gap: 40px;
+    row-gap: 24px;
+  }
+
+  .hero__cabeca {
+    align-self: end;
+  }
+
+  .hero__convite {
+    align-self: start;
+  }
+
+  .hero__vitrine {
+    max-width: none;
+  }
+
+  .hero__titulo {
+    font-size: min(120px, calc((100vw - 128px - 40px) * 0.4 * 2.3 / var(--titulo-letras, 10)));
+  }
+}
+
+// =========================================================================================
+// FAIXA DE CAMPANHA
+// =========================================================================================
+.faixa {
+  background-color: var(--cor-realce);
+}
+
+// As frases ficam juntas no centro, com espaço fixo entre elas (espalhadas de ponta a ponta,
+// sobrava um vão enorme entre uma e outra na tela larga).
+.faixa__interno {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  padding-block: 11px;
+  font-family: var(--fonte-cartaz);
+  font-size: 17px;
+  line-height: 22px;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.faixa__estrela {
+  font-family: var(--fonte-base);
+  font-size: 13px;
+}
+
+// Celular: só a 1ª frase (entre duas estrelas); tablet: 2; desktop: as 3.
+.faixa__item--2,
+.faixa__item--3 {
+  display: none;
+}
+
+@media (min-width: 600px) {
+  .faixa__item--2 {
+    display: inline;
+  }
+}
+
+@media (min-width: 900px) {
+  .faixa__item--3 {
+    display: inline;
+  }
+}
+
+// =========================================================================================
+// MURAL DE ADOÇÃO
+// =========================================================================================
+.mural__cabecalho {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+// "Ver todos →": pílula de contorno, como o CTA do hero mas sem fundo (ação secundária).
+.mural__ver-todos {
+  --mdc-outlined-button-container-shape: var(--raio-full);
+  --mdc-outlined-button-container-height: 44px;
+  --mat-outlined-button-horizontal-padding: var(--esp-5);
+  flex-shrink: 0;
+}
+
+.mural__ver-todos-seta {
+  margin-left: 8px;
+}
+
+.mural__cartoes {
+  display: grid;
+  gap: 24px;
+  margin: 29px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 600px) {
+  .mural__cartoes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 900px) {
+  .mural__cabecalho {
     flex-direction: row;
     align-items: center;
-    gap: var(--esp-5);
+    justify-content: space-between;
   }
 
-  .ajudar__pix {
-    flex: 0 1 320px;
+  .mural__cartoes {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
-// --- Contato -------------------------------------------------------------------
+// =========================================================================================
+// FORMAS DE AJUDAR — pílulas numeradas
+// =========================================================================================
+.ajudar__lista {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 26px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+// Pílula de 54px (cantos de 35px): marcador numerado, título e descrição.
+.ajudar__opcao {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-height: 54px;
+  padding: 11px 18px 11px 13px;
+  border-radius: 35px;
+  background-color: var(--cor-superficie);
+  color: var(--cor-texto);
+  text-decoration: none;
+}
+
+a.ajudar__opcao {
+  transition: box-shadow var(--transicao-rapida);
+}
+
+a.ajudar__opcao:hover {
+  box-shadow: inset 0 0 0 1px var(--cor-primaria);
+}
+
+a.ajudar__opcao:focus-visible {
+  outline: 2px solid var(--cor-primaria);
+  outline-offset: 2px;
+}
+
+.ajudar__marcador {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background-color: var(--cor-primaria-clara);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.ajudar__marcador--realce {
+  background-color: var(--cor-realce);
+}
+
+// Título e descrição na mesma linha quando cabem; senão a descrição desce.
+.ajudar__texto {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 13px;
+  row-gap: 2px;
+  min-width: 0;
+}
+
+.ajudar__titulo {
+  font-size: var(--texto-md);
+  font-weight: 800;
+}
+
+.ajudar__descricao {
+  font-size: 15px;
+}
+
+// Ação do card ("Quero ser voluntário ↗"): só a seta no celular, o rótulo junto no desktop.
+.ajudar__acao {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 4px;
+  color: var(--cor-link);
+  font-size: var(--texto-sm);
+  font-weight: 800;
+}
+
+.ajudar__acao-rotulo {
+  display: none;
+}
+
+.ajudar__acao mat-icon {
+  width: 18px;
+  height: 18px;
+  font-size: 18px;
+  transition: transform var(--transicao-rapida);
+}
+
+a.ajudar__opcao:hover .ajudar__acao mat-icon {
+  transform: translate(2px, -2px);
+}
+
+@media (min-width: 900px) {
+  .ajudar__acao-rotulo {
+    display: inline;
+  }
+}
+
+// =========================================================================================
+// VENHA NOS CONHECER
+// =========================================================================================
 .contato {
-  margin-top: var(--esp-7);
-  padding-block: var(--esp-6);
-}
-
-.contato__grade {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--esp-5);
-  align-items: start;
-}
-
-.contato__texto h2 {
-  margin-bottom: var(--esp-2);
-}
-
-.contato__texto p {
-  color: var(--cor-texto-suave);
-  max-width: 46ch;
+  background-color: var(--cor-cartao-3);
 }
 
 .contato__lista {
-  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 18px;
+  margin: 26px 0 0;
   padding: 0;
-  margin: 0;
+  list-style: none;
+}
+
+.contato__lista > li {
   display: flex;
+  min-width: 0;
+}
+
+.contato__item {
+  display: flex;
+  flex: 1;
   flex-direction: column;
-  gap: var(--esp-3);
-}
-
-.contato__lista li {
-  display: flex;
-  align-items: center;
-  gap: var(--esp-2);
-  font-size: var(--texto-sm);
-}
-
-.contato__lista mat-icon {
-  flex-shrink: 0;
-  color: var(--cor-primaria-escura);
-}
-
-.contato__lista a {
+  gap: 5px;
+  min-width: 0;
+  padding: 17px 20px;
+  border: 1px solid transparent;
+  border-radius: 15px;
+  background-color: var(--cor-superficie);
   color: var(--cor-texto);
 }
 
-@media (min-width: 768px) {
-  .contato__grade {
-    grid-template-columns: 1.2fr 1fr;
-  }
+// Cartão-link (WhatsApp, email, Instagram): o cartão inteiro é o alvo do toque; a ação escrita
+// ("Abrir no WhatsApp ↗") fica no pé, alinhada entre os cartões da linha. Hover/foco: borda na
+// cor de destaque e a seta anda, como nos demais `.link-acao`.
+.contato__item--link {
+  text-decoration: none;
+  transition: border-color var(--transicao-rapida);
+}
+
+.contato__item--link:hover,
+.contato__item--link:focus-visible {
+  border-color: var(--cor-primaria);
+}
+
+.contato__item--link:focus-visible {
+  outline: 2px solid var(--cor-primaria);
+  outline-offset: 2px;
+}
+
+.contato__item--link:hover .contato__acao mat-icon,
+.contato__item--link:focus-visible .contato__acao mat-icon {
+  transform: translate(2px, -2px);
+}
+
+.contato__acao {
+  margin-top: auto;
+  padding-top: 8px;
+}
+
+.contato__rotulo {
+  font-size: var(--texto-lg);
+  font-weight: 800;
+}
+
+.contato__valor {
+  font-size: var(--texto-md);
+  overflow-wrap: anywhere;
 }

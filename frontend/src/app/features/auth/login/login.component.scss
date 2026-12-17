@@ -1,45 +1,106 @@
+// Login (design do Figma): etiqueta de canil de 420px (largura toda no celular) centrada na página.
+// Papel, recorte e furo vêm da `.etiqueta`; campos de `.campo`; botão de `.botao-cta`.
 .login {
   display: flex;
-  justify-content: center;
-  padding: var(--esp-5) var(--esp-4) var(--esp-7);
+  flex-direction: column;
+  align-items: center;
+  gap: var(--esp-5);
+  padding: var(--esp-6) var(--esp-5) var(--esp-7);
 }
 
-.login__card {
+.login__etiqueta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-5);
   width: 100%;
   max-width: 420px;
-  padding: var(--esp-5);
+  padding: var(--esp-7) var(--esp-6) 28px;
+  filter: var(--etiqueta-sombra);
 }
 
 .login__marca {
-  text-align: center;
-  margin-bottom: var(--esp-4);
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-family: var(--fonte-display);
+  font-size: 25px;
+  font-weight: 500;
 }
 
-.login__logo {
-  font-size: 2.5rem;
-  line-height: 1;
+.login__apresentacao {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+  margin-top: -4px;
 }
 
-.login__marca h1 {
-  margin: var(--esp-2) 0 var(--esp-1);
-}
-
-.login__marca p {
+.login__subtitulo {
+  margin: 0;
   color: var(--cor-texto-suave);
-  font-size: var(--texto-sm);
+  font-size: 15px;
+  line-height: 22px;
 }
 
-// Caixa de erro, campos empilhados e spinner do botão vêm das classes globais
-// (`.mensagem-erro`, `.form-coluna` em `_padroes.scss`; spinner em `_base.scss`).
-
-.login__enviar {
-  height: 44px;
-  margin-top: var(--esp-2);
+// Credenciais recusadas: faixa vermelho-clara com ícone.
+.login__erro {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-2);
+  margin: 0;
+  padding: 12px;
+  border-radius: var(--raio-md);
+  background-color: var(--cor-perigo-bg);
+  color: var(--cor-perigo-escura);
+  font-size: var(--texto-sm);
+  font-weight: 700;
 }
 
-.login__rodape {
-  margin: var(--esp-4) 0 0;
-  text-align: center;
-  font-size: var(--texto-sm);
+.login__erro mat-icon {
+  flex-shrink: 0;
+  width: 19px;
+  height: 19px;
+  font-size: 19px;
+}
+
+.login__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-4);
+}
+
+// Campos de 50px e texto de 16px (no Figma do login são maiores que os das listas).
+.login__form .campo mat-form-field {
+  --mat-form-field-container-height: 50px;
+  --mat-form-field-container-vertical-padding: 13px;
+  --mat-form-field-container-text-size: var(--texto-md);
+}
+
+.login__entrar {
+  width: 100%;
+  margin-top: var(--esp-1);
+}
+
+// "Entrando..." com o spinner ao lado (o botão desabilitado continua na cor de destaque).
+.login__entrar:disabled {
+  --mdc-filled-button-disabled-container-color: var(--cor-secundaria);
+  --mdc-filled-button-disabled-label-text-color: var(--cor-texto-inverso);
+}
+
+.login__entrar mat-progress-spinner {
+  display: inline-block;
+  margin-right: var(--esp-2);
+  vertical-align: middle;
+}
+
+.login__dica {
+  margin: 0;
   color: var(--cor-texto-suave);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+@media (min-width: 769px) {
+  .login {
+    padding-top: var(--esp-8);
+  }
 }

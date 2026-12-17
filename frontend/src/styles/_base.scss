@@ -92,17 +92,46 @@ h3 { font-size: var(--texto-lg); }
 }
 
 // --- Helpers de layout ------------------------------------------------------
+// Grade do design do Figma: margem de 24px no celular e 64px no desktop (conteúdo de até 1152px
+// numa tela de 1280px); 40px no meio do caminho (tablet).
 .container {
   width: 100%;
   max-width: var(--largura-conteudo);
   margin-inline: auto;
-  padding-inline: var(--esp-4);
+  padding-inline: var(--esp-5);
 }
 
 @media (min-width: 768px) {
   .container {
-    padding-inline: var(--esp-5);
+    padding-inline: 40px;
   }
+}
+
+@media (min-width: 1024px) {
+  .container {
+    padding-inline: var(--esp-8);
+  }
+}
+
+// --- Área de toque mínima: `.alvo-toque` ---------------------------------------------
+// Aumenta a área que aceita o toque/clique para no mínimo 44 × 44px (WCAG 2.5.5; Hoober: o
+// polegar faz ~75% dos toques no celular) **sem mudar o visual**: um `::after` invisível,
+// centralizado, do tamanho do maior entre o elemento e 44px. Para link/botão pequeno que fica
+// sozinho (não dentro de um parágrafo). O elemento vira `position: relative` — se já for
+// `absolute`/`fixed` (ex.: setas do carrossel), a regra do componente vence e o efeito é o mesmo.
+// Não use em elemento que já desenha algo no próprio `::after`.
+.alvo-toque {
+  position: relative;
+}
+
+.alvo-toque::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100%, 44px);
+  height: max(100%, 44px);
+  transform: translate(-50%, -50%);
 }
 
 .sr-only {
@@ -146,6 +175,19 @@ h3 { font-size: var(--texto-lg); }
   transform: translateY(-1px);
 }
 
+// Ao subir 1px, a última linha do botão sai de baixo do cursor: sem o hover ele
+// desce, volta a ficar sob o cursor e sobe de novo — tremia a cada quadro com o
+// mouse parado na borda de baixo. Esta faixa invisível cobre o pixel que o botão
+// deixou e mantém o hover. (O Material não usa o ::after do próprio botão.)
+.mat-mdc-button-base:hover::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+}
+
 .mat-mdc-button-base:active {
   transform: translateY(0);
 }
@@ -183,62 +225,242 @@ h3 { font-size: var(--texto-lg); }
   --mat-filled-button-ripple-color: rgb(255 255 255 / 0.12);
 }
 
+// Contorno na cor de perigo — ação destrutiva secundária (ex.: "Excluir" ao lado de
+// Cancelar/Salvar na edição de uma ficha), num `mat-stroked-button`.
+.botao-perigo-contorno {
+  --mdc-outlined-button-outline-color: var(--cor-perigo);
+  --mdc-outlined-button-label-text-color: var(--cor-perigo);
+  --mat-outlined-button-state-layer-color: var(--cor-perigo);
+}
+
+// Contorno neutro (barbante + texto escuro) — "Cancelar" dos diálogos, num `mat-stroked-button`:
+// não compete com a ação principal na cor de destaque.
+.botao-neutro {
+  --mdc-outlined-button-outline-color: var(--cor-borda);
+  --mdc-outlined-button-label-text-color: var(--cor-texto);
+  --mat-outlined-button-state-layer-color: var(--cor-texto);
+}
+
+// --- Botões: forma do design do Figma ----------------------------------------
+// Cantos de 12px (não pílula), texto ExtraBold e contorno na cor de destaque. Definido no
+// <html> porque o Material lê essas variáveis com valor de reserva (`var(--mdc-…, padrão)`) —
+// vale para todos os botões do site e do painel.
+html {
+  --mdc-filled-button-container-shape: var(--raio-md);
+  --mdc-protected-button-container-shape: var(--raio-md);
+  --mdc-outlined-button-container-shape: var(--raio-md);
+  --mdc-text-button-container-shape: var(--raio-md);
+  --mdc-filled-button-label-text-weight: 800;
+  --mdc-protected-button-label-text-weight: 800;
+  --mdc-outlined-button-label-text-weight: 800;
+  --mdc-text-button-label-text-weight: 700;
+  --mdc-outlined-button-outline-color: var(--cor-primaria);
+  --mdc-outlined-button-outline-width: 1.4px;
+}
+
 // --- Botão de chamada principal (CTA) ---------------------------------------
-// A ação mais importante de uma página pública (hoje: "Quero adotar" na home). Framboesa
-// (--cor-secundaria, a cor reservada pro destaque), mais alto e com texto maior que um botão
-// comum. Aplique num `mat-flat-button`; no máximo UM por tela — se tudo é destaque, nada é.
+// A ação mais importante de uma página pública (hoje: "Quero adotar" na home): cor do CTA
+// (--cor-secundaria), 52px de altura e texto ExtraBold de 16px, como no Figma. Aplique num
+// `mat-flat-button`; no máximo UM por tela — se tudo é destaque, nada é.
 .botao-cta {
   --mdc-filled-button-container-color: var(--cor-secundaria);
   --mdc-filled-button-label-text-color: var(--cor-texto-inverso);
-  --mdc-filled-button-container-height: 56px;
-  --mdc-filled-button-label-text-size: var(--texto-lg);
-  --mdc-filled-button-label-text-weight: var(--peso-bold);
-  --mat-filled-button-horizontal-padding: var(--esp-6);
+  --mdc-filled-button-container-height: 52px;
+  --mdc-filled-button-label-text-size: var(--texto-md);
+  --mdc-filled-button-label-text-weight: 800;
+  --mat-filled-button-horizontal-padding: var(--esp-5);
   --mat-filled-button-state-layer-color: var(--cor-texto-inverso);
   --mat-filled-button-ripple-color: rgb(255 255 255 / 0.16);
   --mat-filled-button-icon-spacing: var(--esp-2);
-  box-shadow: var(--sombra-md);
 }
 
 .botao-cta:hover {
   --mdc-filled-button-container-color: var(--cor-secundaria-escura);
 }
 
-.botao-cta mat-icon {
-  width: 1.5rem;
-  height: 1.5rem;
-  font-size: 1.5rem;
+// --- Link de ação: texto sublinhado + seta (↗) --------------------------------
+// "Conheça Amora ↗", "Ver animais ↗" no design. Use num <a> com o ícone `north_east` dentro:
+// <a class="link-acao" ...>Ver animais<mat-icon aria-hidden="true">north_east</mat-icon></a>
+// Sem espaço antes do <mat-icon> (o espaço sairia sublinhado) — o afastamento é a margem do ícone.
+// Texto corrido (não flex): quando o rótulo quebra linha num card estreito, a seta acompanha a
+// última palavra em vez de ir para a ponta direita.
+.link-acao {
+  display: inline;
+  color: var(--cor-link);
+  font-size: var(--texto-sm);
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+
+.link-acao mat-icon {
+  width: 15px;
+  height: 15px;
+  margin-left: 6px;
+  font-size: 15px;
+  vertical-align: -2px;
+  transition: transform var(--transicao-rapida);
+}
+
+.link-acao:hover mat-icon {
+  transform: translate(2px, -2px);
 }
 
 // --- Assinatura: etiqueta de canil ------------------------------------------
-// Padrão visual do sistema para "cartões de identidade" (hoje: animal-card).
-// Simula a plaquinha de papel kraft amarrada na jaula: cartão reto (sem
-// inclinação — testado e descartado, achatava a leitura) com furo perfurado no
-// topo e (opcionalmente) um divisor pontilhado via `.etiqueta__separador`. Ver
-// token `--etiqueta-furo` em `_tokens.scss` e a seção "Sistema de design" no
-// CLAUDE.md do frontend.
+// A plaquinha de papel amarrada na jaula, com o desenho do design do Figma: cantos de cima
+// cortados em diagonal, contorno fino e um furo com aro. O formato é desenhado por dois
+// pseudo-elementos atrás do conteúdo (`::before` = contorno, `::after` = papel + furo), com
+// `clip-path` — por isso a sombra é `filter: drop-shadow` (segue o recorte; `box-shadow` sairia
+// retangular). Funciona num elemento comum ou num `mat-card` (o fundo/borda do Material são
+// zerados aqui). Ajuste por variáveis, sem recriar CSS no componente:
+//   --etiqueta-fundo     cor do papel (padrão: superfície; ou use .etiqueta--tom-1/2/3)
+//   --etiqueta-contorno  cor da borda (transparent = sem borda)
+//   --etiqueta-aro       cor do aro do furo
+//   --etiqueta-furo-x/y  posição do furo
+// Variantes: --lateral (só o canto esquerdo cortado, furo à esquerda), --pendurada (inclinada
+// −3°, com sombra e sem contorno — a etiqueta sobre a foto do hero), --destaque (contorno na cor
+// de destaque), --tom-1/2/3 (fundos alternados `--cor-cartao-1/2/3`). Foto no topo de uma
+// etiqueta: classe `.etiqueta__midia` nela (recebe o mesmo recorte e deixa o furo aparecer).
 .etiqueta {
+  --etiqueta-fundo: var(--cor-superficie);
+  --etiqueta-contorno: var(--cor-borda);
+  --etiqueta-aro: var(--cor-borda);
+  --etiqueta-corte-esq: var(--etiqueta-canto);
+  --etiqueta-corte-dir: var(--etiqueta-canto);
+  --etiqueta-furo-x: 50%;
+  --etiqueta-furo-y: 15px;
+  --etiqueta-recorte: polygon(
+    var(--etiqueta-corte-esq) 0,
+    calc(100% - var(--etiqueta-corte-dir)) 0,
+    100% var(--etiqueta-corte-dir),
+    100% 100%,
+    0 100%,
+    0 var(--etiqueta-corte-esq)
+  );
+
+  // mat-card: o Material não desenha nada — quem desenha é a etiqueta. Também zera os cantos
+  // arredondados e a espessura da borda: sem isso o card fica com uma borda transparente de 1px
+  // (desloca o desenho) e o arredondamento deixa um triângulo do contorno sobrando no canto.
+  --mdc-outlined-card-container-color: transparent;
+  --mdc-outlined-card-outline-color: transparent;
+  --mdc-outlined-card-outline-width: 0;
+  --mdc-outlined-card-container-shape: 0;
+  --mdc-outlined-card-container-elevation: none;
+  --mdc-elevated-card-container-color: transparent;
+  --mdc-elevated-card-container-shape: 0;
+  --mdc-elevated-card-container-elevation: none;
+
   position: relative;
-  transition: transform var(--transicao-media), box-shadow var(--transicao-media);
+  isolation: isolate;
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  transition: transform var(--transicao-media), filter var(--transicao-media);
 }
 
+// Contorno: o recorte inteiro na cor da borda.
 .etiqueta::before {
   content: '';
   position: absolute;
-  top: -6px;
-  left: var(--esp-4);
-  width: var(--etiqueta-furo);
-  height: var(--etiqueta-furo);
-  border-radius: var(--raio-full);
-  background: var(--cor-fundo);
-  border: 2px solid var(--cor-borda);
-  z-index: 1;
+  inset: 0;
+  z-index: -1;
+  background: var(--etiqueta-contorno);
+  clip-path: var(--etiqueta-recorte);
+  pointer-events: none;
 }
 
-.etiqueta:hover,
-.etiqueta:focus-visible {
+// Papel + furo, 1px para dentro (o que sobra do ::before vira a borda). O corte de dentro é
+// 0,586px menor para a borda da diagonal também ter 1px (sem isso ficaria com ~1,4px).
+.etiqueta::after {
+  content: '';
+  position: absolute;
+  inset: 1px;
+  z-index: -1;
+  background:
+    radial-gradient(
+      circle at var(--etiqueta-furo-x) var(--etiqueta-furo-y),
+      var(--cor-fundo) calc(var(--etiqueta-furo) / 2 - 1px),
+      var(--etiqueta-aro) calc(var(--etiqueta-furo) / 2 - 1px) calc(var(--etiqueta-furo) / 2),
+      transparent calc(var(--etiqueta-furo) / 2 + 0.5px)
+    ),
+    var(--etiqueta-fundo);
+  clip-path: polygon(
+    max(0px, var(--etiqueta-corte-esq) - 0.586px) 0,
+    calc(100% - max(0px, var(--etiqueta-corte-dir) - 0.586px)) 0,
+    100% max(0px, var(--etiqueta-corte-dir) - 0.586px),
+    100% 100%,
+    0 100%,
+    0 max(0px, var(--etiqueta-corte-esq) - 0.586px)
+  );
+  pointer-events: none;
+}
+
+// Num `mat-card`, o Material também usa o `::after` (camada de borda/foco) com `top: 0; left: 0;
+// width: 100%; height: 100%` — e os estilos dele entram depois dos globais, então venceriam e o
+// papel cobriria o contorno. Esta regra, mais específica, devolve a margem de 1px.
+.mat-mdc-card.etiqueta::after {
+  top: 1px;
+  right: 1px;
+  bottom: 1px;
+  left: 1px;
+  width: auto;
+  height: auto;
+  border: 0;
+  border-radius: 0;
+}
+
+// Foto no topo da etiqueta (ex.: card de animal): mesmo recorte + um buraco no lugar do furo,
+// para o furo desenhado no papel continuar aparecendo.
+.etiqueta__midia {
+  clip-path: var(--etiqueta-recorte);
+  mask: radial-gradient(
+    circle at var(--etiqueta-furo-x) var(--etiqueta-furo-y),
+    transparent calc(var(--etiqueta-furo) / 2 + 0.5px),
+    #000 calc(var(--etiqueta-furo) / 2 + 1px)
+  );
+}
+
+.etiqueta--lateral {
+  --etiqueta-corte-esq: var(--etiqueta-canto-lateral);
+  --etiqueta-corte-dir: 0px;
+  --etiqueta-furo-x: 21px;
+  --etiqueta-furo-y: 15px;
+}
+
+.etiqueta--pendurada {
+  --etiqueta-contorno: transparent;
+  transform: rotate(-3deg);
+  filter: var(--etiqueta-sombra);
+}
+
+.etiqueta--destaque {
+  --etiqueta-contorno: var(--cor-primaria);
+  --etiqueta-aro: var(--cor-primaria);
+}
+
+.etiqueta--tom-1 {
+  --etiqueta-fundo: var(--cor-cartao-1);
+}
+
+.etiqueta--tom-2 {
+  --etiqueta-fundo: var(--cor-cartao-2);
+}
+
+.etiqueta--tom-3 {
+  --etiqueta-fundo: var(--cor-cartao-3);
+}
+
+// Só etiqueta clicável levanta no hover/foco (card de animal) — cartão com link dentro, não.
+.etiqueta:is(a, button, [role='button'], [role='link']):hover,
+.etiqueta:is(a, button, [role='button'], [role='link']):focus-visible {
   transform: translateY(-4px);
-  box-shadow: var(--sombra-lg);
+  filter: var(--etiqueta-sombra-elevada);
+}
+
+.etiqueta--pendurada:is(a, button, [role='button'], [role='link']):hover,
+.etiqueta--pendurada:is(a, button, [role='button'], [role='link']):focus-visible {
+  transform: rotate(-3deg) translateY(-4px);
 }
 
 .etiqueta__separador {
@@ -249,11 +471,16 @@ h3 { font-size: var(--texto-lg); }
 
 @media (prefers-reduced-motion: reduce) {
   .etiqueta {
-    transition: box-shadow var(--transicao-media);
+    transition: filter var(--transicao-media);
   }
 
-  .etiqueta:hover,
-  .etiqueta:focus-visible {
+  .etiqueta:is(a, button, [role='button'], [role='link']):hover,
+  .etiqueta:is(a, button, [role='button'], [role='link']):focus-visible {
     transform: none;
+  }
+
+  .etiqueta--pendurada:is(a, button, [role='button'], [role='link']):hover,
+  .etiqueta--pendurada:is(a, button, [role='button'], [role='link']):focus-visible {
+    transform: rotate(-3deg);
   }
 }

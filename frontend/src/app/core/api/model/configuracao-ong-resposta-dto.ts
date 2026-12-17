@@ -8,9 +8,6 @@
  * Do not edit the class manually.
  */
 import { EspecieAnimal } from './especie-animal';
-import { FormaAjudarDto } from './forma-ajudar-dto';
-import { PaletaCores } from './paleta-cores';
-import { PassoAdocaoDto } from './passo-adocao-dto';
 import { StatusAnimal } from './status-animal';
 
 
@@ -22,23 +19,6 @@ export interface ConfiguracaoOngRespostaDto {
      * Nome da ONG.
      */
     nomeOng?: string | null;
-    /**
-     * URL da maior versão do logo (nulo = símbolo padrão). Exibir com as OngAnimais.DTOs.ConfiguracaoOngPublicaDto.LogoLarguras  (srcset), igual às fotos de animal.
-     */
-    logoUrl?: string | null;
-    /**
-     * Larguras (px) das versões do logo disponíveis.
-     */
-    logoLarguras?: Array<number> | null;
-    /**
-     * Ícone da aba do navegador (PNG 64px), gerado do logo. Nulo = ícone padrão do site.
-     */
-    faviconUrl?: string | null;
-    /**
-     * Ícone de atalho na tela inicial do celular (PNG 180px), gerado do logo.
-     */
-    iconeAppUrl?: string | null;
-    paleta?: PaletaCores;
     /**
      * URL da foto de reserva (animal sem foto / vitrine vazia).
      */
@@ -72,38 +52,6 @@ export interface ConfiguracaoOngRespostaDto {
      */
     mensagemWhatsapp?: string | null;
     /**
-     * Título principal da home.
-     */
-    heroTitulo?: string | null;
-    /**
-     * Subtítulo da home.
-     */
-    heroSubtitulo?: string | null;
-    /**
-     * Quantidade de animais no carrossel da home.
-     */
-    quantidadeDestaque?: number;
-    /**
-     * Passos de \"Como adotar\", na ordem.
-     */
-    passosAdocao?: Array<PassoAdocaoDto> | null;
-    /**
-     * Cards de \"Formas de ajudar\", na ordem. Na resposta pública vêm só os ativos;  na resposta de Admin, todos (para edição).
-     */
-    formasAjudar?: Array<FormaAjudarDto> | null;
-    /**
-     * Chave PIX para doações (nulo = card de doação não aparece).
-     */
-    doacaoPixChave?: string | null;
-    /**
-     * Instruções de doação / dados bancários.
-     */
-    doacaoTexto?: string | null;
-    /**
-     * Espécies atendidas pela ONG — as únicas oferecidas no cadastro e nos filtros.
-     */
-    especiesHabilitadas?: Array<EspecieAnimal> | null;
-    /**
      * Espécies em que o campo \"porte\" é usado.
      */
     especiesComPorte?: Array<EspecieAnimal> | null;
@@ -115,14 +63,6 @@ export interface ConfiguracaoOngRespostaDto {
      * Exibe o selo \"vermifugado\" na página pública.
      */
     exibirVermifugado?: boolean;
-    /**
-     * Se o site aceita novas candidaturas (falso = mostrar OngAnimais.DTOs.ConfiguracaoOngPublicaDto.AvisoCandidaturasPausadas).
-     */
-    aceitarCandidaturas?: boolean;
-    /**
-     * Aviso exibido quando as candidaturas estão pausadas.
-     */
-    avisoCandidaturasPausadas?: string | null;
     /**
      * Se o telefone é obrigatório no formulário de candidatura.
      */

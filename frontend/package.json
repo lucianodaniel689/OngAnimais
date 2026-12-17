@@ -4,6 +4,8 @@
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
+    "icones": "node scripts/verificar-icones.mjs",
+    "prebuild": "node scripts/verificar-icones.mjs",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",

@@ -1,28 +1,32 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
-import { MatCardModule } from '@angular/material/card';
-import { MatButtonModule } from '@angular/material/button';
-import { MatIconModule } from '@angular/material/icon';
 import { MatDialog } from '@angular/material/dialog';
 import { AnimalRespostaDto } from '@app/core/api';
-import { ROTULO_ESPECIE } from '@app/core/models';
-import { StatusAnimalBadgeComponent } from '@app/shared/components/status-animal-badge/status-animal-badge.component';
-import { FotoResponsivaDirective } from '@app/shared/components/foto-responsiva/foto-responsiva.directive';
+import { ROTULO_PORTE, ROTULO_SEXO } from '@app/core/models';
 import {
-  AnimalDetalheDialogComponent,
-  AnimalDetalheDialogData,
-} from '@app/features/animais/animal-detalhe-dialog/animal-detalhe-dialog.component';
+  FOTO_SEM_IMAGEM,
+  FotoResponsivaDirective,
+} from '@app/shared/components/foto-responsiva/foto-responsiva.directive';
+import { abrirDetalheAnimal } from '@app/features/animais/animal-detalhe-dialog/animal-detalhe-dialog.component';
+
+/** `sizes` padrão: a grade de `/adotar` (4 colunas ≥ 1024px, 3 ≥ 768px, 2 ≥ 480px, 1 no celular). */
+const TAMANHOS_GRADE = '(min-width: 1024px) 250px, (min-width: 768px) 30vw, 50vw';
 
 /**
- * Cartão de animal para vitrines/listagens, baseado em `mat-card`.
- * O card inteiro é clicável (`.etiqueta`) e abre os detalhes em um modal. A foto é a principal do
- * animal em versão responsiva (`appFoto` + `srcset`: o navegador baixa a largura do card).
- * Uso: `<app-animal-card [animal]="a" [prioridade]="i === 0 ? 'alta' : 'adiada'" />`
+ * Cartão de animal do site público — o cartão do "mural" do design do Figma "Home lúdica":
+ * retrato, etiqueta numerada opcional (`numero`), nome em serifa, "4 meses · Fêmea · Porte grande"
+ * a descrição em 2 linhas e "Conhecer {nome} →" no rodapé. O cartão inteiro é clicável e abre o
+ * detalhe em modal. A foto é a
+ * principal do animal em versão responsiva (`appFoto` + `srcset`).
+ *
+ * ```html
+ * <app-animal-card [animal]="a" [numero]="i + 1" [prioridade]="i === 0 ? 'alta' : 'adiada'" />
+ * ```
  */
 @Component({
   selector: 'app-animal-card',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MatCardModule, MatButtonModule, MatIconModule, StatusAnimalBadgeComponent, FotoResponsivaDirective],
+  imports: [FotoResponsivaDirective],
   templateUrl: './animal-card.component.html',
   styleUrl: './animal-card.component.scss',
 })
@@ -30,6 +34,16 @@ export class AnimalCardComponent {
   private dialog = inject(MatDialog);
 
   readonly animal = input.required<AnimalRespostaDto>();
+
+  /** Número da etiqueta inclinada sobre a foto ("01", "02"...). Sem ele, não há etiqueta. */
+  readonly numero = input<number | null>(null);
+
+  /**
+   * Largura que a foto ocupa (`sizes` da imagem responsiva). O padrão serve à grade de `/adotar`;
+   * o mural da home (3 colunas de 338px) informa o dele.
+   */
+  readonly tamanhos = input(TAMANHOS_GRADE);
+
   /**
    * Quando carregar a foto:
    * - `alta`: na hora e na frente de tudo (`fetchpriority="high"`) — só o 1º card: no celular é a
@@ -43,11 +57,26 @@ export class AnimalCardComponent {
    */
   readonly prioridade = input<'alta' | 'normal' | 'adiada'>('adiada');
 
-  readonly fotoPadrao = 'https://placehold.co/400x300/f7e4c1/b97d1f?text=OngAnimais';
+  readonly fotoPadrao = FOTO_SEM_IMAGEM;
 
-  readonly especieRotulo = computed(() => {
-    const especie = this.animal().especie;
-    return especie ? ROTULO_ESPECIE[especie] : '';
+  readonly numeroFormatado = computed(() => {
+    const n = this.numero();
+    return n ? String(n).padStart(2, '0') : null;
+  });
+
+  /** Tom da etiqueta numerada: verde-claro, realce e pêssego, alternando como no design. */
+  readonly tom = computed(() => (((this.numero() ?? 1) - 1) % 3) + 1);
+
+  /** "4 meses · Fêmea · Porte grande" (rótulos com acento — não o valor cru do enum). */
+  readonly meta = computed(() => {
+    const { idadeAproximada, sexo, porte } = this.animal();
+    return [
+      idadeAproximada ?? '',
+      sexo ? ROTULO_SEXO[sexo] : '',
+      porte ? `Porte ${ROTULO_PORTE[porte].toLowerCase()}` : '',
+    ]
+      .filter(Boolean)
+      .join(' · ');
   });
 
   abrirModal(): void {
@@ -55,11 +84,6 @@ export class AnimalCardComponent {
     if (!animalId) {
       return;
     }
-    this.dialog.open(AnimalDetalheDialogComponent, {
-      data: { animalId } satisfies AnimalDetalheDialogData,
-      maxWidth: '900px',
-      width: '90vw',
-      autoFocus: false,
-    });
+    abrirDetalheAnimal(this.dialog, animalId);
   }
 }

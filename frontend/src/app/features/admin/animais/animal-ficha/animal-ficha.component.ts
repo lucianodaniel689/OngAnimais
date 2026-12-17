@@ -12,12 +12,11 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { catchError, forkJoin, map, of } from 'rxjs';
 import { MatCardModule } from '@angular/material/card';
-import { MatTabsModule } from '@angular/material/tabs';
-import { MatTableModule } from '@angular/material/table';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatCheckboxModule } from '@angular/material/checkbox';
+import { MatRadioModule } from '@angular/material/radio';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
@@ -31,6 +30,7 @@ import {
   AnimalService,
   AnimalVinculosDto,
   EspecieAnimal,
+  FotoService,
   PorteAnimal,
   SexoAnimal,
   StatusAdocao,
@@ -55,10 +55,11 @@ import {
   ConfirmDialogData,
   ConfirmDialogItem,
   LoadingComponent,
+  SeloComponent,
+  SeloCor,
   StatusAdocaoBadgeComponent,
   StatusAnimalBadgeComponent,
 } from '@app/shared/components';
-import { telaPequena } from '@app/core/layout/breakpoint.util';
 import { AnimalFotosComponent } from '../animal-fotos/animal-fotos.component';
 import {
   AdocaoStatusDialogComponent,
@@ -67,6 +68,23 @@ import {
 
 /** Abas da ficha, na ordem em que aparecem. O nome é persistido no query param `?aba=`. */
 const ABAS = ['resumo', 'fotos', 'vacinas', 'candidaturas'] as const;
+
+/** Aba da ficha como aparece na barra: rótulo com a contagem e, opcionalmente, um alerta. */
+interface AbaFicha {
+  id: (typeof ABAS)[number];
+  rotulo: string;
+  /** Texto do pontinho de alerta (ex.: "1 dose atrasada"); sem alerta, `null`. */
+  alerta: string | null;
+}
+
+/** Prazo da próxima dose de uma vacina, para o selo da carteira. */
+interface PrazoVacina {
+  cor: SeloCor;
+  rotulo: string;
+}
+
+/** Caixas de saúde/situação editadas na aba Resumo. */
+type CampoSaude = 'castrado' | 'vermifugado' | 'ativo';
 
 /**
  * Ficha completa do animal (área administrativa) — o lugar único do animal no
@@ -90,17 +108,17 @@ const ABAS = ['resumo', 'fotos', 'vacinas', 'candidaturas'] as const;
     RouterLink,
     ReactiveFormsModule,
     MatCardModule,
-    MatTabsModule,
-    MatTableModule,
     MatFormFieldModule,
     MatInputModule,
     MatSelectModule,
     MatCheckboxModule,
+    MatRadioModule,
     MatButtonModule,
     MatIconModule,
     MatTooltipModule,
     MatProgressSpinnerModule,
     LoadingComponent,
+    SeloComponent,
     StatusAnimalBadgeComponent,
     StatusAdocaoBadgeComponent,
     AnimalFotosComponent,
@@ -113,6 +131,7 @@ export class AnimalFichaComponent {
   private animalService = inject(AnimalService);
   private vacinaService = inject(VacinaService);
   private adocaoService = inject(AdocaoService);
+  private fotoService = inject(FotoService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private dialog = inject(MatDialog);
@@ -136,9 +155,6 @@ export class AnimalFichaComponent {
     return indice === -1 ? 0 : indice;
   });
 
-  /** True em telas pequenas (≤ 768px). */
-  protected readonly mobile = telaPequena();
-
   // Opções dos selects e rótulos amigáveis.
   readonly especies = ESPECIES;
   readonly sexos = SEXOS;
@@ -154,12 +170,16 @@ export class AnimalFichaComponent {
   readonly animal = signal<AnimalRespostaDto | null>(null);
   readonly vacinas = signal<VacinaRespostaDto[]>([]);
   readonly candidaturas = signal<AdocaoRespostaDto[]>([]);
+  /** Quantidade de fotos — rótulo da aba Fotos (a galeria em si é do `AnimalFotosComponent`). */
+  readonly qtdFotos = signal(0);
   readonly carregando = signal(true);
   readonly erro = signal<string | null>(null);
 
   readonly salvando = signal(false);
   readonly excluindo = signal(false);
   readonly erroForm = signal<string | null>(null);
+  /** Já houve uma tentativa de enviar com erro — liga o resumo "Confira os N campos destacados". */
+  private readonly tentouEnviar = signal(false);
 
   readonly form = this.fb.nonNullable.group({
     nome: ['', [Validators.required, Validators.maxLength(150)]],
@@ -174,24 +194,61 @@ export class AnimalFichaComponent {
     ativo: [true],
   });
 
-  /** No celular as tabelas mostram só o essencial. */
-  readonly colunasVacinas = computed(() =>
-    this.mobile()
-      ? ['nome', 'proximaDose', 'acoes']
-      : ['nome', 'dataAplicacao', 'proximaDose', 'veterinario', 'acoes'],
-  );
-  readonly colunasCandidaturas = computed(() =>
-    this.mobile()
-      ? ['nomeAdotante', 'status', 'acoes']
-      : ['nomeAdotante', 'status', 'dataSolicitacao', 'observacoes', 'acoes'],
-  );
+  /** Caixas "Sim/Não" da aba Resumo em edição. */
+  /** Sim/Não de saúde no cadastro (o "ativo" só aparece na edição). */
+  readonly cuidadosCadastro: { campo: Exclude<CampoSaude, 'ativo'>; rotulo: string }[] = [
+    { campo: 'castrado', rotulo: 'Castrado' },
+    { campo: 'vermifugado', rotulo: 'Vermifugado' },
+  ];
+
+  readonly controlesSaude: { campo: CampoSaude; rotulo: string }[] = [
+    { campo: 'castrado', rotulo: 'Castrado' },
+    { campo: 'vermifugado', rotulo: 'Vermifugado' },
+    { campo: 'ativo', rotulo: 'Ativo' },
+  ];
 
   readonly candidaturasPendentes = computed(
     () => this.candidaturas().filter((c) => c.status === StatusAdocao.Pendente).length,
   );
 
-  /** Doses de reforço já vencidas — alimenta o selo do cabeçalho e o alerta da aba Vacinas. */
+  /** Doses de reforço já vencidas — alimenta o alerta da aba Vacinas e o resumo da carteira. */
   readonly dosesAtrasadas = computed(() => this.vacinas().filter((v) => this.doseVencida(v)).length);
+
+  readonly abas = computed<AbaFicha[]>(() => {
+    const atrasadas = this.dosesAtrasadas();
+    return [
+      { id: 'resumo', rotulo: 'Resumo', alerta: null },
+      { id: 'fotos', rotulo: `Fotos (${this.qtdFotos()})`, alerta: null },
+      {
+        id: 'vacinas',
+        rotulo: `Vacinas (${this.vacinas().length})`,
+        alerta: atrasadas ? (atrasadas === 1 ? '1 dose atrasada' : `${atrasadas} doses atrasadas`) : null,
+      },
+      { id: 'candidaturas', rotulo: `Candidaturas (${this.candidaturas().length})`, alerta: null },
+    ];
+  });
+
+  /** "3 registros · 1 dose atrasada" — subtítulo da carteira de vacinação. */
+  readonly resumoVacinas = computed(() => {
+    const total = this.vacinas().length;
+    const atrasadas = this.dosesAtrasadas();
+    const partes = [total === 1 ? '1 registro' : `${total} registros`];
+    if (atrasadas) {
+      partes.push(atrasadas === 1 ? '1 dose atrasada' : `${atrasadas} doses atrasadas`);
+    }
+    return partes.join(' · ');
+  });
+
+  /** "2 candidaturas · 1 aguardando análise" — subtítulo da aba Candidaturas. */
+  readonly resumoCandidaturas = computed(() => {
+    const total = this.candidaturas().length;
+    const pendentes = this.candidaturasPendentes();
+    const partes = [total === 1 ? '1 candidatura' : `${total} candidaturas`];
+    if (pendentes) {
+      partes.push(`${pendentes} aguardando análise`);
+    }
+    return partes.join(' · ');
+  });
 
   // Referências fixas de "hoje" para destacar doses vencidas/próximas — strings
   // "yyyy-MM-dd" comparam corretamente na ordem lexicográfica.
@@ -215,6 +272,52 @@ export class AnimalFichaComponent {
         this.editando.set(true);
       }
     });
+  }
+
+  /** "Cachorro · Fêmea · Porte grande · 4 meses" — linha de dados da etiqueta. */
+  metaAnimal(a: AnimalRespostaDto): string {
+    return [
+      a.especie ? ROTULO_ESPECIE[a.especie] : '',
+      a.sexo ? ROTULO_SEXO[a.sexo] : '',
+      a.porte ? `Porte ${ROTULO_PORTE[a.porte].toLowerCase()}` : '',
+      a.idadeAproximada ?? '',
+    ]
+      .filter(Boolean)
+      .join(' · ');
+  }
+
+  /** Setas/Home/End movem entre as abas (padrão de `role="tablist"`). */
+  aoTeclarAba(evento: KeyboardEvent, indice: number): void {
+    const ultimo = ABAS.length - 1;
+    const destinos: Record<string, number> = {
+      ArrowRight: indice === ultimo ? 0 : indice + 1,
+      ArrowLeft: indice === 0 ? ultimo : indice - 1,
+      Home: 0,
+      End: ultimo,
+    };
+    const destino = destinos[evento.key];
+    if (destino === undefined) {
+      return;
+    }
+    evento.preventDefault();
+    this.aoTrocarAba(destino);
+    document.getElementById(`ficha-aba-${ABAS[destino]}`)?.focus();
+  }
+
+  /** A galeria mudou (envio, exclusão, nova principal): atualiza a contagem e a foto da etiqueta. */
+  aoAlterarFotos(quantidade: number): void {
+    this.qtdFotos.set(quantidade);
+    this.animalService
+      .animalObterPorId({ id: this.animalId() })
+      .pipe(
+        map((r) => r.dados ?? null),
+        catchError(() => of(null)),
+      )
+      .subscribe((animal) => {
+        if (animal) {
+          this.animal.set(animal);
+        }
+      });
   }
 
   /** Persiste a aba escolhida na URL (sem poluir o histórico de navegação). */
@@ -250,8 +353,17 @@ export class AnimalFichaComponent {
     this.limparParamEditar();
   }
 
+  /** Quantos campos estão inválidos depois de uma tentativa de envio (resumo do topo do cadastro). */
+  camposComErro(): number {
+    if (!this.tentouEnviar()) {
+      return 0;
+    }
+    return Object.values(this.form.controls).filter((c) => c.invalid).length;
+  }
+
   enviar(): void {
     if (this.form.invalid) {
+      this.tentouEnviar.set(true);
       this.form.markAllAsTouched();
       return;
     }
@@ -259,6 +371,8 @@ export class AnimalFichaComponent {
     const v = this.form.getRawValue();
     this.salvando.set(true);
     this.erroForm.set(null);
+    // Campos travados enquanto salva (o Figma mostra o cadastro "Salvando" assim).
+    this.form.disable();
 
     if (this.criando()) {
       this.animalService
@@ -278,6 +392,7 @@ export class AnimalFichaComponent {
         .subscribe({
           next: (r) => {
             this.salvando.set(false);
+            this.form.enable();
             this.snackbar.open(
               `Animal "${r.dados?.nome}" cadastrado! Adicione fotos para ele aparecer bem na vitrine.`,
               'Fechar',
@@ -293,6 +408,7 @@ export class AnimalFichaComponent {
           },
           error: (err) => {
             this.salvando.set(false);
+            this.form.enable();
             this.erroForm.set(mensagemErro(err, 'Não foi possível cadastrar o animal.'));
           },
         });
@@ -318,6 +434,7 @@ export class AnimalFichaComponent {
       .subscribe({
         next: (r) => {
           this.salvando.set(false);
+          this.form.enable();
           this.snackbar.open(`Animal "${r.dados?.nome}" atualizado com sucesso!`, 'Fechar', {
             duration: 4000,
           });
@@ -327,6 +444,7 @@ export class AnimalFichaComponent {
         },
         error: (err) => {
           this.salvando.set(false);
+          this.form.enable();
           this.erroForm.set(mensagemErro(err, 'Não foi possível salvar o animal.'));
         },
       });
@@ -362,7 +480,7 @@ export class AnimalFichaComponent {
     const data: ConfirmDialogData = temVinculos
       ? {
           titulo: 'Excluir animal e vínculos',
-          mensagem: `"${nome}" possui registros vinculados. Ao confirmar, tudo isto será excluído junto com o animal:`,
+          mensagem: `${nome} possui registros vinculados. Tudo isto será excluído junto:`,
           itens,
           rodape: 'Essa ação não pode ser desfeita.',
           textoConfirmar: 'Excluir tudo',
@@ -370,14 +488,15 @@ export class AnimalFichaComponent {
         }
       : {
           titulo: 'Excluir animal',
-          mensagem: `Tem certeza que deseja excluir "${nome}"? Essa ação não pode ser desfeita.`,
+          pergunta: `Deseja excluir ${nome}?`,
+          mensagem: `${nome} não possui registros vinculados.`,
+          rodape: 'Essa ação não pode ser desfeita.',
           textoConfirmar: 'Excluir',
           perigoso: true,
         };
 
     const ref = this.dialog.open(ConfirmDialogComponent, {
       data: data satisfies ConfirmDialogData,
-      width: temVinculos ? 'min(460px, 92vw)' : 'min(400px, 92vw)',
     });
 
     ref.afterClosed().subscribe((confirmado) => {
@@ -392,14 +511,15 @@ export class AnimalFichaComponent {
     const itens: ConfirmDialogItem[] = [];
     if (v.adocoes) {
       itens.push({
-        icone: 'volunteer_activism',
-        texto: `${v.adocoes} ${v.adocoes === 1 ? 'adoção (candidatura)' : 'adoções (candidaturas)'} — o histórico será perdido`,
+        icone: 'description',
+        texto: `${v.adocoes} ${v.adocoes === 1 ? 'candidatura' : 'candidaturas'} — o histórico será perdido`,
+        destaque: true,
       });
     }
     if (v.vacinas) {
       itens.push({
         icone: 'vaccines',
-        texto: `${v.vacinas} ${v.vacinas === 1 ? 'vacina registrada' : 'vacinas registradas'}`,
+        texto: `${v.vacinas} ${v.vacinas === 1 ? 'vacina' : 'vacinas'}`,
       });
     }
     if (v.fotos) {
@@ -425,11 +545,27 @@ export class AnimalFichaComponent {
     );
   }
 
+  /**
+   * Selo do prazo da próxima dose: atrasada (perigo), nos próximos 30 dias (alerta) ou mais
+   * adiante (agendada). Sem próxima dose, nenhum selo.
+   */
+  prazoVacina(vacina: VacinaRespostaDto): PrazoVacina | null {
+    if (!vacina.proximaDose) {
+      return null;
+    }
+    if (this.doseVencida(vacina)) {
+      return { cor: 'perigo', rotulo: 'Atrasada' };
+    }
+    if (this.doseProxima(vacina)) {
+      return { cor: 'alerta', rotulo: 'Próxima dose' };
+    }
+    return { cor: 'neutro', rotulo: 'Agendada' };
+  }
+
   /** Mesmo fluxo de alterar status da lista de adoções, recarregando a ficha ao final. */
   alterarStatus(adocao: AdocaoRespostaDto): void {
     const ref = this.dialog.open(AdocaoStatusDialogComponent, {
       data: { adocao },
-      width: 'min(420px, 92vw)',
     });
 
     ref.afterClosed().subscribe((resultado: AdocaoStatusDialogResultado | undefined) => {
@@ -500,7 +636,11 @@ export class AnimalFichaComponent {
           map((r) => r.dados?.itens ?? []),
           catchError(() => of([] as AdocaoRespostaDto[])),
         ),
-    }).subscribe(({ animal, vacinas, candidaturas }) => {
+      qtdFotos: this.fotoService.fotoListarPorAnimal({ animalId: id }).pipe(
+        map((r) => r.dados?.length ?? 0),
+        catchError(() => of(0)),
+      ),
+    }).subscribe(({ animal, vacinas, candidaturas, qtdFotos }) => {
       this.carregando.set(false);
       if (!animal) {
         this.erro.set(erroAnimal);
@@ -509,6 +649,7 @@ export class AnimalFichaComponent {
       this.animal.set(animal);
       this.vacinas.set(vacinas);
       this.candidaturas.set(candidaturas);
+      this.qtdFotos.set(qtdFotos);
       this.preencherForm(animal);
     });
   }

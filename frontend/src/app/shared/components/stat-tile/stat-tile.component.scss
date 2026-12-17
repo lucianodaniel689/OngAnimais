@@ -1,43 +1,74 @@
+// Cartão de número do painel (design do Figma "Dashboard"): etiqueta lateral (canto cortado +
+// furo — de `.etiqueta .etiqueta--lateral`), ícone no alto à esquerda, seta ↗ à direita quando
+// é link, número grande em Fredoka e o rótulo embaixo. Variante `alerta` em fundo pêssego.
+:host {
+  display: block;
+}
+
 .stat-tile {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  text-align: center;
   gap: var(--esp-2);
-  padding: var(--esp-4);
+  height: 100%;
+  min-height: 158px;
+  padding: 30px var(--esp-5) var(--esp-5);
+  // Mesma cor do ícone e do número (ver variantes abaixo).
+  --stat-cor: var(--cor-texto);
+  --stat-icone: var(--cor-primaria);
+}
+
+.stat-tile[role='link'] {
+  cursor: pointer;
+}
+
+.stat-tile__topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
 
 .stat-tile__icone {
-  flex-shrink: 0;
-  font-size: 2rem;
-  width: 2rem;
-  height: 2rem;
+  width: 22px;
+  height: 22px;
+  font-size: 22px;
+  color: var(--stat-icone);
+}
+
+.stat-tile__seta {
+  width: 16px;
+  height: 16px;
+  font-size: 16px;
+  color: var(--stat-icone);
+  transition: transform var(--transicao-rapida);
+}
+
+.stat-tile:hover .stat-tile__seta {
+  transform: translate(2px, -2px);
 }
 
 .stat-tile__conteudo {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: var(--esp-1);
+  gap: var(--esp-2);
   min-width: 0;
 }
 
-.stat-tile__titulo {
-  font-size: var(--texto-sm);
-  color: var(--cor-texto-suave);
-}
-
 .stat-tile__valor {
-  font-size: var(--texto-3xl);
-  font-weight: var(--peso-bold);
+  font-family: var(--fonte-display);
+  font-size: 44px;
+  font-weight: 500;
   line-height: 1;
-  color: var(--cor-texto);
-  // Números grandes usam algarismos proporcionais (padrão da fonte) — tabular-nums
-  // é só para colunas de tabela, não para um valor de destaque isolado.
+  color: var(--stat-cor);
 }
 
 .stat-tile__valor--erro {
   color: var(--cor-texto-suave);
+}
+
+.stat-tile__titulo {
+  font-size: var(--texto-sm);
+  font-weight: 800;
+  color: var(--cor-texto);
 }
 
 .stat-tile__erro {
@@ -45,21 +76,49 @@
   color: var(--cor-perigo);
 }
 
-.stat-tile mat-progress-spinner {
-  margin-top: var(--esp-1);
+// Variantes (a classe "stat-tile--{cor}" vai no host — ver o componente).
+:host(.stat-tile--secundaria) .stat-tile {
+  --stat-icone: var(--cor-secundaria);
 }
 
-// Variantes de cor do ícone (mesmos tokens de status usados nos badges).
-// A classe "stat-tile--{cor}" vai no host (ver `host: { '[class]': ... }` no componente).
-:host(.stat-tile--primaria) .stat-tile__icone {
-  color: var(--cor-primaria);
+:host(.stat-tile--info) .stat-tile {
+  --stat-icone: var(--cor-info);
 }
-:host(.stat-tile--secundaria) .stat-tile__icone {
-  color: var(--cor-secundaria);
+
+// Alerta: fundo pêssego, ícone e número no marrom de alerta (6,2:1 sobre o fundo).
+:host(.stat-tile--alerta) .stat-tile {
+  --etiqueta-fundo: var(--cor-alerta-bg);
+  --stat-cor: var(--cor-alerta-escura);
+  --stat-icone: var(--cor-alerta-escura);
 }
-:host(.stat-tile--alerta) .stat-tile__icone {
-  color: var(--cor-alerta);
-}
-:host(.stat-tile--info) .stat-tile__icone {
-  color: var(--cor-info);
+
+// `horizontalNoCelular`: no celular vira uma faixa (ícone · número · rótulo · seta) — o 3º
+// cartão do painel ocupa a linha inteira embaixo dos outros dois.
+@media (max-width: 599.98px) {
+  :host(.stat-tile--horizontal) .stat-tile {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--esp-4);
+    min-height: 0;
+    padding: 28px var(--esp-5) var(--esp-4);
+  }
+
+  :host(.stat-tile--horizontal) .stat-tile__topo {
+    display: contents;
+  }
+
+  :host(.stat-tile--horizontal) .stat-tile__seta {
+    order: 3;
+    margin-left: auto;
+  }
+
+  :host(.stat-tile--horizontal) .stat-tile__conteudo {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--esp-4);
+  }
+
+  :host(.stat-tile--horizontal) .stat-tile__valor {
+    font-size: 32px;
+  }
 }
