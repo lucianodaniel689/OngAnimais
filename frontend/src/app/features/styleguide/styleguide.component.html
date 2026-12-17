@@ -3,7 +3,7 @@
     <h1>Styleguide</h1>
     <p>
       Catálogo vivo dos componentes do OngAnimais, sobre o <strong>Angular Material</strong>
-      (paleta mostarda/framboesa). Os tokens próprios em <code>src/styles</code> continuam
+      (paleta Patas: verde-floresta e amarelo sobre creme). Os tokens próprios em <code>src/styles</code> continuam
       disponíveis para cores, tipografia e espaçamento — ver também a seção "Sistema de design"
       no <code>CLAUDE.md</code> do frontend.
     </p>
@@ -22,45 +22,27 @@
       }
     </div>
 
-    <h3>Paletas da ONG</h3>
     <p class="sg__dica">
-      As amostras acima mostram a paleta <strong>em uso</strong>: a ONG escolhe uma das paletas abaixo em
-      <code>/admin/configuracoes</code> → Aparência, e ela redefine os tokens <code>--cor-*</code> e as
-      variáveis do Material (<code>--mat-sys-*</code>) no <code>&lt;html&gt;</code> — ver
-      <code>core/config/paletas.ts</code>. <strong>Kraft</strong> é a identidade original (não sobrescreve
-      nada). Por isso, <strong>nunca</strong> use hex fixo em componente: só <code>var(--cor-*)</code>
-      acompanha a troca. Ao criar/ajustar uma paleta, confira o contraste (regras no topo de
-      <code>paletas.ts</code>).
+      Os valores ficam em <code>_tokens.scss</code> (paleta Patas, do design "Home lúdica") e as
+      variáveis do Material (<code>--mat-sys-*</code>) apontam para eles em <code>styles.scss</code>.
+      <code>--cor-realce</code> é o amarelo de destaque do site público (faixa, selo do hero, "Voltar
+      ao início"). <strong>Nunca</strong> use hex fixo em componente: sempre <code>var(--cor-*)</code>.
     </p>
-    <div class="sg__paletas">
-      @for (paleta of paletas; track paleta.valor) {
-        <div class="sg__paleta">
-          <span class="sg__paleta-amostras" aria-hidden="true">
-            <span [style.background-color]="paleta.amostras.primaria"></span>
-            <span [style.background-color]="paleta.amostras.secundaria"></span>
-            <span [style.background-color]="paleta.amostras.fundo"></span>
-            <span [style.background-color]="paleta.amostras.superficie"></span>
-          </span>
-          <strong>{{ paleta.nome }}</strong>
-          <span>{{ paleta.descricao }}</span>
-        </div>
-      }
-    </div>
   </section>
 
   <!-- LOGO DA ONG -->
   <section class="sg__secao">
     <h2>Logo da ONG (<code>app-logo-ong</code>)</h2>
     <p class="sg__dica">
-      O logo enviado em Configurações → Aparência (com <code>srcset</code>, como as fotos) ou, sem logo,
-      o símbolo padrão 🐾. Usado no cabeçalho (32px), no painel (28px) e no rodapé (20px), sempre ao lado
-      do nome — por isso é decorativo por padrão (<code>[decorativo]="false"</code> quando aparece
-      sozinho). O favicon da aba do navegador é gerado do mesmo logo pelo backend.
+      O <strong>selo</strong> do design: círculo na cor de destaque escura com a pata do Figma
+      (<code>public/home/pata.svg</code> como máscara) na cor de realce. Usado no cabeçalho do site
+      (40px) e no painel (23px), sempre ao lado do nome — por isso é decorativo
+      (<code>aria-hidden</code>).
     </p>
     <div class="sg__linha">
       <app-logo-ong [altura]="20" />
       <app-logo-ong [altura]="28" />
-      <app-logo-ong [altura]="40" [decorativo]="false" />
+      <app-logo-ong [altura]="40" />
     </div>
     <pre class="sg__codigo"><code>&lt;app-logo-ong [altura]="32" /&gt;</code></pre>
   </section>
@@ -69,9 +51,12 @@
   <section class="sg__secao">
     <h2>Tipografia</h2>
     <p class="sg__dica">
-      Três papéis (ver <code>--fonte-*</code> em <code>_tokens.scss</code>): <strong>display</strong>
-      (Fredoka) só para destaques grandes, <strong>base/título</strong> (Karla) no resto do site, e
-      <strong>mono</strong> (Space Mono) para dado "carimbado" (idade/porte, badges, KPIs).
+      Papéis (ver <code>--fonte-*</code> em <code>_tokens.scss</code>): <strong>base/título</strong>
+      (Nunito Sans) no texto de todo o site; no <strong>site público</strong>, <strong>cartaz</strong>
+      (Bebas Neue, sempre em caixa alta) nos títulos de seção/página e <strong>serifa</strong> (Playfair
+      Display 700) em nomes de animal, marca e frases de destaque; no <strong>painel</strong>,
+      <strong>display</strong> (Fredoka) só para destaques grandes; e <strong>mono</strong> (Space Mono)
+      para dado "carimbado" pontual (hoje só a lista de auditoria).
     </p>
     <div class="sg__bloco">
       <h1>Título H1 — Adote um amigo</h1>
@@ -79,7 +64,9 @@
       <h3>Título H3 — Detalhes do animal</h3>
       <p>Parágrafo padrão — texto base usado em descrições e conteúdo geral.</p>
       <p class="sg__texto-suave">Texto suave — informações secundárias e legendas.</p>
-      <p class="sg__fonte-display">Fredoka — display, usar com moderação</p>
+      <p class="sg__fonte-cartaz">Bebas Neue — cartaz do site público</p>
+      <p class="sg__fonte-serifa">Playfair Display — nomes e destaques</p>
+      <p class="sg__fonte-display">Fredoka — display do painel, usar com moderação</p>
       <p class="sg__fonte-mono">Space Mono — 2 anos · Porte médio · 12 disponíveis</p>
     </div>
   </section>
@@ -88,19 +75,127 @@
   <section class="sg__secao">
     <h2>Assinatura: etiqueta de canil</h2>
     <p class="sg__dica">
-      Padrão visual próprio do sistema (classe utilitária <code>.etiqueta</code> em
-      <code>_base.scss</code>, token <code>--etiqueta-furo</code>): cartão reto (sem inclinação —
-      testamos torto e não pegou bem) com furo perfurado no topo e divisor pontilhado
-      (<code>.etiqueta__separador</code>). Hoje aplicado no <code>app-animal-card</code> (veja a
-      seção "Cards" abaixo) — reaproveite em qualquer novo
-      "cartão de identidade" do sistema antes de recorrer a um <code>mat-card</code> genérico.
+      Padrão visual próprio do sistema (classe <code>.etiqueta</code> em <code>_base.scss</code>,
+      tokens <code>--etiqueta-*</code>), com o desenho do design do Figma: cantos de cima cortados em
+      diagonal, contorno fino, furo com aro e divisor pontilhado opcional
+      (<code>.etiqueta__separador</code>). O formato é desenhado pela própria classe — o componente
+      não define fundo, borda nem sombra (funciona até num <code>mat-card</code>). Só etiqueta
+      clicável (<code>a</code>, <code>button</code>, <code>role="button"</code>) levanta no hover.
+      Foto no topo: classe <code>.etiqueta__midia</code> nela. Reaproveite em qualquer novo
+      "cartão de identidade" antes de recorrer a um <code>mat-card</code> genérico.
     </p>
-    <div class="sg__linha">
-      <div class="etiqueta sg__etiqueta-exemplo" tabindex="0">
-        <strong>Etiqueta de exemplo</strong>
+    <div class="sg__linha sg__etiquetas">
+      <div class="etiqueta sg__etiqueta-exemplo">
+        <strong>Padrão</strong>
         <hr class="etiqueta__separador" />
         <span class="sg__fonte-mono">3 anos · Porte pequeno</span>
       </div>
+      <div class="etiqueta etiqueta--tom-1 sg__etiqueta-exemplo"><strong>.etiqueta--tom-1</strong></div>
+      <div class="etiqueta etiqueta--tom-2 sg__etiqueta-exemplo"><strong>.etiqueta--tom-2</strong></div>
+      <div class="etiqueta etiqueta--tom-3 sg__etiqueta-exemplo"><strong>.etiqueta--tom-3</strong></div>
+    </div>
+    <div class="sg__linha sg__etiquetas">
+      <div class="etiqueta etiqueta--lateral etiqueta--pendurada sg__etiqueta-exemplo">
+        <strong>--lateral --pendurada</strong>
+        <span>A etiqueta sobre a foto do hero.</span>
+      </div>
+      <div class="etiqueta etiqueta--lateral etiqueta--destaque sg__etiqueta-exemplo">
+        <strong>--lateral --destaque</strong>
+        <span>Contorno na cor de destaque.</span>
+      </div>
+      <a class="etiqueta sg__etiqueta-exemplo" href="#" (click)="$event.preventDefault()">
+        <strong>Clicável</strong>
+        <span>Passe o mouse: levanta.</span>
+      </a>
+    </div>
+    <p class="sg__dica">
+      Tons <code>--tom-1/2/3</code>: fundos alternados dos cards de "Formas de ajudar" (tokens
+      <code>--cor-cartao-1/2/3</code>). Variáveis para ajuste fino:
+      <code>--etiqueta-fundo</code>, <code>--etiqueta-contorno</code>, <code>--etiqueta-aro</code>,
+      <code>--etiqueta-furo-x/y</code>, <code>--etiqueta-canto-lateral</code>.
+    </p>
+  </section>
+
+  <!-- FILTRO EM PÍLULAS -->
+  <section class="sg__secao">
+    <h2>Filtro em pílulas (<code>app-filtro-pilulas</code>)</h2>
+    <p class="sg__dica">
+      Grupo de filtro do design do Figma ("Quero adotar"): rótulo + "Todos" + uma pílula por
+      opção, só uma ativa (na cor de destaque). No celular vira uma faixa que rola para o lado,
+      com a seta › ao lado do rótulo; a partir de 768px as pílulas quebram linha. Cada pílula é
+      um <code>&lt;button&gt;</code> com <code>aria-pressed</code>; <code>valor</code> é
+      <code>null</code> quando "Todos" está ativo. Com <code>quantidade</code> nas opções (e
+      <code>[quantidadeTodos]</code>), cada pílula mostra quantos itens traz — "Gato (4)", já
+      combinado com os outros filtros ativos — e a de zero fica tracejada e desabilitada (não leva
+      a uma lista vazia).
+    </p>
+    <div class="sg__linha">
+      <app-filtro-pilulas
+        rotulo="Espécie"
+        [opcoes]="opcoesFiltroExemplo"
+        [quantidadeTodos]="7"
+        [(valor)]="filtroExemplo"
+      />
+    </div>
+    <p class="sg__dica">Selecionado: <code>{{ filtroExemplo() ?? 'null (Todos)' }}</code></p>
+    <pre class="sg__codigo"><code>&lt;app-filtro-pilulas rotulo="Espécie" [opcoes]="especies" [quantidadeTodos]="total" [(valor)]="especieSelecionada" /&gt;</code></pre>
+  </section>
+
+  <!-- LINK DE AÇÃO -->
+  <section class="sg__secao">
+    <h2>Link de ação (<code>.link-acao</code>)</h2>
+    <p class="sg__dica">
+      Texto sublinhado em ExtraBold com a seta ↗ (<code>north_east</code>) — "Conheça Amora", "Ver
+      animais" no design. Cor <code>--cor-link</code> (o verde-floresta, que passa o contraste como
+      texto). É texto corrido: se o rótulo quebrar linha, a seta
+      acompanha a última palavra. Escreva o <code>&lt;mat-icon&gt;</code> colado no texto (sem espaço
+      antes — ele sairia sublinhado).
+    </p>
+    <div class="sg__linha">
+      <a class="link-acao" href="#" (click)="$event.preventDefault()"
+        >Ver animais<mat-icon aria-hidden="true">north_east</mat-icon></a
+      >
+    </div>
+    <pre class="sg__codigo"><code>&lt;a class="link-acao" routerLink="/adotar"&gt;Ver animais&lt;mat-icon aria-hidden="true"&gt;north_east&lt;/mat-icon&gt;&lt;/a&gt;</code></pre>
+  </section>
+
+  <!-- ÁREA DE TOQUE -->
+  <section class="sg__secao">
+    <h2>Área de toque mínima (<code>.alvo-toque</code>)</h2>
+    <p class="sg__dica">
+      Para link ou botão pequeno que fica sozinho (não dentro de um parágrafo): aumenta a área que
+      aceita o toque para no mínimo 44 × 44px (WCAG 2.5.5) <strong>sem mudar o visual</strong> — um
+      <code>::after</code> invisível e centralizado. Em uso no "Próximo" do carrossel do hero, nas
+      setas do <code>app-carrossel</code>, no "Ver todos os N animais", no "Área da equipe" e no
+      "Voltar ao início". Não use em elemento que já desenha algo no próprio <code>::after</code>.
+    </p>
+    <div class="sg__linha">
+      <a class="link-acao alvo-toque" href="#" (click)="$event.preventDefault()"
+        >Link de 21px com toque de 44px<mat-icon aria-hidden="true">north_east</mat-icon></a
+      >
+    </div>
+    <pre class="sg__codigo"><code>&lt;a class="link-acao alvo-toque" routerLink="/adotar"&gt;Ver todos&lt;mat-icon aria-hidden="true"&gt;north_east&lt;/mat-icon&gt;&lt;/a&gt;</code></pre>
+  </section>
+
+  <!-- ÍCONES -->
+  <section class="sg__secao">
+    <h2>Ícones</h2>
+    <p class="sg__dica">
+      <strong>Material Symbols Outlined</strong>, traço fino (peso 300) como no design — o
+      <code>&lt;mat-icon&gt;</code> usa essa fonte por padrão (<code>app.config.ts</code>). O site baixa
+      <strong>só os ícones usados</strong> (lista <code>icon_names</code> no <code>index.html</code>,
+      ~9 KB). Ícone novo no código: acrescente o nome lá, em ordem alfabética — o
+      <code>npm run build</code> roda <code>scripts/verificar-icones.mjs</code> e falha se faltar
+      algum (fora da lista, ele apareceria como texto).
+    </p>
+    <div class="sg__linha">
+      <mat-icon>pets</mat-icon>
+      <mat-icon>favorite</mat-icon>
+      <mat-icon>volunteer_activism</mat-icon>
+      <mat-icon>campaign</mat-icon>
+      <mat-icon>location_on</mat-icon>
+      <mat-icon>schedule</mat-icon>
+      <mat-icon>content_copy</mat-icon>
     </div>
   </section>
 
@@ -117,8 +212,16 @@
       <button mat-flat-button class="botao-perigo">
         <mat-icon>delete</mat-icon> Excluir
       </button>
+      <button mat-stroked-button class="botao-perigo-contorno">Excluir (contorno)</button>
+      <button mat-stroked-button class="botao-neutro">Cancelar</button>
       <button mat-raised-button color="primary" disabled>Desabilitado</button>
     </div>
+    <p class="sg__dica">
+      <code>.botao-perigo-contorno</code> (contorno vermelho, num <code>mat-stroked-button</code>):
+      excluir ao lado de Cancelar/Salvar na edição de uma ficha. <code>.botao-neutro</code>
+      (contorno barbante, texto escuro): o "Cancelar" dos diálogos, que não compete com a ação
+      principal.
+    </p>
     <p class="sg__dica">
       Ação destrutiva: o tema M3 ignora <code>color="warn"</code> — use a classe global
       <code>.botao-perigo</code> num <code>mat-flat-button</code> (regra em <code>_base.scss</code>,
@@ -126,9 +229,11 @@
     </p>
     <p class="sg__dica">
       Chamada principal (CTA): classe global <code>.botao-cta</code> num
-      <code>mat-flat-button</code> — framboesa (<code>--cor-secundaria</code>), 56px de altura e
-      texto maior. Reservada para a ação mais importante de uma página pública (hoje: "Quero
-      adotar" no hero da home); no máximo um por tela.
+      <code>mat-flat-button</code> — cor do CTA (<code>--cor-secundaria</code>), 52px de altura e
+      texto ExtraBold, como no Figma. Reservada para a ação mais importante de uma página pública
+      (hoje: "Quero adotar" no hero da home); no máximo um por tela. Todos os botões têm cantos de
+      12px (<code>--raio-md</code>) e o de contorno usa a cor de destaque (regra no
+      <code>html</code> em <code>_base.scss</code>).
     </p>
     <div class="sg__linha">
       <button mat-flat-button class="botao-cta">
@@ -170,10 +275,28 @@
         <app-status-animal-badge [status]="status" />
       }
     </div>
+    <p class="sg__dica">
+      <code>[ponto]="true"</code> — variante do site público (design do Figma, modal do animal):
+      pílula com um ponto na cor do status e o texto em tinta escura (passa 4,5:1; o texto colorido
+      da variante padrão não passa em todos os status).
+    </p>
+    <div class="sg__linha">
+      @for (status of statusAnimal; track status) {
+        <app-status-animal-badge [status]="status" [ponto]="true" />
+      }
+    </div>
     <p class="sg__dica">Status de adoção (resolve cor + rótulo)</p>
     <div class="sg__linha">
       @for (status of statusAdocao; track status) {
         <app-status-adocao-badge [status]="status" />
+      }
+    </div>
+    <p class="sg__dica">
+      Status de adoção com <code>[ponto]="true"</code> (listas do painel no modelo do Figma).
+    </p>
+    <div class="sg__linha">
+      @for (status of statusAdocao; track status) {
+        <app-status-adocao-badge [status]="status" [ponto]="true" />
       }
     </div>
     <p class="sg__dica">
@@ -189,6 +312,16 @@
       <app-selo cor="alerta">Alerta</app-selo>
       <app-selo cor="info">Info</app-selo>
     </div>
+    <p class="sg__dica">
+      Com <code>[ponto]="true"</code> (design do Figma): pílula com ponto na cor e texto escuro — situação
+      e prazos de vacina na ficha do animal.
+    </p>
+    <div class="sg__linha">
+      <app-selo cor="sucesso" [ponto]="true">Ativo</app-selo>
+      <app-selo cor="perigo" [ponto]="true">Atrasada</app-selo>
+      <app-selo cor="alerta" [ponto]="true">Próxima dose</app-selo>
+      <app-selo cor="neutro" [ponto]="true">Agendada</app-selo>
+    </div>
   </section>
 
   <!-- AVATAR -->
@@ -198,11 +331,14 @@
       Componente próprio <code>app-avatar-iniciais</code> — círculo com as iniciais (primeiro +
       último nome) para pessoas sem foto, como funcionários. <code>tamanho</code> em px (padrão 56)
       e <code>inativo</code> para o tom neutro de conta desativada. Usado na ficha do funcionário.
+      <code>[quadrado]="true"</code>: quadrado kraft com as iniciais na cor de destaque — o avatar
+      grande da etiqueta de "Meu perfil".
     </p>
     <div class="sg__linha">
       <app-avatar-iniciais nome="Maria da Silva" />
       <app-avatar-iniciais nome="João" [tamanho]="40" />
       <app-avatar-iniciais nome="Ana Paula Souza" [inativo]="true" />
+      <app-avatar-iniciais nome="Ana Souza" [tamanho]="88" [quadrado]="true" />
     </div>
   </section>
 
@@ -217,14 +353,16 @@
       em 480/800/1200/1600/2048px) e o <strong>navegador</strong> baixa a versão certa para a tela.
       Sempre informe <code>sizes</code>: a largura que a imagem ocupa. Sem ele o navegador assume a
       tela inteira e baixa uma versão grande demais para miniaturas. Foto sem escada (externa) usa só
-      o <code>src</code>; sem foto, usa <code>fotoPadrao</code>.
+      o <code>src</code>; sem foto, usa <code>fotoPadrao</code> — use sempre
+      <code>FOTO_SEM_IMAGEM</code> (<code>/sem-foto.svg</code>, do próprio site): imagem de outro
+      domínio é bloqueada pela CSP da produção.
     </p>
     <pre class="sg__codigo"><code>&lt;img [appFoto]="animal.fotoPrincipalUrl"
      [larguras]="animal.fotoPrincipalLarguras"
      sizes="(min-width: 1024px) 270px, (min-width: 480px) 50vw, calc(100vw - 32px)"
      alt="Foto do Thor" /&gt;</code></pre>
     <p class="sg__dica">
-      <code>sizes</code> em uso: carrossel da home <code>(min-width: 1120px) 1072px, …, 100vw</code>;
+      <code>sizes</code> em uso: foto do hero da home <code>(min-width: 1280px) 544px, …, 100vw</code>;
       card de <code>/adotar</code> acima; listas do admin <code>48px</code>; ficha do animal
       <code>96px</code>. Foto visível na abertura da página (a maior da tela) leva
       <code>fetchpriority="high"</code> e não leva <code>loading="lazy"</code>.
@@ -233,9 +371,9 @@
       <img
         class="sg__foto-exemplo"
         [appFoto]="null"
-        fotoPadrao="https://placehold.co/400x300/f7e4c1/b97d1f?text=fotoPadrao"
+        [fotoPadrao]="fotoSemImagem"
         sizes="200px"
-        alt="Exemplo sem foto: usa fotoPadrao"
+        alt="Exemplo sem foto: usa FOTO_SEM_IMAGEM"
       />
     </div>
   </section>
@@ -282,8 +420,8 @@
       <mat-radio-button value="c">Opção C</mat-radio-button>
     </mat-radio-group>
     <p class="sg__dica">
-      Para escolher <strong>uma</strong> entre poucas opções visíveis de uma vez (até ~6). Em uso: seletor
-      de paleta em Configurações → Aparência, onde cada radio vira um cartão com amostras de cor.
+      Para escolher <strong>uma</strong> entre poucas opções visíveis de uma vez (até ~6). Em uso: os
+      cartões de escolha <code>.opcoes-cartao</code> (novo status da adoção, perfil do funcionário).
     </p>
 
     <h3>Telefone (diretiva <code>appTelefone</code>)</h3>
@@ -373,13 +511,22 @@ telefone: ['', [Validators.required, telefoneValidator]]</code></pre>
         </mat-card-actions>
       </mat-card>
 
-      <app-animal-card [animal]="animalExemplo" />
+      <app-animal-card [animal]="animalExemplo" [numero]="1" />
+      <app-animal-card-esqueleto />
     </div>
 
     <p class="sg__dica">
       Card clicável (classe <code>.hover-elevar</code>, global em <code>_base.scss</code>): levanta +
-      aumenta a sombra no hover/foco. Use no elemento inteiro que funciona como link/botão — o
-      <code>app-animal-card</code> acima já usa (clique nele para abrir o modal de detalhes).
+      aumenta a sombra no hover/foco. Use no elemento inteiro que funciona como link/botão (não
+      junto com <code>.etiqueta</code>). O <code>app-animal-card</code> acima é o cartão do
+      <strong>mural</strong> (design "Home lúdica"): foto com cantos de 7px, número opcional
+      (<code>[numero]</code> → "01", em tons alternados), nome em Playfair, "idade · sexo · porte" na
+      cor de destaque, 2 linhas de descrição e "Conhecer (nome) →" no pé (o sinal de que abre o
+      detalhe); levanta no hover. Informe <code>[tamanhos]</code> (o <code>sizes</code> da foto)
+      conforme a grade — clique nele para abrir a modal de detalhes. Ao lado, o
+      <code>app-animal-card-esqueleto</code>: o mesmo formato em blocos kraft com brilho (parado
+      com <code>prefers-reduced-motion</code>), no lugar dos cartões enquanto a lista carrega — use
+      junto um <code>&lt;p class="sr-only" role="status"&gt;Carregando animais...&lt;/p&gt;</code>.
     </p>
     <div class="sg__grade-cards">
       <mat-card appearance="outlined" class="hover-elevar" tabindex="0" role="button">
@@ -408,7 +555,7 @@ telefone: ['', [Validators.required, telefoneValidator]]</code></pre>
       <code>.pagina</code> (largura máxima centralizada: padrão 1100px, <code>--larga</code> 1200,
       <code>--media</code> 720, <code>--estreita</code> 560) +
       <code>.pagina-cabecalho</code> (título/subtítulo + ação) e
-      <code>.instrucao-toque</code> (obrigatória em lista com linha clicável):
+      <code>.instrucao-toque</code> (opcional — as listas do painel não usam mais):
     </p>
     <div class="sg__exemplo">
       <header class="pagina-cabecalho">
@@ -494,6 +641,200 @@ telefone: ['', [Validators.required, telefoneValidator]]</code></pre>
         </div>
       </div>
     </mat-card>
+
+    <h3 class="sg__subtitulo">Padrões do design do Figma (listas redesenhadas do painel)</h3>
+    <p class="sg__dica">
+      <code>.campo</code> + <code>.campo__rotulo</code> — rótulo acima do campo, em negrito, com
+      <code>mat-form-field</code> sem <code>mat-label</code> (caixa de papel de 44px, cantos de 12px;
+      use <code>subscriptSizing="dynamic"</code> em filtros). <code>.campo--ativo</code> destaca um
+      filtro em uso. Usado nos filtros de "Animais cadastrados" e no formulário da modal do animal.
+    </p>
+    <div class="sg__exemplo sg__campos">
+      <div class="campo">
+        <label class="campo__rotulo" for="sg-campo-nome">Nome</label>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-icon matPrefix aria-hidden="true">search</mat-icon>
+          <input matInput id="sg-campo-nome" placeholder="Buscar por nome" />
+        </mat-form-field>
+      </div>
+      <div class="campo campo--ativo">
+        <span class="campo__rotulo" id="sg-campo-especie">Espécie (em uso)</span>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-select value="Gato" aria-labelledby="sg-campo-especie">
+            <mat-option value="Cachorro">Cachorro</mat-option>
+            <mat-option value="Gato">Gato</mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+    </div>
+
+    <p class="sg__dica">
+      <code>.lista-resumo</code> (filtros ativos + total), <code>.lista</code> (cartão) com
+      <code>table.lista-tabela</code> — cabeçalho kraft, ordenação por
+      <code>button.lista-ordenar</code> (<code>swap_vert</code> / seta, <code>--ativa</code> na cor de
+      destaque, <code>aria-sort</code> no <code>th</code>), linha clicável de 60px,
+      <code>.lista-tabela__linha--inativa</code> esmaecida e <code>.lista-tabela__seta</code> — e o
+      rodapé <code>app-paginacao</code> (substitui o <code>mat-paginator</code>). Estado vazio:
+      <code>.lista-vazia</code>. No celular, as listas trocam a tabela por cartões.
+    </p>
+    <p class="lista-resumo">
+      <span class="lista-resumo__filtros">Gato · Disponível</span>
+      <span class="lista-resumo__total">2 resultados</span>
+    </p>
+    <div class="lista sg__lista">
+      <table class="lista-tabela">
+        <thead>
+          <tr>
+            <th aria-sort="ascending">
+              <button type="button" class="lista-ordenar lista-ordenar--ativa">
+                Nome<mat-icon aria-hidden="true">arrow_upward</mat-icon>
+              </button>
+            </th>
+            <th>
+              <button type="button" class="lista-ordenar">
+                Status<mat-icon aria-hidden="true">swap_vert</mat-icon>
+              </button>
+            </th>
+            <th>Situação</th>
+            <th><span class="sr-only">Abrir</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Luna</strong></td>
+            <td><app-status-animal-badge [status]="statusAnimal[0]" [ponto]="true" /></td>
+            <td>Ativo</td>
+            <td><mat-icon class="lista-tabela__seta" aria-hidden="true">chevron_right</mat-icon></td>
+          </tr>
+          <tr class="lista-tabela__linha--inativa">
+            <td><strong>Bia</strong></td>
+            <td><app-status-animal-badge [status]="statusAnimal[3]" [ponto]="true" /></td>
+            <td><strong>Inativo</strong></td>
+            <td><mat-icon class="lista-tabela__seta" aria-hidden="true">chevron_right</mat-icon></td>
+          </tr>
+        </tbody>
+      </table>
+      <app-paginacao
+        class="sg__paginacao"
+        [pagina]="paginaExemplo()"
+        [tamanhoPagina]="tamanhoExemplo()"
+        [total]="24"
+        (mudou)="paginaExemplo.set($event.pagina); tamanhoExemplo.set($event.tamanhoPagina)"
+      />
+    </div>
+    <div class="lista sg__lista">
+      <div class="lista-vazia">
+        <span class="lista-vazia__icone" aria-hidden="true"><mat-icon>search_off</mat-icon></span>
+        <p>Nenhum animal encontrado com esses filtros.</p>
+        <button mat-stroked-button type="button">Limpar filtros</button>
+      </div>
+    </div>
+
+    <h3>Formulário</h3>
+    <p class="sg__dica">
+      Modelo do Figma "Cadastrar animal": <code>.formulario__cartao</code> com seções numeradas
+      (<code>.formulario__secao-titulo</code> + <code>.formulario__numero</code>), campos
+      <code>.campo</code> em <code>.formulario__campos</code> (1 → 2 colunas), obrigatório com
+      <code>.campo__obrigatorio</code>, Sim/Não em <code>.opcoes-caixa</code>, resumo
+      <code>.formulario__erros</code>, confirmação <code>.formulario__sucesso</code>, <code>.formulario__aviso</code> e
+      <code>.formulario__acoes</code>.
+    </p>
+    <div class="formulario__cartao sg__ficha-espaco">
+      <p class="formulario__erros"><mat-icon aria-hidden="true">error</mat-icon>Confira os 2 campos destacados</p>
+      <p class="formulario__sucesso"><mat-icon aria-hidden="true">check_circle</mat-icon>Dados salvos.</p>
+      <section class="formulario__secao">
+        <h4 class="formulario__secao-titulo"><span class="formulario__numero">1</span>Quem é o animal</h4>
+        <div class="formulario__campos">
+          <div class="campo">
+            <label class="campo__rotulo" for="sg-form-nome">Nome<span class="campo__obrigatorio">*</span></label>
+            <mat-form-field appearance="outline">
+              <input matInput id="sg-form-nome" placeholder="Nome do animal" />
+              <mat-hint>Dica embaixo do campo</mat-hint>
+            </mat-form-field>
+          </div>
+          <div class="campo">
+            <span class="campo__rotulo">Castrado</span>
+            <mat-radio-group class="opcoes-caixa" aria-label="Castrado" [value]="false">
+              <mat-radio-button [value]="true">Sim</mat-radio-button>
+              <mat-radio-button [value]="false">Não</mat-radio-button>
+            </mat-radio-group>
+          </div>
+        </div>
+      </section>
+      <p class="formulario__aviso">
+        <mat-icon aria-hidden="true">photo_camera</mat-icon>As fotos são adicionadas logo depois de salvar.
+      </p>
+      <div class="formulario__acoes">
+        <button mat-stroked-button class="botao-neutro" type="button">Cancelar</button>
+        <button mat-flat-button class="formulario__principal" type="button">Salvar</button>
+      </div>
+    </div>
+
+    <h3>Ficha</h3>
+    <p class="sg__dica">
+      Padrão da ficha do animal (Figma "Ficha do animal"): <code>.ficha-voltar</code> (link de volta),
+      <code>.ficha-abas</code> (abas próprias com <code>role="tablist"</code> — 2 por linha no celular,
+      em linha no desktop; <code>__aba--ativa</code> e <code>__alerta</code>),
+      <code>.ficha-painel</code> (cartão da aba com <code>__cabecalho</code>/<code>__titulo</code>/
+      <code>__subtitulo</code>/<code>__vazio</code>), <code>.ficha-registros</code> (linhas separadas
+      por traço com <code>__topo</code>/<code>__titulo</code>/<code>__dados</code>),
+      <code>.dado</code> (rótulo miúdo + valor), <code>.ficha-id</code> (etiqueta de identidade em
+      grade), <code>.ficha-aviso</code> (próximo passo: <code>--alerta</code>, <code>--sucesso</code>
+      ou kraft) e <code>.selos-cuidado</code> (pílulas kraft com ✓,
+      também na modal pública).
+    </p>
+    <p class="ficha-aviso ficha-aviso--alerta sg__ficha-espaco">
+      Aguardando análise da equipe — aprove para reservar a Amora.
+    </p>
+    <p class="ficha-aviso ficha-aviso--sucesso sg__ficha-espaco">
+      Reservado para Mariana — conclua quando a adoção acontecer.
+    </p>
+    <p class="ficha-aviso sg__ficha-espaco">Candidatura encerrada — a solicitação não foi aprovada.</p>
+    <a class="ficha-voltar sg__ficha-espaco" href="/styleguide">
+      <mat-icon aria-hidden="true">arrow_back</mat-icon>Animais cadastrados
+    </a>
+    <ul class="selos-cuidado sg__ficha-espaco" aria-label="Cuidados de saúde">
+      <li><mat-icon aria-hidden="true">check</mat-icon>Castrado</li>
+      <li><mat-icon aria-hidden="true">check</mat-icon>Vermifugado</li>
+    </ul>
+    <div class="ficha-abas sg__ficha-espaco" role="tablist" aria-label="Exemplo de abas">
+      <button type="button" role="tab" class="ficha-abas__aba ficha-abas__aba--ativa" aria-selected="true">
+        Resumo
+      </button>
+      <button type="button" role="tab" class="ficha-abas__aba" aria-selected="false" tabindex="-1">
+        Fotos (6)
+      </button>
+      <button type="button" role="tab" class="ficha-abas__aba" aria-selected="false" tabindex="-1">
+        Vacinas (3)<span class="ficha-abas__alerta"></span>
+      </button>
+      <button type="button" role="tab" class="ficha-abas__aba" aria-selected="false" tabindex="-1">
+        Candidaturas (2)
+      </button>
+    </div>
+    <div class="ficha-painel sg__ficha-espaco">
+      <div>
+        <h4 class="ficha-painel__titulo">Histórico de vacinas</h4>
+        <p class="ficha-painel__subtitulo">2 registros · 1 dose atrasada</p>
+      </div>
+      <ul class="ficha-registros">
+        <li>
+          <div class="ficha-registros__topo">
+            <h5 class="ficha-registros__titulo">V10</h5>
+            <app-selo cor="perigo" [ponto]="true">Atrasada</app-selo>
+          </div>
+          <dl class="ficha-registros__dados">
+            <div class="dado">
+              <dt class="dado__rotulo">Data de aplicação</dt>
+              <dd class="dado__valor">15/09/2026</dd>
+            </div>
+            <div class="dado">
+              <dt class="dado__rotulo">Próxima dose</dt>
+              <dd class="dado__valor">06/10/2026</dd>
+            </div>
+          </dl>
+        </li>
+      </ul>
+    </div>
   </section>
 
   <!-- TABELA -->
@@ -540,10 +881,37 @@ telefone: ['', [Validators.required, telefoneValidator]]</code></pre>
 
   <!-- DIÁLOGO DE CONFIRMAÇÃO -->
   <section class="sg__secao">
-    <h2>Diálogo de confirmação</h2>
+    <h2>Diálogos</h2>
     <p class="sg__dica">
-      Componente próprio <code>app-confirm-dialog</code> (o Material só fornece o container
-      <code>MatDialog</code>) para confirmar ações irreversíveis, como exclusões.
+      Padrão global <code>.dialogo</code> (design do Figma): cada diálogo chama
+      <code>dialogRef.addPanelClass('dialogo-painel')</code> e monta <code>.dialogo__topo</code>
+      (título em Fredoka + <code>.dialogo__fechar</code>), <code>mat-dialog-content.dialogo__corpo</code>
+      e <code>mat-dialog-actions.dialogo__acoes</code> (Cancelar <code>.botao-neutro</code> + ação
+      principal por último). 440px no desktop; no celular, quase tela cheia com as ações empilhadas e a
+      principal em cima. Peças do corpo: <code>.dialogo__destaque</code>,
+      <code>.dialogo__texto-suave</code>, <code>.dialogo__icone-alerta</code>,
+      <code>.dialogo__itens</code> (+ <code>.dialogo__item--destaque</code>),
+      <code>.dialogo__aviso-perigo</code>; formulário em <code>form.dialogo__form</code>.
+    </p>
+    <p class="sg__dica">
+      Escolha em cartões: <code>mat-radio-group.opcoes-cartao</code> com
+      <code>mat-radio-button.opcoes-cartao__opcao</code> (+ <code>--selecionada</code>),
+      <code>__titulo</code> e <code>__descricao</code> — ex.: novo status da adoção.
+    </p>
+    <mat-radio-group class="opcoes-cartao sg__opcoes" aria-label="Exemplo de escolha em cartões" [value]="'aprovar'">
+      <mat-radio-button class="opcoes-cartao__opcao opcoes-cartao__opcao--selecionada" value="aprovar">
+        <span class="opcoes-cartao__titulo">Aprovar</span>
+        <span class="opcoes-cartao__descricao">Reserva Amora para Mariana.</span>
+      </mat-radio-button>
+      <mat-radio-button class="opcoes-cartao__opcao" value="recusar">
+        <span class="opcoes-cartao__titulo">Recusar</span>
+        <span class="opcoes-cartao__descricao">Recusa esta candidatura sem reservar Amora.</span>
+      </mat-radio-button>
+    </mat-radio-group>
+    <p class="sg__dica">
+      Confirmação: componente próprio <code>app-confirm-dialog</code> para ações irreversíveis.
+      <code>perigoso</code> mostra o ícone de alerta e pinta a confirmação de vermelho;
+      <code>pergunta</code> põe uma linha em destaque antes da mensagem.
     </p>
     <p class="sg__dica">
       Com <code>itens</code> (ícone + texto) e <code>rodape</code>, o mesmo componente lista o que a
@@ -567,7 +935,9 @@ telefone: ['', [Validators.required, telefoneValidator]]</code></pre>
     <h2>Carrossel</h2>
     <p class="sg__dica">
       Componente próprio (o Material não tem carrossel): autoplay, setas,
-      indicadores e swipe.
+      indicadores e arrasto — com o dedo ou o mouse, a trilha acompanha o movimento; soltar depois
+      de 40px troca de slide, e o clique que fecha um arrasto não chega ao slide (o slide clicável
+      não abre sem querer).
     </p>
     <app-carrossel [intervalo]="4000" rotulo="Exemplo de carrossel">
       <ng-template appCarrosselSlide>
@@ -583,11 +953,25 @@ telefone: ['', [Validators.required, telefoneValidator]]</code></pre>
     <p class="sg__dica">
       <code>variante="destaque"</code> — carrossel de página inteira (hero da home): indicadores
       numa pílula sobre a imagem (canto inferior direito, deixando o esquerdo para a legenda do
-      slide) e setas maiores. O arredondamento é ajustável por <code>--carrossel-raio</code> (a home
-      usa <code>0</code> no celular, de borda a borda). O autoplay desliga sozinho para quem ativou
-      "reduzir movimento" no sistema.
+      slide; centralizada com <code>--carrossel-indicadores-esquerda: 0</code> e
+      <code>--carrossel-indicadores-direita: 0</code>, como na galeria da modal do animal). O
+      arredondamento é ajustável por <code>--carrossel-raio</code> (a home
+      usa <code>0</code>). <code>[setas]="false"</code> esconde as setas — o hero da home navega só
+      pelos indicadores, pelo swipe e pelo autoplay, como no Figma. Na variante destaque o carrossel
+      corta só na horizontal: o que sobra para baixo do slide (a etiqueta pendurada do hero) aparece.
+      O autoplay desliga sozinho para quem ativou "reduzir movimento" no sistema.
+      <code>[dicaArrastar]="true"</code> (hero da home e este exemplo): ao aparecer na tela, a trilha
+      dá uma "espiada" para o lado e volta, mostrando a borda do próximo slide — indicação leve de
+      que dá para arrastar. Uma vez só, e não acontece se a pessoa já mexeu no carrossel nem com
+      "reduzir movimento".
     </p>
-    <app-carrossel [intervalo]="0" variante="destaque" rotulo="Exemplo de carrossel destaque">
+    <app-carrossel
+      [intervalo]="0"
+      [setas]="false"
+      [dicaArrastar]="true"
+      variante="destaque"
+      rotulo="Exemplo de carrossel destaque"
+    >
       <ng-template appCarrosselSlide>
         <div class="sg__slide sg__slide--alto" style="background: var(--cor-sucesso)">Slide 1</div>
       </ng-template>
@@ -601,20 +985,22 @@ telefone: ['', [Validators.required, telefoneValidator]]</code></pre>
   <section class="sg__secao">
     <h2>Stat tile (KPI)</h2>
     <p class="sg__dica">
-      Componente próprio <code>app-stat-tile</code> — rótulo + valor em destaque + ícone, com
-      variantes de cor (mesmos tokens dos badges de status). Usado no dashboard administrativo.
+      Componente próprio <code>app-stat-tile</code> no desenho do Figma ("Dashboard"): etiqueta
+      lateral com ícone no alto, seta ↗ quando é link, número grande em Fredoka e o rótulo
+      embaixo. <code>cor="alerta"</code> pinta o fundo de pêssego (número no marrom de alerta).
       Passe <code>rota</code> para o tile inteiro virar um link — e, opcionalmente,
       <code>queryParams</code> para a lista de destino abrir já filtrada (é assim que os KPIs do
       dashboard abrem cada lista com o mesmo filtro que gerou o número). Se a chamada falhar,
       passe <code>[erro]="true"</code> — o tile mostra "—" e um aviso, nunca um <code>0</code>
-      falso.
+      falso. <code>[horizontalNoCelular]="true"</code>: abaixo de 600px vira uma faixa (o 3º
+      cartão do dashboard ocupa a linha inteira).
     </p>
     <div class="sg__grade-cards">
-      <app-stat-tile titulo="Animais disponíveis" [valor]="12" icone="pets" cor="secundaria" />
-      <app-stat-tile titulo="Adoções pendentes" [valor]="3" icone="volunteer_activism" cor="alerta" />
-      <app-stat-tile titulo="Vacinas registradas" [valor]="47" icone="vaccines" cor="info" />
-      <app-stat-tile titulo="Carregando..." [valor]="null" icone="badge" cor="primaria" />
-      <app-stat-tile titulo="Com erro" [valor]="null" [erro]="true" icone="badge" cor="primaria" />
+      <app-stat-tile titulo="Animais disponíveis" [valor]="12" icone="pets" rota="/styleguide" />
+      <app-stat-tile titulo="Adoções pendentes" [valor]="3" icone="schedule" cor="alerta" rota="/styleguide" />
+      <app-stat-tile titulo="Carregando..." [valor]="null" icone="group" />
+      <app-stat-tile titulo="Com erro" [valor]="null" [erro]="true" icone="group" />
+      <app-stat-tile titulo="Horizontal no celular" [valor]="5" icone="group" [horizontalNoCelular]="true" />
     </div>
   </section>
 

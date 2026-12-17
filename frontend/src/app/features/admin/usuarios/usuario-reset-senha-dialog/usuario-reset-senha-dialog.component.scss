@@ -1,23 +1,20 @@
-// Sem min-width: o diálogo abre com `min(420px, 92vw)` (ver UsuarioListaComponent)
-// e um mínimo fixo estouraria em celulares estreitos.
-.usuario-reset-senha-dialog__conteudo {
+// Moldura, título, corpo e ações vêm do padrão global `.dialogo`; campos de `.campo`
+// (`styles/_padroes.scss`). Aqui só o erro de confirmação.
+.usuario-reset-senha-dialog__campos {
   display: flex;
   flex-direction: column;
-  gap: var(--esp-2);
+  gap: var(--esp-4);
 }
 
-.usuario-reset-senha-dialog__conteudo mat-form-field {
-  width: 100%;
-}
-
-.usuario-reset-senha-dialog__resumo {
-  margin: 0 0 var(--esp-2);
-  color: var(--cor-texto-suave);
-  font-size: var(--texto-sm);
+// Senhas diferentes: contorno do campo de confirmação na cor de perigo.
+.usuario-reset-senha-dialog__campo--erro mat-form-field {
+  --mdc-outlined-text-field-outline-color: var(--cor-perigo);
+  --mdc-outlined-text-field-hover-outline-color: var(--cor-perigo);
+  --mdc-outlined-text-field-focus-outline-color: var(--cor-perigo);
 }
 
 .usuario-reset-senha-dialog__erro {
-  margin: 0;
   color: var(--cor-perigo);
-  font-size: var(--texto-sm);
+  font-size: 13px;
+  font-weight: 700;
 }

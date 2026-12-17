@@ -2,6 +2,13 @@ import { Directive, computed, input } from '@angular/core';
 import { srcsetFoto, urlMidia } from '@app/core/http/media-url.util';
 
 /**
+ * Imagem de "animal sem foto" (pata sobre o verde-claro do site), servida pelo próprio site
+ * (`public/sem-foto.svg`). **Não** use imagem de outro domínio (ex.: placehold.co) como padrão:
+ * a CSP da produção (`img-src 'self'` no `Caddyfile`) bloqueia e o animal ficaria sem imagem.
+ */
+export const FOTO_SEM_IMAGEM = '/sem-foto.svg';
+
+/**
  * Foto responsiva: aplica numa `<img>` comum e ela ganha `src` + `srcset` montados a partir da
  * URL e das larguras que a API devolve — o **navegador** escolhe a versão ideal pela largura que a
  * foto ocupa (`sizes`) × densidade da tela. Card pequeno baixa a de 480px; carrossel no celular a de

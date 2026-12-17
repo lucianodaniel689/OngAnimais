@@ -109,6 +109,13 @@ export class UsuarioFichaDialogComponent {
     const perfil = this.usuario().perfil;
     return perfil ? ROTULO_PERFIL_USUARIO[perfil] : '—';
   });
+  /** "Acesso administrativo" / "Acesso comum" — ou bloqueado, se a conta está inativa. */
+  readonly acessoAoPainel = computed(() => {
+    if (!this.usuario().ativo) {
+      return 'Bloqueado (não consegue entrar)';
+    }
+    return this.ehAdmin() ? 'Acesso administrativo' : 'Acesso comum';
+  });
 
   // Mesmas validações do backend (UsuarioUpdateDto). Perfil/ativo da própria conta ficam
   // desabilitados — `getRawValue()` ainda os envia com o valor atual.
@@ -120,6 +127,8 @@ export class UsuarioFichaDialogComponent {
   });
 
   constructor() {
+    // Moldura do padrão `.dialogo` (`styles/_padroes.scss`): 440px no desktop, quase tela cheia no celular.
+    this.dialogRef.addPanelClass('dialogo-painel');
     if (this.data.ehVoce) {
       this.form.controls.perfil.disable();
       this.form.controls.ativo.disable();
@@ -204,11 +213,12 @@ export class UsuarioFichaDialogComponent {
     const ref = this.dialog.open(ConfirmDialogComponent, {
       data: {
         titulo: 'Excluir funcionário',
-        mensagem: `Tem certeza que deseja excluir "${this.usuario().nome}"? Essa ação não pode ser desfeita.`,
+        pergunta: `Deseja excluir ${this.usuario().nome}?`,
+        mensagem: 'A pessoa perde o acesso ao painel. O que ela fez continua registrado na auditoria.',
+        rodape: 'Essa ação não pode ser desfeita.',
         textoConfirmar: 'Excluir',
         perigoso: true,
       } satisfies ConfirmDialogData,
-      width: 'min(400px, 92vw)',
     });
 
     ref.afterClosed().subscribe((confirmado) => {

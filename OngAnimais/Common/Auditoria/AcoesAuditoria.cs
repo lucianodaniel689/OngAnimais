@@ -39,6 +39,9 @@ namespace OngAnimais.Common.Auditoria
         /// <summary>Conta de funcionário criada.</summary>
         public const string FuncionarioCriado = "FuncionarioCriado";
 
+        /// <summary>Primeiro administrador criado na instalação (banco sem nenhum usuário).</summary>
+        public const string AdminInicialCriado = "AdminInicialCriado";
+
         /// <summary>Conta de funcionário atualizada (nome/email/perfil/situação).</summary>
         public const string FuncionarioAtualizado = "FuncionarioAtualizado";
 
@@ -55,12 +58,6 @@ namespace OngAnimais.Common.Auditoria
 
         /// <summary>Configurações da ONG alteradas pelo painel (detalhes lista os campos alterados).</summary>
         public const string ConfiguracaoAtualizada = "ConfiguracaoAtualizada";
-
-        /// <summary>Logo da ONG enviado ou trocado (favicon e ícone de atalho gerados a partir dele).</summary>
-        public const string LogoAtualizado = "LogoAtualizado";
-
-        /// <summary>Logo da ONG removido (site volta ao símbolo e favicon padrão).</summary>
-        public const string LogoRemovido = "LogoRemovido";
 
         // --- Segurança ---
 

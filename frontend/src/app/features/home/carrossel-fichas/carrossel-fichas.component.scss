@@ -1,0 +1,348 @@
+// Carrossel de fichas do hero: painel escuro com cantos de 32px (6:5; no celular 5:6, mais alto
+// para a ficha caber com o texto legível). A posição das fichas é medida em `cqi` (1cqi = 1% da
+// largura do painel), então o leque encolhe junto com o painel; os textos usam `clamp` para não
+// ficarem miúdos no celular.
+:host {
+  display: block;
+}
+
+.fichas {
+  --ficha-largura: 50cqi;
+  --ficha-afastamento: 30cqi; // distância do centro até as fichas de trás
+
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 6 / 5;
+  border-radius: 32px;
+  background-color: var(--cor-primaria-escura);
+  container-type: inline-size;
+  touch-action: pan-y; // o dedo ainda rola a página na vertical; na horizontal, arrasta as fichas
+}
+
+// Arrasto (dedo ou mouse): com o mouse não seleciona texto; durante o arrasto só a ficha do centro
+// segue o ponteiro, sem atraso, com uma leve inclinação (o componente escreve `translate`/`rotate`
+// direto no `style` dela — não numa variável do painel, que as outras fichas herdariam e fariam
+// recalcular a cada pixel) — as de trás ficam paradas. As fichas param de receber o ponteiro (sem hover nem mãozinha — vale o
+// cursor de "agarrando" do painel). Ao soltar, a transição volta e ela desliza até o lugar.
+.fichas--arrastavel {
+  user-select: none;
+}
+
+.fichas--arrastando {
+  cursor: grabbing;
+}
+
+.fichas--arrastando .ficha {
+  transition: none;
+  pointer-events: none;
+}
+
+// Os dois círculos do fundo (desenhos do Figma como máscara: a cor vem dos tokens — ≈ 10% e
+// 17% de claro misturado ao verde escuro).
+.fichas__circulo {
+  position: absolute;
+  top: 46%;
+  left: 50%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  mask: url('/home/circulo-verde.svg') center / 100% 100% no-repeat;
+}
+
+.fichas__circulo--verde {
+  width: 80cqi;
+  background-color: color-mix(in srgb, var(--cor-superficie) 10%, var(--cor-primaria-escura));
+}
+
+.fichas__circulo--suave {
+  width: 64cqi;
+  background-color: color-mix(in srgb, var(--cor-superficie) 17%, var(--cor-primaria-escura));
+  mask-image: url('/home/circulo-suave.svg');
+}
+
+// --- Fundo vivo (leve): os círculos "respiram" devagar, fora de compasso, e uma luz quente
+// passeia por trás das fichas. Só `transform`/`opacity` em camadas próprias — a placa de vídeo
+// anima sozinha, sem trabalho do processador a cada quadro (nada de animar máscara, filtro,
+// desfoque ou cor). Parado com `prefers-reduced-motion` e pausado com o painel fora da tela.
+.fichas::after {
+  content: '';
+  position: absolute;
+  z-index: 0; // acima dos círculos, abaixo das fichas (1 a 3)
+  top: 0;
+  left: 0;
+  width: 70cqi;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--cor-realce) 24%, transparent),
+    transparent
+  );
+  pointer-events: none;
+  transform: translate(-10cqi, -12cqi);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fichas__circulo {
+    will-change: transform;
+    animation: circulo-respira 9s ease-in-out infinite alternate;
+  }
+
+  .fichas__circulo--suave {
+    animation-duration: 7s;
+    animation-delay: -3.5s; // fora de compasso com o círculo de fora
+  }
+
+  .fichas::after {
+    will-change: transform, opacity;
+    animation: luz-passeia 22s ease-in-out infinite alternate;
+  }
+
+  // O componente põe a classe quando o painel sai da tela (IntersectionObserver).
+  .fichas--fora-da-tela .fichas__circulo,
+  .fichas--fora-da-tela::after {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes circulo-respira {
+  from {
+    transform: translate(-50%, -50%) scale(0.97);
+  }
+
+  to {
+    transform: translate(-50%, -50%) scale(1.04);
+  }
+}
+
+@keyframes luz-passeia {
+  0% {
+    opacity: 0.7;
+    transform: translate(-10cqi, -12cqi);
+  }
+
+  50% {
+    opacity: 1;
+    transform: translate(48cqi, 10cqi);
+  }
+
+  100% {
+    opacity: 0.8;
+    transform: translate(12cqi, 52cqi);
+  }
+}
+
+// --- Ficha (a do centro em tamanho real; as de trás são a mesma ficha reduzida) ------------
+.ficha {
+  position: absolute;
+  top: 46%;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: var(--ficha-largura);
+  padding: 14px 14px 16px;
+  border-radius: 18px;
+  background-color: var(--cor-superficie);
+  color: var(--cor-texto);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
+  transition:
+    transform 620ms cubic-bezier(0.22, 1, 0.36, 1),
+    translate 620ms cubic-bezier(0.22, 1, 0.36, 1),
+    rotate 620ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 460ms ease,
+    box-shadow var(--transicao-rapida);
+}
+
+// As três fichas à vista ficam numa camada própria da placa de vídeo o tempo todo: a troca e o
+// arrasto só movem a camada, sem redesenhar foto, texto e sombra a cada quadro (só três — uma
+// camada por ficha escondida gastaria memória à toa).
+.ficha--centro,
+.ficha--esquerda,
+.ficha--direita {
+  will-change: transform, translate, rotate, opacity;
+}
+
+// No arrasto, o componente põe `translate`/`rotate` no `style` desta ficha — eles compõem com o
+// `transform` da posição.
+.ficha--centro {
+  z-index: 3;
+  cursor: pointer;
+  transform: translate(-50%, -50%) rotate(-3deg);
+}
+
+.ficha--esquerda {
+  z-index: 2;
+  cursor: pointer;
+  transform: translate(-50%, -48%) translateX(calc(-1 * var(--ficha-afastamento))) rotate(-9deg)
+    scale(0.72);
+}
+
+.ficha--direita {
+  z-index: 2;
+  cursor: pointer;
+  transform: translate(-50%, -46%) translateX(var(--ficha-afastamento)) rotate(8deg) scale(0.72);
+}
+
+.ficha--escondido {
+  z-index: 1;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, -44%) scale(0.5);
+}
+
+// As de trás ficam um pouco apagadas, para o olho ir direto à do centro.
+.ficha--esquerda,
+.ficha--direita {
+  opacity: 0.9;
+}
+
+.ficha--centro:hover {
+  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.3);
+}
+
+.ficha--centro:focus-visible {
+  outline: 3px solid var(--cor-realce);
+  outline-offset: 6px;
+}
+
+.ficha__foto {
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  border-radius: 10px;
+  background-color: var(--cor-primaria-clara);
+}
+
+.ficha__foto img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 35%;
+}
+
+.ficha__texto {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+  padding: 0 2px;
+}
+
+.ficha__nome {
+  max-width: 100%;
+  overflow: hidden;
+  font-family: var(--fonte-serifa);
+  font-size: clamp(22px, 4.6cqi, 32px);
+  font-weight: 700;
+  line-height: 1.15;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.ficha__meta {
+  color: var(--cor-primaria);
+  font-size: clamp(13px, 2.1cqi, 15px);
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.ficha__cuidados li {
+  height: 26px;
+  font-size: 12px;
+}
+
+.ficha__acao {
+  margin-top: 2px;
+  color: var(--cor-link);
+  font-size: clamp(13px, 2.1cqi, 15px);
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.ficha__seta {
+  display: inline-block;
+  margin-left: 6px;
+  transition: transform var(--transicao-rapida);
+}
+
+.ficha--centro:hover .ficha__seta {
+  transform: translateX(3px);
+}
+
+// --- Contador + "Próximo →" no canto de baixo -----------------------------------------
+.fichas__controles {
+  position: absolute;
+  right: 22px;
+  bottom: 16px;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.fichas__contador {
+  color: var(--cor-texto-inverso);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1.3px;
+}
+
+.fichas__proximo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 14px;
+  border: none;
+  border-radius: 18px;
+  background-color: var(--cor-superficie);
+  color: var(--cor-texto);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.fichas__proximo:hover .fichas__seta {
+  transform: translateX(2px);
+}
+
+.fichas__seta {
+  transition: transform var(--transicao-rapida);
+}
+
+.fichas__proximo:focus-visible {
+  outline: 2px solid var(--cor-realce);
+  outline-offset: 3px;
+}
+
+// Celular: painel mais alto e ficha mais larga (o texto não encolhe abaixo do legível).
+@media (max-width: 599px) {
+  .fichas {
+    --ficha-largura: 68cqi;
+    --ficha-afastamento: 33cqi;
+
+    aspect-ratio: 5 / 6;
+  }
+
+  .fichas__circulo--verde {
+    width: 92cqi;
+  }
+
+  .fichas__circulo--suave {
+    width: 74cqi;
+  }
+
+  .ficha {
+    gap: 8px;
+    padding: 10px 10px 12px;
+    border-radius: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ficha {
+    transition: none;
+  }
+}

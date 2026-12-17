@@ -12,10 +12,10 @@
   (dragleave)="aoSairDaZona($event)"
   (drop)="aoSoltarArquivos($event)"
 >
-  <mat-icon class="upload-imagens__icone">add_photo_alternate</mat-icon>
+  <mat-icon class="upload-imagens__icone" aria-hidden="true">upload</mat-icon>
   <p class="upload-imagens__rotulo">{{ rotulo() }}</p>
   <p class="upload-imagens__dica">
-    {{ extensoesAceitas().join(', ') }} · até {{ tamanhoMaximoMb() }}MB por arquivo
+    {{ formatos() }} · até {{ tamanhoMaximoMb() }} MB por arquivo
   </p>
 
   <input

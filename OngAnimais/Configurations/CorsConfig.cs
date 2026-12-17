@@ -13,33 +13,30 @@ namespace OngAnimais.Configurations
 
         /// <summary>
         /// Registra a política de CORS. As origens permitidas vêm da seção
-        /// <c>Cors:AllowedOrigins</c> do appsettings. Se nenhuma origem for configurada,
-        /// libera qualquer origem (apenas para facilitar o desenvolvimento inicial).
+        /// <c>Cors:AllowedOrigins</c> do appsettings (entradas vazias são ignoradas).
+        /// Sem nenhuma origem configurada, **nenhuma** origem externa é liberada — o site
+        /// publicado atrás do Caddy chama a API pela mesma origem e não precisa de CORS.
+        /// (Antes, lista vazia liberava qualquer origem: um erro de configuração abria a API.)
         /// </summary>
         /// <param name="services">Coleção de serviços.</param>
         /// <param name="configuration">Configuração da aplicação.</param>
         /// <returns>Coleção de serviços.</returns>
         public static IServiceCollection AddCorsConfiguration(this IServiceCollection services, IConfiguration configuration)
         {
-            var origensPermitidas = configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
-                ?? Array.Empty<string>();
+            var origensPermitidas = (configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
+                    ?? Array.Empty<string>())
+                .Where(origem => !string.IsNullOrWhiteSpace(origem))
+                .Select(origem => origem.Trim().TrimEnd('/'))
+                .ToArray();
 
             services.AddCors(options =>
             {
                 options.AddPolicy(PolicyName, policy =>
                 {
-                    if (origensPermitidas.Length > 0)
-                    {
-                        policy.WithOrigins(origensPermitidas)
-                              .AllowAnyHeader()
-                              .AllowAnyMethod();
-                    }
-                    else
-                    {
-                        policy.AllowAnyOrigin()
-                              .AllowAnyHeader()
-                              .AllowAnyMethod();
-                    }
+                    // WithOrigins() sem origens = política que não libera ninguém (fail-closed).
+                    policy.WithOrigins(origensPermitidas)
+                          .AllowAnyHeader()
+                          .AllowAnyMethod();
                 });
             });
 

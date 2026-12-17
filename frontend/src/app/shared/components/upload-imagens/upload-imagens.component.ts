@@ -1,4 +1,13 @@
-import { ChangeDetectionStrategy, Component, ElementRef, input, output, signal, viewChild } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  ElementRef,
+  input,
+  output,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 
 /** Arquivo rejeitado na validação client-side, com o motivo para exibir ao usuário. */
@@ -53,6 +62,18 @@ export class UploadImagensComponent {
   readonly arrastando = signal(false);
 
   private readonly inputArquivo = viewChild.required<ElementRef<HTMLInputElement>>('inputArquivo');
+
+  /** "JPG, PNG, WEBP ou GIF" — extensões em maiúsculas, sem o ".jpeg" (mesmo formato do .jpg). */
+  readonly formatos = computed(() => {
+    const nomes = [
+      ...new Set(
+        this.extensoesAceitas()
+          .map((e) => e.replace('.', '').toUpperCase())
+          .map((e) => (e === 'JPEG' ? 'JPG' : e)),
+      ),
+    ];
+    return nomes.length > 1 ? `${nomes.slice(0, -1).join(', ')} ou ${nomes.at(-1)}` : (nomes[0] ?? '');
+  });
 
   get aceitaAtributo(): string {
     return this.extensoesAceitas().join(',');

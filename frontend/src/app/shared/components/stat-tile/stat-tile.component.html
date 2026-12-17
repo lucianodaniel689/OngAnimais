@@ -1,22 +1,28 @@
 <mat-card
   appearance="outlined"
-  class="stat-tile"
-  [class.hover-elevar]="rota()"
+  class="stat-tile etiqueta etiqueta--lateral"
   [routerLink]="rota()"
   [queryParams]="queryParams()"
   [attr.tabindex]="rota() ? 0 : null"
   [attr.role]="rota() ? 'link' : null"
 >
-  <mat-icon class="stat-tile__icone">{{ icone() }}</mat-icon>
+  <div class="stat-tile__topo">
+    <mat-icon class="stat-tile__icone" aria-hidden="true">{{ icone() }}</mat-icon>
+    @if (rota()) {
+      <mat-icon class="stat-tile__seta" aria-hidden="true">north_east</mat-icon>
+    }
+  </div>
   <div class="stat-tile__conteudo">
-    <span class="stat-tile__titulo">{{ titulo() }}</span>
     @if (erro()) {
       <span class="stat-tile__valor stat-tile__valor--erro" aria-hidden="true">—</span>
-      <span class="stat-tile__erro">Não foi possível carregar</span>
     } @else if (carregando()) {
-      <mat-progress-spinner mode="indeterminate" diameter="24" />
+      <mat-progress-spinner mode="indeterminate" diameter="28" />
     } @else {
       <span class="stat-tile__valor">{{ valor() }}</span>
+    }
+    <span class="stat-tile__titulo">{{ titulo() }}</span>
+    @if (erro()) {
+      <span class="stat-tile__erro">Não foi possível carregar</span>
     }
   </div>
 </mat-card>

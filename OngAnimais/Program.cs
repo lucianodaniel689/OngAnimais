@@ -46,6 +46,8 @@ builder.Services.AddControllers()
 
 builder.Services.AddSwaggerConfiguration();
 builder.Services.AddCorsConfiguration(builder.Configuration);
+// Atrás do Caddy/túnel (produção): IP real do visitante e esquema https vindos do proxy.
+builder.Services.AddProxyReversoConfiguration(builder.Configuration);
 builder.Services.AddRateLimitConfiguration(builder.Configuration);
 builder.Services.AddSeedConfiguration();
 builder.Services.AddArmazenamentoConfiguration(builder.Configuration);
@@ -69,9 +71,14 @@ builder.Services.AddScoped<ConfiguracaoModulo>();
 var app = builder.Build();
 
 // === Pipeline HTTP ===
+// Primeiro de tudo: o IP/esquema corrigidos valem para o rate limit, a auditoria e os logs.
+app.UseProxyReverso();
 app.UseMiddleware<ExceptionHandlingMiddleware>();
 app.UseSwaggerConfiguration();
-app.UseHttpsRedirection();
+// Atrás do proxy, o HTTPS termina nele (Caddy/Cloudflare) e a API só fala HTTP na rede
+// interna — redirecionar aqui não teria porta HTTPS para onde ir.
+if (!app.Configuration.ProxyReversoHabilitado())
+    app.UseHttpsRedirection();
 app.UseStaticFiles(new StaticFileOptions
 {
     // Fotos em /uploads têm nome GUID e nunca são sobrescritas (editar = arquivo novo), então
@@ -92,5 +99,8 @@ app.MapControllers();
 
 // Popula o banco com dados de exemplo (somente em Development e se habilitado).
 await app.UseDatabaseSeedAsync();
+
+// Primeiro administrador num banco vazio (produção) — só se AdminInicial estiver configurado.
+await app.UseAdminInicialAsync();
 
 app.Run();

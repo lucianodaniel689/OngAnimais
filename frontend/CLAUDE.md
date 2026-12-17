@@ -13,7 +13,7 @@ Código, textos e comentários em **português**.
 
 - **Angular 19** (standalone components, sem NgModules) + **TypeScript** (strict). `signal()` para estado local.
 - **Angular Material** (tema M3, paleta laranja primária / verde terciária) como biblioteca de UI.
-  Fontes Roboto + Material Icons no `index.html`. `provideAnimationsAsync()` no `app.config.ts`.
+  Fontes Bebas Neue/Playfair Display (site público), Fredoka (painel), Nunito Sans e Space Mono + ícones Material Symbols Outlined (só os usados — ver "Ícones") no `index.html`. `provideAnimationsAsync()` no `app.config.ts`.
 - **HttpClient** com **interceptors** funcionais (`provideHttpClient(withInterceptors([...]))`).
 - Roteamento com **lazy loading** por feature e **guards** funcionais (`CanActivateFn`).
 - **Reactive Forms** para formulários.
@@ -25,82 +25,209 @@ Código, textos e comentários em **português**.
 
 ### O que já existe
 
-- **Layout**: `app-header` (mat-toolbar + mat-menu responsivo) e `app-footer`.
-- **Home** (`/`, pública): o hero **é a vitrine** — `app-carrossel` grande, `variante="destaque"`,
-  com os primeiros animais disponíveis (não banners de marketing). Cada slide é a foto do animal
-  de ponta a ponta (quadrada e com teto de 62vh no celular, de borda a borda; ~68vh/até 680px no
-  desktop) com a **etiqueta de canil "pendurada"** nela (`.etiqueta`: nome em Fredoka, "Gato de
-  porte médio, 1 ano", "Conheça {nome}") — sem gradiente escurecendo a foto. O slide inteiro é
-  clicável (`(click)`/`(keydown)`) e abre o mesmo `AnimalDetalheDialogComponent` dos cards. Logo
-  abaixo, título + o CTA principal **"Quero adotar"** (`.botao-cta`, framboesa, largura toda no
-  celular e visível sem rolar; `routerLink` para `/adotar`) + "Hoje são N animais esperando por um
-  lar" + link de texto "Outras formas de ajudar". Fotos via `appFoto` com `srcset` (o celular baixa
-  ~800px, o desktop com escala alta ~2048 — ver "Imagens responsivas"); o carrossel só monta o slide
-  atual e os vizinhos. **Foto com pouca resolução** (ex.: acervo antigo 800×600): ao carregar, a home
-  compara a **maior largura disponível** (`fotoPrincipalLarguras`; `naturalWidth` só sem escada —
-  com `srcset` o arquivo baixado pode ser menor de propósito) com a largura exibida ×
-  `devicePixelRatio` e, se faltar resolução, o slide ganha
-  `.hero__slide--resolucao-baixa` — no desktop a foto aparece inteira (`contain`) sobre um fundo
-  desfocado dela mesma, em vez de esticada até borrar; no celular continua `cover`. Depois: "Como adotar" (3 passos), "Formas de ajudar" (adotar/apadrinhar/ser
-  voluntário/divulgar — "Adotar"/"Divulgue" usam `routerLink` para `/adotar`, os demais são
-  âncoras internas pra `#contato`, sem backend próprio) e contato/localização. Deliberadamente
-  **sem** grade de animais nem filtros na home — isso vive todo em `/adotar` (ver abaixo), pra não
-  competir por espaço com o resto do conteúdo institucional.
+- **Layout do site público (design do Figma "Home lúdica", dez/2026)**: `.container` global com
+  largura máxima `--largura-conteudo` (1280px) e margens laterais 24px (celular) / 40px (≥ 768) /
+  64px (≥ 1024).
+  - `app-header`: `<header>` nativo (não `mat-toolbar`), fixo no topo (`sticky`), fundo da página
+    **sem** linha embaixo, 72px de altura (82px ≥ 900). Marca (`app-logo-ong` 40px + nome em
+    **Playfair** 22 → 24px) à esquerda; no desktop (≥ 900) os **atalhos das seções da home**
+    ("Formas de ajudar" e "Visite a ONG" → `routerLink="/"` + `fragment`, computed `atalhos` — o
+    de contato só quando a ONG informou algum), o último numa **pílula** clara com "→"
+    (`.cabecalho__link--pilula`). **Sem** botão de menu no desktop (deslogado, no desktop não há link
+    para o login — a equipe digita `/login`; logado, o rodapé tem "Painel da equipe"); no celular, o botão **"Adotar"** sempre visível (`.cabecalho__adotar`, pílula de 44px
+    na cor do CTA → `/adotar` — a ação principal não fica só dentro do menu; se o nome da ONG não
+    couber numa linha ao lado dele, quebra em duas equilibradas, 20px — 17px abaixo de 360px —, com altura de linha 1,25: menos que isso corta o "g" da Playfair) + o botão de menu, cujo
+    `mat-menu` tem "Quero adotar", os atalhos e o
+    acesso da equipe (logado: nome, Painel, Meu perfil, Styleguide — só fora de produção —, Sair; deslogado: "Área da
+    equipe" → `/login`). O cabeçalho registra `ViewportScroller.setOffset` com a própria altura —
+    a rolagem até âncora do roteador (`anchorScrolling`) **ignora `scroll-margin`**, sem isso o
+    título da seção para atrás dele.
+  - `app-footer`: faixa na cor de destaque escura (`--cor-primaria-escura`) com o nome em Playfair,
+    "© {ano} {nome}" (+ "· Painel da equipe" → `/admin` só com funcionário logado — o link "Área
+    da equipe" para o `/login` saiu a pedido, dez/2026) e o botão-pílula de realce **"Voltar ao início ↑"** (rola ao topo — sem animação
+    com `prefers-reduced-motion` — e põe o foco na marca do cabeçalho). Empilhado no celular, nas
+    pontas ≥ 768.
+- **Home** (`/`, pública — design do Figma "Home lúdica", frame de 1280px; o design só tem o
+  desktop, no celular tudo empilha). Seções encostadas; títulos de seção em **cartaz** (Bebas Neue,
+  caixa alta) **sem** chamada nem subtítulo em cima (as chamadas "Para adoção"/"Como
+  contribuir"/"Visite a ONG", a numeração "01 / …" do design e a frase "Mesmo sem adotar…" saíram
+  a pedido); nomes e frases de destaque em
+  **serifa** (Playfair Display). Textos fixos no código — escolhidos um a um (dez/2026) para
+  manter o tom **sério e informativo**, sem frases de efeito ("Recompensa: uma amizade…", "Um
+  pouquinho seu…" e afins saíram): selo "✦ Animais para adoção", botão "Ver animais para adoção",
+  os fatos da faixa e "Conheça quem espera por um lar". Também fixos (dez/2026, quando a
+  configuração da página inicial saiu do painel): o título "Adote um amigo para a vida toda", o
+  subtítulo do hero e os 4 cards de "Formas de ajudar" (`TITULO_HERO`/`SUBTITULO_HERO`/
+  `FORMAS_DE_AJUDAR` no `home.component.ts`). Só o contato vem das Configurações.
+  - **Hero**: o carrossel é a **peça principal** — no desktop (≥ 1024) ocupa 60% da largura, à
+    direita (`grid-template-areas` "cabeca vitrine" / "convite vitrine"), e o cartaz + convite
+    ficam centrados na altura dele; no celular/tablet vem **logo depois do título** (título →
+    carrossel → convite; até 640px de largura no tablet). À esquerda: o selo de realce inclinado,
+    o título de cartaz (dividido em **duas linhas equilibradas** por `dividirTitulo`, a 2ª na cor
+    de destaque; o tamanho encolhe pela linha mais longa via `--titulo-letras`), "Hoje são N
+    animais esperando por um lar." (com 1: "Hoje há 1 animal…") + o subtítulo e o CTA
+    **"Ver animais para adoção ↓"** (`.botao-cta` em pílula → `fragment="mural"`; sem animais,
+    "Quero adotar" → `/adotar`).
+    **`app-carrossel-fichas`** (`features/home/carrossel-fichas/`, só da home): painel escuro de
+    cantos de 32px (6:5; 5:6 no celular) com dois círculos (`public/home/circulo-*.svg` como
+    máscara) e os animais como **fichas de adoção** de papel, sem cabeçalho escrito — foto 4:3
+    (`appFoto`), nome em Playfair, "idade · Sexo · Porte
+    x" na cor de destaque, cuidados de saúde (`.selos-cuidado`, só os positivos) e "Conhecer
+    {nome} →". A do centro inclinada −3°; a anterior à esquerda (−9°) e a próxima à direita (8°),
+    a 72% e um pouco apagadas; trocar anima `transform` em 620ms. Posições em `cqi` (o painel é
+    `container-type: inline-size`; `--ficha-largura` 50cqi, 68cqi no celular) e textos em `clamp`
+    (não ficam miúdos no celular). Autoplay de 4,2s (pausa com mouse/foco em cima; desliga com
+    `prefers-reduced-motion` e depois que a pessoa usa "Próximo", arrasta ou clica numa ficha
+    lateral), **arrasto com o dedo ou o mouse** (mesmo padrão do `app-carrossel`: **só a ficha da
+    frente** segue o ponteiro, inclinando um pouco — `--arrasto`/`--arrasto-giro` nas propriedades
+    `translate`/`rotate`, que compõem com o `transform` da posição; as de trás ficam paradas;
+    soltar depois de 40px troca — para a esquerda a próxima, para a direita a anterior; o clique
+    que fecha um arrasto não abre a modal; `touch-action: pan-y` deixa a página rolar na vertical),
+    contador "01 / 05" e botão "Próximo →". Clicar na ficha do centro abre o
+    `AnimalDetalheDialogComponent`. Monta só a atual, as vizinhas e a seguinte (`montados`).
+    **Desempenho (PC fraco):** o `pointermove` é ligado **fora do Angular** (`NgZone.runOutsideAngular`)
+    e o arrasto escreve `translate`/`rotate` **direto no `style` da ficha da frente** — não volte a
+    usar variável CSS no painel (as outras fichas herdam e recalculam a cada pixel) nem
+    `(pointermove)` no template (cada movimento do mouse, mesmo sem arrastar, reprocessava a
+    página). As três fichas à vista têm `will-change` (camada própria). Medido com a CPU 6× mais
+    lenta: mouse por cima de ~170 → ~25 ms de processamento; arrasto de ~350 → ~55 ms de estilo.
+    O `app-carrossel` segue o mesmo padrão (o arrasto escreve o `transform` da trilha).
+    **Fundo vivo** (leve): os dois círculos do painel "respiram" (escala 0,97 ↔ 1,04, 9s/7s fora
+    de compasso) e uma luz quente (`::after` do painel, gradiente radial de `--cor-realce`)
+    passeia devagar por trás das fichas (22s). Só `transform`/`opacity` — roda na placa de vídeo,
+    sem estilo/layout por quadro. Desliga com `prefers-reduced-motion` e pausa com o painel fora
+    da tela (`IntersectionObserver` põe `.fichas--fora-da-tela`, sem passar pelo Angular).
+    **Peso no arrasto** (só nas fichas): a ficha anda menos que o ponteiro (70% no começo, com
+    resistência até no máximo 40% da largura do painel) e vem um pouco atrás dele
+    (`requestAnimationFrame`, 30% do que falta por quadro; sem esse atraso com
+    `prefers-reduced-motion`) — constantes `PESO_*`. O limite de troca (40px) continua medido no
+    ponteiro, não na ficha.
+    (Substituiu o carrossel de selos postais do Figma — selo não tinha a ver com adoção.)
+  - **Rastro de patinhas** (`app-rastro-patas`, `features/home/rastro-patas/`, só da home): no
+    fundo, pegadas da pata do logo (`public/home/pata.svg` como máscara) bem apagadas (9–10% da cor
+    de destaque) nas **margens laterais**, em trechos que trocam de lado (esquerda no hero, direita
+    no mural, esquerda em "Formas de ajudar"; termina antes do contato) — cada uma **surge ao
+    entrar na tela** (`animation-timeline: view()`, só opacidade/escala: sem JavaScript na
+    rolagem). Sem suporte ou com `prefers-reduced-motion`, ficam paradas e visíveis. Fica atrás de
+    tudo (`z-index: -1` com a home em `isolation: isolate`) e some sob as seções de fundo próprio.
+    ⚠️ A camada usa `overflow: clip` — `hidden` viraria contêiner de rolagem e a `view()` pararia
+    de seguir a página. Posições em % da altura da home (`TRECHOS`/`PASSO`).
+  - **Faixa** na cor de realce com **fatos da ONG** em cartaz entre estrelas — "Adoção
+    gratuita", "Animais vacinados", "Castrados e vermifugados" (`frasesFaixa`, nessa ordem: 1 no
+    celular — por isso "Adoção gratuita" vem primeiro —, 2 ≥ 600, 3 ≥ 900). ⚠️ Só fatos que a ONG garante — se a política mudar, mude a faixa.
+  - **Mural** (`#mural`): título "Conheça quem espera por um lar" e, à direita, o botão de contorno
+    em pílula **"Ver todos →"** (`.mural__ver-todos`, `mat-stroked-button` de 44px — secundário,
+    o CTA cheio da página é o do hero; `aria-label` "Ver todos os N animais para adoção"; vai para
+    `/adotar`, só quando há mais animais que os 3 do mural); 3
+    `app-animal-card` (`[tamanhos]="tamanhosMural"`, sem o número sobre a foto) — 1 → 2 → 3 colunas.
+    Enquanto carrega, 3 `app-animal-card-esqueleto` (a seção só some se não houver animal).
+  - **Formas de ajudar** (`#ajudar`): **pílulas** de papel com marcador numerado (tons
+    alternados), título + descrição e a ação ("Quero ser voluntário ↗" — no celular só a seta); a
+    pílula inteira é o link (`rota` do site ou `ancora` da home). Não há "Como adotar" nem bloco
+    de doação/PIX na home (saíram com a aba "Página inicial" das Configurações).
+  - **Venha nos conhecer** (`#contato`, fundo `--cor-cartao-3`): cartões brancos (rótulo + valor)
+    numa grade `auto-fit`. Item com link (endereço, WhatsApp, email, Instagram) é um **cartão-link inteiro**
+    (alvo de toque grande) com a ação escrita no pé — "Abrir no WhatsApp ↗", "Enviar email ↗", "Ver
+    no Instagram ↗", "Ver no mapa ↗" (`ContatoItem.acao`, `.link-acao`) — e "(abre em nova aba)" `sr-only` nos
+    externos; hover/foco põe a borda na cor de destaque. O endereço abre a busca no Google Maps (`linkMapa`, `core/http/link-mapa.util.ts` — só um link, sem chave nem script do Google; a ficha da candidatura usa a mesma função); o horário segue só texto.
+  - Deliberadamente **sem** filtros na home — isso vive em `/adotar` (ver abaixo).
 - **Quero adotar** (`/adotar`, pública, `AnimaisDisponiveisComponent` em
-  `features/animais/animais-disponiveis/`): página dedicada com todos os animais disponíveis e
-  **filtros por espécie/porte/sexo** (client-side sobre a lista já carregada de
-  `animalListarDisponiveis` — cada grupo de chips só aparece quando há mais de um valor entre os
-  animais carregados). No celular os chips de cada grupo viram uma faixa horizontal com scroll
-  (`overflow-x: auto`, sem quebra de linha) em vez de quebrar e virar uma "nuvem" centralizada —
-  ver `.pagina-adotar__filtros` no SCSS do componente. Reaproveita `AnimalCardComponent` (mesmo
-  card clicável da home) e "Mostrar mais" incremental (`QUANTIDADE_INICIAL` = 12).
-- **Configurações da ONG (Fase 24)** — `ConfiguracaoOngService` (`core/config/`): nome, contato
-  (WhatsApp/Instagram/email/endereço/horário/textos), hero, passos de "Como adotar", formas de
-  ajudar e doação/PIX vêm da API (`GET /api/configuracao/publica`), **não** de constantes no código
-  (o antigo `ong.config.ts` foi removido). Carregado uma vez no `provideAppInitializer`
+  `features/animais/animais-disponiveis/` — design do Figma "Quero adotar · Desktop/Celular"):
+  link "← Voltar ao início" no topo (`.ficha-voltar` + `.alvo-toque` → `/`), título em cartaz (Bebas, caixa alta) + subtítulo "Todos os animais disponíveis para adoção na
+  {nome}." e a **contagem** ("9 animais esperando por um lar"; embaixo no
+  celular, à direita no desktop); **filtros por espécie/porte/sexo** em `app-filtro-pilulas`
+  entre duas linhas (client-side sobre a lista já carregada de `animalListarDisponiveis`; cada
+  grupo só oferece os valores presentes, na ordem do enum — Pequeno → Médio → Grande — e só
+  aparece quando há mais de um) — cada pílula com a **contagem** "Gato (4)" (`quantidade` +
+  `[quantidadeTodos]`), já combinada com os outros filtros ativos (a base de cada grupo é a lista
+  filtrada pelos outros dois — `baseEspecie`/`basePorte`/`baseSexo`); opção com 0 fica tracejada e
+  desabilitada; com filtro ativo, o **resumo** "N resultados · Gato · Porte
+  grande"; enquanto carrega, **8 cartões-esqueleto** (`app-animal-card-esqueleto`) no lugar da
+  grade + aviso `sr-only` `role="status"`; grade de `AnimalCardComponent` (1 → 2 → 3 → 4 colunas) e "Mostrar mais animais"
+  incremental (`QUANTIDADE_INICIAL` = 12). Estados vazios com mini etiqueta + ícone: **filtro
+  sem resultado** (lupa, "Limpar filtros" — um `<button>` com cara de `.link-acao`) e **lista
+  vazia** (coração em rosa, "Outras formas de ajudar ↗" para `/#ajudar`; os filtros não
+  aparecem — no Figma aparecem, mas filtrar uma lista vazia não ajuda).
+- **Card de animal (`AnimalCardComponent`)** — o cartão do **mural** (design "Home lúdica"), usado
+  na home e em `/adotar`: `div[role=button]` de papel com borda fina, foto 338:205 de cantos de 7px,
+  número opcional sobre a foto (`[numero]` → "01", fundo em tons alternados), nome em Playfair,
+  "idade · Sexo · Porte x" na cor de destaque, descrição de 2 linhas e **"Conhecer {nome} →"** no
+  pé (`aria-hidden` — o sinal visível de que o cartão abre o detalhe; mesma ação das fichas do
+  carrossel); levanta no hover. **Sem** selo de status (só aparece animal disponível).
+  **`app-animal-card-esqueleto`** (mesma pasta): o formato do cartão em blocos kraft com brilho
+  (parado com `prefers-reduced-motion`, `aria-hidden`) — no mural da home (3) e em `/adotar` (8)
+  enquanto a lista carrega. `[tamanhos]` = o `sizes` da
+  foto (o padrão serve para a grade de `/adotar`). Abre a modal com `abrirDetalheAnimal`.
+- **Configurações da ONG (Fase 24)** — `ConfiguracaoOngService` (`core/config/`): nome e contato
+  (WhatsApp/Instagram/email/endereço/horário/textos) vêm da API (`GET /api/configuracao/publica`),
+  **não** de constantes no código (o antigo `ong.config.ts` foi removido). Carregado uma vez no `provideAppInitializer`
   (`app.config.ts`, tempo limite de 3s, nunca falha) e exposto como signal (`configuracao()`,
   `nomeOng()`, `whatsappFormatado()`, `instagram()`, `linkWhatsapp(msg)` — `null` sem WhatsApp, o
   botão some). Se a API falhar, fica um padrão **sem contato nenhum** (melhor esconder do que mostrar
   número de exemplo). O título das abas é montado pela `TituloOngStrategy` ("{nome} — {página}"):
   as rotas declaram só a página (`title: 'Quero adotar'`) — **não** volte a pôr o nome fixo nelas.
-  Na home, item de contato vazio some, a seção de contato some se não houver nada, "Formas de
-  ajudar" mostra só cards ativos + o bloco **"Doe"** (`#doacao`, chave PIX com botão copiar via
-  `Clipboard` do CDK) quando há chave PIX, e as grades de passos/cards ajustam as colunas pela
-  quantidade (`--passos-colunas`/`--formas-colunas`).
+  Na home, item de contato vazio some e a seção de contato some se não houver nada.
   **Tela de edição: `/admin/configuracoes`** (`ConfiguracoesComponent`, `adminGuard`, item
-  "Configurações" no sidenav só para Admin) — abas "Identidade" (nome e contato), "Página inicial"
-  e "Aparência"; listas editáveis de passos (1–6) e cards (até 8, com "Mostrar no site", mover e
-  remover), ícone e destino do link por `mat-select` (listas fixas `ICONES`/`DESTINOS` + valores já
-  salvos fora delas), barra de Salvar fixa no rodapé. No celular as abas encolhem o padding para as 3
-  caberem sem rolagem. ⚠️ O `PUT` substitui a configuração **inteira**: os campos
+  "Configurações" no sidenav só para Admin; design do Figma "Configurações · Identidade") — um
+  `.formulario__cartao` com as seções numeradas "Identidade" (nome) e "Contato" (Instagram com o
+  prefixo "@" fixo — o valor fica sem "@"), campos `.campo`, sem abas. (As abas "Página inicial"
+  e "Aparência" — logo, paleta, textos da home — foram **removidas** em dez/2026.) **Barra fixa no rodapé** (de borda a borda da área de trabalho)
+  com o estado — "Alterações não salvas" / "Salvando..." (campos travados em kraft) / "Todas as
+  alterações salvas" (Salvar desabilitado em kraft) — e, acima do cartão, "Confira os N campos
+  destacados" ou a faixa verde "Configurações salvas." (some na próxima alteração). Sem "Desfazer" (saiu
+  com o design). ⚠️ O `PUT` substitui a configuração **inteira**: os campos
   sem tela ainda (espécies, regras de adoção, módulos) são reenviados como vieram do `GET`
   (`montarDto`) — ao criar a tela de um deles, mova-o do bloco "reenviados" para o form. WhatsApp
   usa a máscara `appTelefone` e é enviado só com dígitos (sem "+" e com 10–11 dígitos → acrescenta o DDI
   55). Ao salvar, `ConfiguracaoOngService.aplicar()` atualiza o site sem recarregar.
-  **Aparência:** (1) **Logo** — `app-upload-imagens` de um arquivo → `configuracaoAtualizarLogo`
-  (grava **na hora**, fora do Salvar e sem repreencher o form — não perde edição pendente);
-  "Remover logo" com `ConfirmDialogComponent`. O backend gera o favicon (PNG 64) e o ícone de atalho
-  (PNG 180); o `ConfiguracaoOngService` troca os `<link rel="icon">`/`apple-touch-icon` sozinho
-  (sem logo, volta ao `favicon.ico`). A tela mostra o logo como no cabeçalho + uma imitação da aba
-  do navegador com o favicon. (2) **Paleta** — `mat-radio-group` com um cartão por paleta
-  (amostras). **Prévia ao vivo:** escolher já pinta o site inteiro (`previsualizarPaleta`); sair
-  da tela sem salvar volta à paleta salva (`encerrarPrevisualizacao` no `DestroyRef`).
-- **Paletas de cores (`core/config/paletas.ts`)**: 5 paletas prontas (`PaletaCores` — Kraft é a
-  original e **não sobrescreve nada**). `aplicarPaleta()` grava no `<html>` (estilo inline, vence o
-  `:root`) os tokens `--cor-*` da paleta **e** as variáveis do Material (`--mat-sys-primary`,
-  `--mat-sys-surface*`, `--mat-sys-tertiary`...) apontadas para esses tokens — sem isso botões,
-  campos, abas e checkboxes ficariam laranja; também troca o `<meta name="theme-color">`. Por isso
-  **nunca** use hex fixo em componente: só `var(--cor-*)` acompanha a troca de paleta. Contraste
-  conferido (regras no topo do arquivo) — ao criar/ajustar paleta, confira de novo. ⚠️ A Kraft
-  atual tem `--cor-primaria-escura` (#b97d1f) como texto com contraste 3,4:1 (abaixo de 4,5) —
-  problema anterior, não corrigido para não mudar a identidade sem decisão.
-- **Logo (`app-logo-ong`, `shared/components/logo-ong/`)**: logo enviado (via `appFoto`, `sizes`
-  fixo 160px) ou o símbolo 🐾; usado no cabeçalho (32px), painel (28px) e rodapé (20px).
+- **Cores**: uma paleta só — **Patas** (verde-floresta + amarelo sobre creme, do design "Home
+  lúdica"), com os valores direto no `_tokens.scss` (não há troca de paleta nem `paletas.ts`). O
+  verde de texto é `#267349`, não o `#2a7f50` do design: o do design não passava 4,5:1 sobre o
+  creme. Token extra **`--cor-realce`** (o amarelo `#ffd371` — faixa, selo do hero, rodapé).
+  **Nunca** use hex fixo em componente: só `var(--cor-*)`.
+- **Logo (`app-logo-ong`, `shared/components/logo-ong/`)**: o **selo** do design — círculo
+  `--cor-primaria-escura` com a pata do Figma (`public/home/pata.svg` como máscara) em
+  `--cor-realce`, sempre decorativo (`aria-hidden`, fica ao lado do nome); usado no cabeçalho do
+  site (40px), no painel e na modal (23px) e no login. Não há envio de logo. **Favicon** = o mesmo selo (`public/favicon.svg` +
+  `favicon.ico` 16/32/48 + `apple-touch-icon.png` 180px, ligados no `index.html`), com a pata
+  um pouco maior que no logo para ser legível em 16px — mudou a cor ou a pata do logo, gere os
+  três de novo.
+- **Modal do animal (design do Figma "Amora · Desktop/Celular")** — `AnimalDetalheDialogComponent`
+  envolvendo o `AnimalDetalheConteudoComponent` (o mesmo conteúdo da página `/animais/:id`).
+  **Abra sempre com `abrirDetalheAnimal(dialog, animalId)`** (home e `AnimalCardComponent`), não
+  com `dialog.open` direto: no celular (< 768px) ela abre em **tela inteira** (cabeçalho com a
+  marca da ONG + fechar), no desktop com **900px** (barra "Conheça {nome}" + fechar; o título vem
+  do `animalCarregado`). Cabeçalho fixo, só o corpo rola. Fundo (`backdropClass:
+  'detalhe-animal-fundo'`): véu escuro de 45% + **desfoque leve** (`backdrop-filter: blur(6px)`) da
+  página atrás. Componente com
+  `ViewEncapsulation.None` (o painel/fundo do overlay ficam fora do host) e todas as regras
+  prefixadas `.detalhe-animal`. Conteúdo: galeria (`app-carrossel` destaque, pontos centralizados;
+  quadrada de borda a borda no celular, 9:10 à esquerda no desktop) + **etiqueta**
+  (`.etiqueta--lateral`: nome em Playfair, selo de status `[ponto]="true"`, "Espécie · Sexo · Porte
+  x · idade", selos de saúde em pílula kraft com ✓, descrição, "Quero adotar" `.botao-cta` +
+  "Falar no WhatsApp" + o link **"Compartilhar no WhatsApp ↗"** (`linkCompartilhar`: `wa.me/?text=`
+  sem número, com "Conheça {nome}, para adoção na {ONG}: {url de /animais/:id}" — a pessoa escolhe o
+  contato; só para animal disponível; fica na etiqueta também no celular). **No celular (< 768px)** essas duas ações saem da etiqueta e vão para uma
+  **barra fixa no pé** (`.detalhe__barra`, `position: sticky` na área que rola — corpo da modal ou
+  a página; "Quero adotar" + "WhatsApp" lado a lado; some com o formulário aberto, enviado ou
+  animal indisponível; o corpo da modal perde o `padding-bottom` com `:has(.detalhe__barra)`).
+  No formulário, o Enter do teclado mostra "Próximo" (`enterkeyhint="next"`) e passa ao campo
+  seguinte (nome → email → telefone → observações) em vez de enviar pela metade; nas
+  Observações o Enter quebra linha. Estados: **formulário** abaixo da grade, separado por uma linha (2
+  colunas ≥ 600px; **rótulo acima do campo** — `<label for>` + `mat-form-field` sem `mat-label`,
+  caixa de papel de 48px com cantos de 12px; ações lado a lado no desktop, empilhadas com Enviar
+  em cima no celular; rola até ele ao abrir), **enviado** (dentro da etiqueta: check fino +
+  "Solicitação enviada!" em verde-musgo, mensagem e "Avisar também pelo WhatsApp") e
+  **indisponível** (relógio + aviso + link
+  "Conhecer outros animais ↗" para `/adotar`, que **fecha a modal** — `MatDialogRef` opcional;
+  o `MatDialog` só fecha sozinho no "voltar" do navegador). Margem lateral do celular por
+  `--detalhe-margem` (24px na modal; 0 na página, que já tem a do container).
 - **Página do animal (`/animais/:id`)**: antes do formulário, um botão **"Falar no WhatsApp"**
   (`ConfiguracaoOngService.linkWhatsapp()`, mensagem pré-preenchida com o nome do animal) — canal mais
-  direto pra quem prefere não preencher nada. O formulário "Quero adotar" tem os 3 campos que o
-  backend exige (`nome`/`email`/`telefone` — `AdocaoCreateDto` não aceita menos que isso) **+
-  observações opcional** (grava em `adocoes.observacoes`, coluna `TEXT` sem limite no backend;
+  direto pra quem prefere não preencher nada. O formulário "Quero adotar" tem os 4 campos que o
+  backend exige (`nome`/`email`/`telefone`/**`endereco`** — `AdocaoCreateDto` não aceita menos que
+  isso; endereço num campo só, "Rua, número, bairro e cidade", `autocomplete="street-address"`, e o
+  Enter do telefone leva a ele) **+ observações opcional** (largura toda na grade) (grava em `adocoes.observacoes`, coluna `TEXT` sem limite no backend;
   `Validators.maxLength(500)` no front é só UX, não reflete restrição da API). Ao salvar com sucesso
   (aparece pro admin em `/admin/adocoes`), aparece um segundo botão **"Avisar também pelo WhatsApp"**
   (`linkWhatsappPosEnvio`) com nome/telefone/observação que a pessoa acabou de digitar — reforça o
@@ -114,9 +241,15 @@ Código, textos e comentários em **português**.
   muda o preview de link no WhatsApp/Facebook — esses robôs não executam JavaScript, só leem as
   tags `og:*` estáticas do `index.html`. Corrigir isso de verdade exigiria Angular SSR (fora de
   escopo hoje).
-- **Styleguide** (`/styleguide`): catálogo vivo dos componentes (botões, chips, cards, form fields,
-  datepicker, loading, badges de status, carrossel, upload de imagens, stat tile, selo genérico, avatar de iniciais, foto responsiva `appFoto`, máscara de telefone, escolha única `mat-radio`, logo da ONG `app-logo-ong`) e dos tokens de
-  cor/tipografia (com as paletas da ONG).
+- **Styleguide** (`/styleguide`) — ⚠️ **nunca existe em produção**: a rota e o link do menu ficam
+  em `src/app/rotas-desenvolvimento.ts` (`ROTAS_DESENVOLVIMENTO`/`LINKS_DESENVOLVIMENTO`), que o
+  build de produção **troca** por `rotas-desenvolvimento.production.ts` (listas vazias —
+  `fileReplacements` do `angular.json`). Resultado: o código do styleguide nem entra no pacote
+  (conferido: nenhum arquivo do `dist` menciona "styleguide") e `/styleguide` cai na página 404
+  como qualquer URL desconhecida. **Nunca** importe o `StyleguideComponent` nem escreva
+  `"/styleguide"` fora desse arquivo — traria de volta à produção. Catálogo vivo dos componentes (botões, chips, cards, form fields,
+  datepicker, loading, badges de status, carrossel, upload de imagens, stat tile, selo genérico, avatar de iniciais, foto responsiva `appFoto`, máscara de telefone, escolha única `mat-radio`, logo da ONG `app-logo-ong`, filtro em pílulas `app-filtro-pilulas`, paginação `app-paginacao`, padrões `.campo`/`.lista`) e dos tokens de
+  cor/tipografia.
 - **Loading padrão**: `LoadingComponent` (`app-loading`) substitui qualquer bloco de
   `mat-progress-spinner` centralizado (listas, formulários carregando dados, seções públicas) —
   **não** é para o spinner pequeno dentro de um botão de submit (`diameter="20"` direto no botão,
@@ -124,47 +257,105 @@ Código, textos e comentários em **português**.
   `mat-progress-bar` fina fixa no topo durante qualquer troca de rota — cobre o delay do
   lazy-loading do chunk (inclusive nas trocas de aba dentro do `/admin`), antes mesmo do componente
   novo montar e mostrar seu próprio `app-loading` enquanto busca os dados.
-- **Dashboard** (`/admin`): KPIs (`StatTileComponent`, reutilizável — animais disponíveis, adoções
-  pendentes, **doses de vacina atrasadas** e **doses nos próximos 30 dias** (filtros
-  `proximaDoseAte`/`proximaDoseDe`, datas `"yyyy-MM-dd"`), funcionários ativos (**só para Admin**),
-  cada um clicável via `rota` + `queryParams` — **a lista de destino abre já com o mesmo filtro
-  que gerou o número** (as listas leem os query params via `ActivatedRoute.snapshot` ao iniciar:
-  `status`/`ativo` em animais, `status` em adoções, `ativo` em funcionários,
-  `proximaDoseDe`/`proximaDoseAte` em vacinas — nesse caso a ordenação padrão vira `proximaDose`
-  ascendente)) + prévia das solicitações de adoção pendentes (até 5, link "Ver
-  todas" para `/admin/adocoes?status=Pendente`) — uma `mat-table` com `.tabela-clicavel` igual às
-  listas: a linha inteira abre a ficha da candidatura (`/admin/adocoes/:id`, onde se altera o
-  status), com a instrução "Toque em…" no cabeçalho do card. Os contadores vêm de `totalItens` dos próprios `GET` paginados
-  (`tamanhoPagina: 1` quando só o número interessa) — **não existe endpoint de estatísticas
-  dedicado**, e não crie um só por conveniência do dashboard.
+- **Layout do painel (`AdminLayoutComponent`, design do Figma "Dashboard")**: menu lateral de
+  248px (marca, itens com ícone — o da página atual em rosa-claro, o mais
+  específico vence —, com **hierarquia**: os principais (Dashboard, Animais cadastrados,
+  Cadastrar animal, Adoções) sempre visíveis e os de uso eventual (`secundario: true` no
+  `itensMenu` — Funcionários, Auditoria, Configurações, Meu perfil) escondidos no grupo
+  recolhível **"Mais opções"** (separado por uma linha, itens menores em texto suave; começa
+  fechado e abre sozinho quando a página atual é dele) — e, no rodapé, nome · perfil (sem o rótulo "Conta conectada"), "Ver site ↗" e "Sair") e
+  barra do topo com o **caminho** "Área da equipe / {página}" (o `title` da rota mais interna —
+  por isso o título da rota do dashboard é "Dashboard") + a conta. No celular (≤ 768px,
+  `BREAKPOINT_MOBILE`) a barra mostra a marca + botão com borda que abre o menu como **gaveta**
+  (com botão de fechar; navegar fecha). Sem `mat-toolbar`/`mat-nav-list` — links e botões próprios.
+  ⚠️ O `mat-sidenav` arredonda o canto por padrão: `--mat-sidenav-container-shape: 0`.
+- **Dashboard** (`/admin`, design do Figma "Dashboard · Desktop/Celular"): "Olá, {primeiro
+  nome}!" em Fredoka + 3 KPIs `app-stat-tile` — animais disponíveis, adoções pendentes (em
+  **alerta**, fundo pêssego, só quando > 0) e funcionários ativos (**só para Admin**; no celular
+  ocupa a linha inteira e fica horizontal — `[horizontalNoCelular]`) — cada um clicável via
+  `rota` + `queryParams` — **a lista de destino abre já com o mesmo filtro que gerou o número**
+  (as listas leem os query params via `ActivatedRoute.snapshot` ao iniciar: `status`/`ativo` em
+  animais, `status` em adoções, `ativo` em funcionários). Abaixo, o cartão "Solicitações de
+  adoção pendentes" (até 5, "Ver todas ↗" para `/admin/adocoes?status=Pendente`): cada linha é um
+  **link** para a ficha da candidatura (`/admin/adocoes/:id`) com a foto do animal
+  (`fotoAnimalUrl` via `appFoto`, `sizes="48px"`), animal, adotante e "Solicitado em dd/MM/yyyy"
+  (embaixo no celular); sem pendências, ícone de caixa de entrada + "Nenhuma solicitação pendente
+  no momento.". Os contadores vêm de `totalItens` dos próprios `GET` paginados (`tamanhoPagina: 1`
+  quando só o número interessa) — **não existe endpoint de estatísticas dedicado**, e não crie um
+  só por conveniência do dashboard. (Os KPIs de vacina que existiam antes saíram do dashboard —
+  vacinas ficam na ficha do animal.)
+- **Animais cadastrados** (`/admin/animais`, `AnimalListaComponent`, design do Figma) — **a lista
+  modelo** para as demais do painel: título Fredoka + "+ Cadastrar animal" (`.botao-cta` 44px),
+  filtros com rótulo acima (`.campo`; Nome, Espécie, Status, Situação + "Limpar"; no celular, busca
+  + botão "Filtros (N)" que abre os seletores), resumo dos filtros ativos (`.lista-resumo`), tabela
+  `.lista-tabela` com linha clicável (foto redonda + nome — link — + selo "N candidaturas" que abre a
+  aba Candidaturas; status com ponto; inativo esmaecido) e **cartões no celular**; ordenação
+  server-side pelos cabeçalhos (padrão: `dataCadastro` decrescente — mais recentes primeiro) e
+  `app-paginacao`. Os query params do dashboard (`status`/`ativo`) pré-aplicam os filtros. Sem
+  `mat-table`/`matSort`/`mat-paginator` (tabela HTML + `OrdenacaoLista`).
+  **Seguem o mesmo modelo** (sem design próprio no Figma, só os padrões `.lista-*`/`.campo`):
+  **Solicitações de adoção** (filtro de status sempre visível — `.lista-filtros--simples`; animal
+  com foto → ficha do animal na aba Candidaturas; adotante + email → ficha da candidatura; selo
+  `app-status-adocao-badge [ponto]`), **Funcionários** (avatar de iniciais; a linha/cartão abre a
+  ficha em **modal**, o nome é um botão; "(você)" na própria conta) e **Auditoria** (só leitura —
+  `.lista-tabela--leitura` e cartões `div` sem clique; filtros de categoria e período "De/Até" com
+  datepicker dentro de `.campo`). As quatro ordenam pelos cabeçalhos com `OrdenacaoLista` (datas:
+  mais recentes primeiro).
 - **Ficha do animal** (`AnimalFichaComponent`): **o lugar único do animal no admin** — leitura,
   cadastro e edição no mesmo componente (não existe mais `AnimalFormComponent` nem a rota
   `animais/:id/editar`):
-  - `/admin/animais/:id` — leitura: cabeçalho de identidade sempre visível (foto principal, nome,
-    status, espécie·sexo·porte, idade, selos de saúde, botões Editar e Página pública; classe
-    `.etiqueta`) + **abas** (`MatTabsModule`, primeiro uso no app): Resumo (descrição + metadados),
-    Fotos (reutiliza `AnimalFotosComponent`), Vacinas (carteira via `GET /api/vacina/animal/{id}`,
-    dose vencida em `--cor-perigo` e nos próximos 30 dias em `--cor-alerta`, botão "Registrar
-    vacina" que abre `/admin/vacinas/nova?animalId=X` já com o animal selecionado) e Candidaturas
-    (`GET /api/adocao?animalId=X`, reutiliza o `AdocaoStatusDialogComponent` — mudar status
-    recarrega a ficha inteira, pois aprovar/concluir também muda o status do animal; botão
-    "Registrar candidatura" abre `/admin/adocoes/nova?animalId=X&origem=ficha`, visível só para
-    animal `Disponivel`). Links que saem da ficha levam `?origem=ficha` e os forms voltam para a
+  - `/admin/animais/:id` — leitura (design do Figma "Ficha do animal"): link "← Animais
+    cadastrados" (`.ficha-voltar`) + **etiqueta de identidade** sempre visível (`.etiqueta
+    --lateral`, grade com áreas: foto 144px, nome em Fredoka 48px + selo de status com ponto +
+    "Inativo", "Espécie · Sexo · Porte x · idade", `.selos-cuidado` e as ações Editar/Página
+    pública numa coluna à direita; no celular foto de 88px ao lado do nome e o resto embaixo) +
+    **abas próprias** (`.ficha-abas`, `role="tablist"` com setas/Home/End — o `mat-tab-group` não
+    faz as 2 linhas do celular) com contagem no rótulo ("Fotos (6)", "Vacinas (3)" + pontinho
+    vermelho com dose atrasada) + o painel da aba (`.ficha-painel`): Resumo ("Sobre {nome}",
+    descrição, Cadastrado em/Situação), Fotos (`AnimalFotosComponent`: grade 2 → 3 colunas com a
+    pílula "★ Principal" e a dropzone embaixo; emite `fotosAlteradas` → a ficha atualiza a
+    contagem e a foto da etiqueta), Vacinas (carteira via `GET /api/vacina/animal/{id}` em
+    `.ficha-registros`: nome, Reaplicar/Editar, selo de prazo `app-selo [ponto]` — Atrasada /
+    Próxima dose (30 dias) / Agendada — e Data de aplicação/Veterinário/Próxima dose; "Registrar
+    vacina" abre `/admin/vacinas/nova?animalId=X`) e Candidaturas (`GET /api/adocao?animalId=X`:
+    adotante → ficha da candidatura, selo com ponto, Email/Telefone/Data e "Alterar status", que
+    reutiliza o `AdocaoStatusDialogComponent` — mudar status recarrega a ficha inteira, pois
+    aprovar/concluir também muda o status do animal; botão "Registrar candidatura" abre
+    `/admin/adocoes/nova?animalId=X&origem=ficha`, visível só para animal `Disponivel`). Links que saem da ficha levam `?origem=ficha` e os forms voltam para a
     ficha ao salvar/cancelar (ver Vacina abaixo). A aba ativa
     fica no query param `?aba=` (F5 e deep-link preservam; os links de adoção apontam para
     `?aba=candidaturas`).
   - **Edição in-place**: o botão "Editar" (ou chegar com `?editar=1`, usado pelo lápis da lista de
     animais) habilita os campos **no próprio layout da ficha** — nome/status/espécie/sexo/porte/
-    idade viram inputs no cabeçalho e descrição/castrado/vermifugado/ativo na aba Resumo (a ficha
-    pula para essa aba ao editar). As ações do cabeçalho viram Salvar/Cancelar/Excluir. Não há
-    tela de formulário separada para edição.
-  - `/admin/animais/novo` — criação: só o formulário (as abas precisam de um id existente), com o
-    botão "Cadastrar e adicionar fotos" — ao salvar segue para a ficha do animal novo já na aba
-    Fotos (`?aba=fotos`).
+    idade viram campos `.campo` (rótulo acima; o nome continua em Fredoka) nas mesmas áreas da
+    etiqueta e descrição + caixas "Sim/Não" de castrado/vermifugado/ativo na aba Resumo (a ficha
+    pula para essa aba ao editar). As ações viram Salvar/Cancelar/Excluir (Excluir com contorno
+    na cor de perigo). Não há tela de formulário separada para edição.
+  - `/admin/animais/novo` — criação (design do Figma "Cadastrar animal", **o modelo dos
+    formulários do painel**): só o formulário (as abas precisam de um id existente), no padrão
+    global `.formulario__*` — 3 seções numeradas (Quem é o animal / Saúde e situação / Descrição),
+    obrigatórios com `*`, Castrado/Vermifugado como Sim/Não (`.opcoes-caixa`, "Não" marcado — o
+    padrão do backend), resumo "Confira os N campos destacados" depois de tentar enviar e
+    "Cadastrar e adicionar fotos" — ao salvar segue para a ficha do animal novo já na aba
+    Fotos (`?aba=fotos`). Enquanto salva, o form fica desabilitado (campos em kraft) com "Salvando
+    cadastro. Aguarde para continuar." e "Salvando...".
   - O nome do animal nas listas do admin (animais, adoções, prévia do dashboard) linka para a ficha.
   ⚠️ A rota `animais/:id` precisa vir **depois** de `animais/novo` no `app.routes.ts` (`:id`
   também casaria com "novo"). ⚠️ O alias `@if (expr; as x)` **não** funciona em `@else if` no
   Angular 19 — use um `@if` aninhado dentro do `@else` (foi preciso na ficha).
+- **Ficha da candidatura** (`/admin/adocoes/:id`, `AdocaoFichaComponent`, design do Figma "Ficha
+  da candidatura"): link de volta ("Solicitações de adoção" ou "Ficha de {animal}" com
+  `?origem=ficha`), etiqueta `.ficha-id` (foto do animal 128px, "Candidatura de {adotante}" em
+  Fredoka, selo com ponto, "para {animal} · Solicitado em …"; ações "Alterar status" — principal em
+  Pendente/Aprovada, contorno em Concluída, **some** em Recusada/Cancelada, que são finais
+  (`TRANSICOES_PERMITIDAS`, exportado do `AdocaoStatusDialogComponent`) — e "Ver ficha do animal
+  ↗"), aviso de **próximo passo** (`.ficha-aviso`: pêssego "Aguardando análise…", musgo
+  "Reservado para {nome}…", kraft concluída/recusada/cancelada; devolução em pêssego) e abas
+  `.ficha-abas` Candidatura (mensagem do adotante, Solicitado/Concluído em, Status) e Adotante (N)
+  (Email + "Enviar email" `mailto:`, Telefone + "Falar no WhatsApp" `wa.me` — sem DDI assume 55 —,
+  Endereço + "Ver no mapa" (busca no Google Maps; "Não informado" nas candidaturas antigas),
+  aviso "Já devolveu N animais" e o histórico de candidaturas com miniatura, selo, "Esta
+  candidatura" e "Devolução"; as outras candidaturas linkam para a ficha delas).
 - **Fotos de animal**: `AnimalFotosComponent` gerencia a galeria — upload múltiplo (via
   `UploadImagensComponent`, componente reutilizável de dropzone), marcar principal, excluir.
   Embutido na aba Fotos da ficha do animal (único lugar). Ver seção "Foto" abaixo.
@@ -177,10 +368,20 @@ Código, textos e comentários em **português**.
   aplicação). **Retorno por origem**: todo link de vacina/candidatura saindo da ficha leva
   `?origem=ficha` — salvar/excluir/cancelar volta para a ficha do animal (aba certa) em vez da
   lista; sem o param, o form volta para a lista como sempre (`linkVoltar()`/`queryParamsVoltar()`
-  nos forms de vacina e adoção). Primeiro uso de `MatDatepickerModule` no app
-  (`dataAplicacao`/`proximaDose`) — precisa de `provideNativeDateAdapter()` em `app.config.ts`
-  (já configurado). O animal só é selecionável na criação — `VacinaUpdateDto` não tem `animalId`,
-  então o campo fica desabilitado na edição.
+  nos forms de vacina e adoção). **Visual:** modelo `.formulario__*` (sem design próprio no
+  Figma) — link de volta "Ficha de {animal}" (ou "Animais cadastrados"), seções Vacina / Datas /
+  Observações, resumo "Confira os N campos destacados", campos travados com "Salvando..." e, na
+  edição, "Excluir" com contorno de perigo (à esquerda no desktop, por último no celular; diálogo com
+  `pergunta`/`rodape`). A próxima dose não pode ser antes da aplicação (validador compartilhado
+  `naoAntesDoCampo` em `core/forms/validadores.ts` — só no front; o backend não tem essa regra).
+  O animal só é selecionável na criação — `VacinaUpdateDto` não tem `animalId`, então o campo fica
+  desabilitado na edição (com a dica "O animal não muda na edição."; depois de um erro o form
+  volta habilitado mas o animal continua travado — `liberarForm`).
+  **Datepicker em pt-BR:** as rotas `/admin` e `/styleguide` usam `provideDataBr()`
+  (`core/forms/data-br.adapter.ts`) no lugar do `provideNativeDateAdapter()` — o adapter nativo
+  seguia o `LOCALE_ID` (en-US): exibia "10/18/2026" e recusava "18/10/2026" digitado. Agora exibe
+  e lê "dd/mm/aaaa" (31/02 é recusado) e o calendário sai em português. Todo datepicker novo herda
+  isso — não volte a usar `provideNativeDateAdapter()`.
   ⚠️ O backend usa `DateOnly` para essas datas (coluna `DATE` no Postgres) — o form **não** pode
   mandar `Date.toISOString()` (inclui hora/fuso, o `DateOnly` rejeita com 400). `VacinaFormComponent`
   tem helpers privados `paraDataIso` (Date → `"yyyy-MM-dd"`) e `deDataIso` (`"yyyy-MM-dd"` → Date
@@ -190,6 +391,16 @@ Código, textos e comentários em **português**.
   `perfil` → `ehAdmin()`), `authInterceptor`, `errorInterceptor` (401 → logout + `/login`, **exceto** o 401 do próprio
   `/usuario/login` — senha errada não é sessão expirada), `authGuard` (logado?) e `adminGuard`
   (perfil Admin? — protege `/admin/usuarios/**` e `/admin/auditoria`).
+- **Login** (`/login`, `LoginComponent`, design do Figma "Login · Padrão/Erro/Carregando"):
+  etiqueta de canil de 420px (largura útil no celular) com a marca da ONG (o título "Área da equipe" ficou só para leitor de tela, `sr-only`), Email/Senha com rótulo acima (`.campo`, 50px), "Entrar" `.botao-cta` na largura toda e a
+  dica "Esqueceu a senha? Fale com um administrador da ONG." (não existe auto-cadastro nem "esqueci
+  a senha" — o reset é do Admin). Erro na faixa vermelho-clara (`--cor-perigo-escura` sobre
+  `--cor-perigo-bg`); enquanto entra, campos desabilitados e "Entrando..." com spinner. Embaixo,
+  "← Voltar para o site".
+- **Página 404** — visual do Figma "Página 404": etiqueta rosa inclinada (−5°) com "404" em
+  cartaz (Bebas; título "Página não encontrada" também), presa por um barbante ondulado (`public/etiqueta/barbante-ondulado.svg` como máscara),
+  "Ver animais para adoção" (principal) e "Ir para o início". **Não** pode mencionar login nem
+  área restrita (ver abaixo).
 - **Página 404 (`NaoEncontradoComponent`, `features/nao-encontrado/`)**: rota `**` (URL
   desconhecida) **e** destino dos guards quando falta acesso — por segurança, quem não tem acesso
   vê "Página não encontrada" em vez de "sem acesso", sem saber que a área existe. Os guards usam
@@ -217,37 +428,50 @@ telas pequenas antes de ganhar variantes de desktop.
 
 ### Paleta (`_tokens.scss`)
 
+Os valores do `_tokens.scss` são a paleta **Patas** do design do Figma "Home lúdica" (dez/2026):
+verde-floresta + amarelo sobre creme. É a única do site — não há troca de paleta.
+
 | Token | Hex | Papel |
 |---|---|---|
-| `--cor-primaria` | `#e2a33b` | mostarda-selo — cor de carimbo/selo, ação primária |
-| `--cor-secundaria` | `#c1425a` | framboesa-carimbo — usar com **moderação** (CTA de destaque, "adotado") |
+| `--cor-primaria` | `#267349` | destaque (links, ícones, estados ativos) — 5,1:1 sobre o creme |
+| `--cor-primaria-escura` | `#20503a` | fundo do botão do Material (texto claro 9,2:1); rodapé do site |
+| `--cor-primaria-clara` | `#dce9d9` | item ativo do menu, áreas de destaque |
+| `--cor-secundaria` | `#20503a` | CTA principal |
+| `--cor-realce` | `#ffd371` | amarelo: faixa de fatos, selo do hero, "Voltar ao início" (texto 10:1) |
 | `--cor-sucesso` | `#5b7a4f` | musgo — disponibilidade/sucesso |
-| `--cor-fundo` | `#faf1e4` | marfim-kraft — fundo da página |
-| `--cor-superficie` | `#fffcf6` | papel — fundo de cards |
-| `--cor-borda` | `#d6c4a0` | barbante — bordas e divisores |
-| `--cor-texto` | `#2a2018` | tinta-carvão — não preto puro |
+| `--cor-fundo` | `#f7f0de` | creme — fundo da página |
+| `--cor-superficie` | `#fffcf1` | papel — fundo de cards |
+| `--cor-superficie-alt` | `#eee5cc` | kraft — seções alternadas |
+| `--cor-borda` | `#e5dcc4` | bordas e divisores |
+| `--cor-texto` | `#182e22` | texto — não preto puro |
+| `--cor-texto-suave` | `#4d5f53` | ≥ 5,4:1 em todos os fundos |
 
 Cada cor tem variantes `-escura`/`-clara` já existentes nos tokens; estados (`--cor-alerta`,
 `--cor-perigo`, `--cor-info`) seguem a mesma lógica de nomes. **Nunca** hard-code hex em componentes
 — sempre `var(--cor-*)`; se faltar um tom, adicione o token em `_tokens.scss` primeiro.
 
-O tema do Angular Material (`styles.scss`, `mat.theme(...)`) usa `mat.$orange-palette` (família da
-mostarda) como `primary` e `mat.$rose-palette` (família da framboesa) como `tertiary` — são paletas
-tonais M3 predefinidas, então os componentes Material não batem pixel-a-pixel com os hex acima, só
-a família de cor. Isso é uma limitação aceita do `mat.theme()` simplificado (não gera um tema M3
-custom a partir de uma cor semente); se algum dia for preciso bater exato, trocar para
-`mat.m3-theme(...)` com paleta gerada a partir de `#e2a33b`.
+O tema do Angular Material (`styles.scss`): o `mat.theme(...)` gera as variáveis `--mat-sys-*`
+(base `mat.$rose-palette`) e, num bloco `html` **logo depois**, essas variáveis são reapontadas
+para os tokens (`--mat-sys-primary: var(--cor-primaria-escura)`, superfícies → `--cor-superficie*`,
+etc.). Resultado: botões, campos, abas e checkboxes batem exatamente com o design — mudar um
+token muda o Material junto. O primário usa o tom **escuro** porque é fundo de botão com texto
+claro.
+⚠️ As sobrescritas ficam num bloco **separado** do `@include mat.theme`: dentro do mesmo bloco, o
+Sass dispara o aviso de depreciação "mixed-decls" (430 avisos no build).
 
-### Tipografia (3 papéis, carregados no `index.html` via Google Fonts)
+### Tipografia (carregada no `index.html` via Google Fonts)
 
-- **`--fonte-display` (Fredoka):** só em H1 de hero e números grandes de destaque (stat-tile, selo
-  do hero). Usar **com moderação** — nunca em texto corrido ou telas densas do `/admin`.
-- **`--fonte-base` / `--fonte-titulo` (Karla):** fonte de trabalho do resto do site — parágrafos e
-  `h1`-`h6` padrão (`_base.scss`), inclusive no `/admin`. Substituiu Roboto/Segoe UI.
-- **`--fonte-mono` (Space Mono):** dado "carimbado" pontual — hoje só o badge de idade no
-  `app-animal-card` (`.animal-card__idade`) e números de KPI (`app-stat-tile`). **Não** usar em
-  texto corrido (nome, descrição, "espécie · porte") nem em blocos maiores — é um destaque curto,
-  não uma fonte de leitura.
+- **`--fonte-cartaz` (Bebas Neue, sempre em caixa alta):** só no **site público** — título do
+  hero, títulos de seção e de página (`/adotar`, 404) e faixa de fatos.
+- **`--fonte-serifa` (Playfair Display 700):** só no **site público** — marca no cabeçalho/rodapé,
+  nome do animal (card, ficha do carrossel, modal, página).
+- **`--fonte-display` (Fredoka):** fica para o **painel** — números grandes (stat-tile), títulos
+  das fichas e do login. Usar **com moderação** — nunca em texto corrido.
+- **`--fonte-base` / `--fonte-titulo` (Nunito Sans):** fonte de trabalho de todo o site — parágrafos e
+  `h1`-`h6` padrão (`_base.scss`), inclusive no `/admin`. As fontes de cartaz/serifa são aplicadas
+  **na página**, não no `--fonte-titulo`, para não chegarem às telas densas do `/admin`.
+- **`--fonte-mono` (Space Mono):** dado "carimbado" pontual — hoje só na lista de auditoria. **Não**
+  usar em texto corrido nem em blocos maiores — é um destaque curto, não uma fonte de leitura.
 
 ### Padrões de tela: classes globais (`_padroes.scss`)
 
@@ -260,12 +484,21 @@ miniaturas, grids próprios).
 |---|---|
 | `.pagina` (+ `--larga` 1200 / `--media` 720 / `--estreita` 560; padrão 1100px) | container centralizado da página |
 | `.pagina-cabecalho` (+ `--voltar` p/ formulário com botão voltar) | h1 + subtítulo + ação principal |
-| `.instrucao-toque` | "Toque em um ... para ver a ficha" — **obrigatória** em lista com linha clicável |
+| `.instrucao-toque` | "Toque em um ... para ver a ficha" — opcional; as listas e formulários do painel **não** têm mais texto de ajuda (instrução de toque, subtítulo do formulário, dicas sob os campos — removidos a pedido, dez/2026) |
 | `.card-conteudo` (+ `--form`) | padding do `mat-card` da lista / do formulário |
 | `.filtros` + `.filtros__principal` (campo de busca, cresce) + `.filtros-toggle` | barra de filtros; largura dos campos via `--filtro-largura` (padrão 220px) |
 | `.tabela-wrapper` / `.tabela-clicavel` (no `<table mat-table>`) | rolagem horizontal / linha inteira clicável (a `<tr>` só leva o `(click)`) |
 | `.mensagem-erro` (com `role="alert"`) / `.estado-vazio` | erro ao carregar/salvar / lista sem resultados |
 | `.form-coluna` / `.form-grade` (+ `__inteiro`) / `.form-acoes` (+ `__excluir`) | campos empilhados / 2 colunas ≥ 600px / barra Cancelar-Salvar |
+| **Figma:** `.campo` + `.campo__rotulo` (+ `--ativo`) | campo com **rótulo acima** (`mat-form-field` sem `mat-label`, caixa de papel 44px, cantos 12px; `subscriptSizing="dynamic"` em filtros); `--ativo` = filtro em uso na cor de destaque |
+| **Figma:** `.lista` + `table.lista-tabela` (+ `__linha--inativa`, `__seta`) + `button.lista-ordenar` (+ `--ativa`) + `.lista-vazia` + `.lista-resumo` | cartão da lista com tabela de cabeçalho kraft, ordenação com `swap_vert`/seta e `aria-sort`, linha clicável de 60px, inativa esmaecida, estado vazio e resumo dos filtros — com `app-paginacao` no rodapé |
+| **Figma:** `.ficha-id` (+ `__foto`/`__foto-vazia`/`__nome` + `--coluna`/`__selos-status`/`__meta`/`__cuidados`/`__acoes` + `--empilhadas`; tamanhos por `--ficha-id-foto`/`--ficha-id-acoes`/`--ficha-id-nome`) e `.ficha-aviso` (+ `--alerta`/`--sucesso`) | etiqueta de identidade das fichas (com `.etiqueta .etiqueta--lateral`) e a faixa de próximo passo/alerta |
+| **Figma:** `.formulario__sucesso` | confirmação verde no topo de um cartão de formulário ("Dados salvos.") |
+| **Figma:** `.opcoes-cartao--lado-a-lado` | duas opções em cartões lado a lado também no celular (título de 14px, rádio com área de toque menor) — ex.: perfil Comum/Administrador |
+| **Figma:** `.dialogo` (painel `dialogo-painel`: `.dialogo__topo`/`__titulo`/`__fechar`, `mat-dialog-content.dialogo__corpo`, `mat-dialog-actions.dialogo__acoes`, `form.dialogo__form`, `__destaque`/`__texto-suave`/`__icone-alerta`/`__itens`/`__aviso-perigo`/`__acao-isolada`) e `.opcoes-cartao` (+ `__opcao`/`--selecionada`/`__titulo`/`__descricao`) | **todo diálogo** do painel (Figma "Alterar status", "Ficha do funcionário", "Resetar senha", "Excluir animal"): o componente chama `dialogRef.addPanelClass('dialogo-painel')` no construtor — **não** via `MAT_DIALOG_DEFAULT_OPTIONS` no `app.config` (puxaria o código do diálogo para o bundle inicial e estoura o orçamento de 750 kB). 440px no desktop; no celular quase tela cheia, ações empilhadas com a principal em cima. Não passe `width` no `dialog.open`. Cartões de escolha com rádio (ex.: novo status da adoção) |
+| **Figma:** `.formulario` (+ `__cabecalho`/`__titulo`/`__subtitulo`, `form.formulario__cartao`, `__secao` + `__secao-titulo`/`__numero`, `__obrigatorios`/`__nota`, `__campos` (1 → 2 colunas) + `__inteiro`, `__erros`, `__aviso`, `__acoes` + `__principal`), `.campo__obrigatorio` e `.opcoes-caixa` | **todo formulário** do painel (modelo do Figma "Cadastrar animal"): cartão com seções numeradas, campos `.campo` (erro na cor de perigo, dica/erro alinhados ao campo, desabilitado em kraft), resumo da validação, ações com Cancelar `.botao-neutro` (empilhadas no celular, principal em cima) e Sim/Não em caixas |
+| **Figma:** `.ficha-voltar`, `.ficha-abas` (+ `__aba`/`__aba--ativa`/`__alerta`), `.ficha-painel` (+ `__cabecalho`/`__titulo`/`__subtitulo`/`__vazio`), `.ficha-registros` (+ `__topo`/`__titulo`/`__dados`), `.dado` (+ `__rotulo`/`__valor`), `.selos-cuidado` | a **ficha** do modelo "Ficha do animal": link de volta, abas próprias (2 por linha no celular), cartão da aba, linhas de registro (vacina, candidatura), rótulo + valor e pílulas de cuidado (também na modal pública) |
+| **Figma:** `.lista-cabecalho` (+ `__titulo`/`__dica`/`__acao`), `.lista-filtros` (+ `--simples`, `__busca`, `__rotulo-desktop`, `__abrir` + `--ativo`, `__limpar`; colunas no desktop por `--lista-filtros-colunas`), `.lista-conteudo` (+ `__erro`, `__paginacao`), `.lista-principal` (+ `__texto`/`__nome`/`__extra`), `.lista-miniatura` (+ `--vazia`), `.lista-tabela--leitura`, `.lista-tabela__truncado`, `.lista-tabela__linha-vazia`, `.lista-cartao` (+ `--sem-foto`, `--inativo`, `__texto`/`__topo`/`__lateral`/`__meta`/`__selos`), `.lista-cartao-vazio` | a **página de lista inteira** do modelo "Animais cadastrados": cabeçalho, filtros (no celular busca + "Filtros (N)"), célula principal, cartões do celular. A ordenação usa `OrdenacaoLista` (`core/listas/ordenacao-lista.ts`: coluna, direção, ícone e `aria-sort`) |
 
 - **Ajuste por tela sem duplicar:** estilos de componente têm especificidade maior que os globais
   (atributo do encapsulamento), então uma regra local sempre vence — ex.: `AnimalListaComponent`
@@ -281,28 +514,94 @@ miniaturas, grids próprios).
 ### Botão de chamada principal: `.botao-cta` (`_base.scss`)
 
 Para a ação mais importante de uma página pública (hoje: "Quero adotar" no hero da home), num
-`mat-flat-button`: framboesa (`--cor-secundaria`, a cor reservada pro destaque), 56px de altura,
-texto `--texto-lg` em negrito. **No máximo um por tela** — o resto usa os botões normais (a ação
-secundária do hero virou link de texto para não competir). Catalogado em `/styleguide` → Botões.
+`mat-flat-button`: cor do CTA (`--cor-secundaria`), 52px de altura, texto 16px ExtraBold, como no
+Figma. **No máximo um por tela** — o resto usa os botões normais (a ação secundária do hero virou
+link de texto para não competir). Catalogado em `/styleguide` → Botões.
+
+Botões de contorno extras (`_base.scss`): **`.botao-perigo-contorno`** (excluir ao lado de
+Cancelar/Salvar numa edição) e **`.botao-neutro`** (contorno barbante, o "Cancelar" dos diálogos).
+
+**Todos os botões** (regra no `html` em `_base.scss`, via variáveis `--mdc-*-button-*` que o
+Material lê com valor de reserva): cantos de 12px (`--raio-md`, não pílula), texto ExtraBold
+(800; botão de texto 700) e o de contorno (`mat-stroked-button`) com borda de 1,4px na cor de
+destaque — tudo do design do Figma.
+
+### Link de ação: `.link-acao` (`_base.scss`)
+
+Texto sublinhado ExtraBold 14px com a seta ↗ — `<a class="link-acao">Ver animais<mat-icon
+aria-hidden="true">north_east</mat-icon></a>` ("Conheça Amora", "Ver animais" no design). Cor
+`--cor-link`: o verde-floresta (`#20503a`). É texto corrido (`display: inline`, não
+flex): em card estreito o rótulo quebra linha e a seta acompanha a última palavra. ⚠️ O
+`<mat-icon>` vai **colado** no texto — um espaço antes dele sairia sublinhado (o afastamento é a
+margem do ícone).
+
+### Área de toque: `.alvo-toque` (`_base.scss`)
+
+Link/botão pequeno e sozinho (não dentro de parágrafo) ganha área de toque de no mínimo 44 × 44px
+(WCAG 2.5.5) **sem mudar o visual** — um `::after` invisível e centralizado. Em uso: "Próximo" do
+carrossel do hero, setas do `app-carrossel`, "Painel da equipe" e "Voltar
+ao início". ⚠️ Não use em elemento que já desenha algo no próprio `::after`. As pílulas de filtro
+têm 44px de altura de verdade.
+
+### Ícones: Material Symbols Outlined (só os usados)
+
+O `<mat-icon>` usa a fonte **Material Symbols Outlined** com traço fino (peso 300), como no Figma
+(`MatIconRegistry.setDefaultFontSetClass('material-symbols-outlined')` em `app.config.ts`). O
+`index.html` baixa **só os ícones usados** (`icon_names=` no link do Google Fonts, ~9 KB contra
+125 KB da Material Icons antiga e 342 KB da fonte inteira). ⚠️ **Ícone novo no código → acrescente
+o nome em `icon_names=`, em ordem alfabética**: fora da lista ele aparece como **texto** ("pets"
+escrito). O `npm run build` roda `scripts/verificar-icones.mjs` antes (`prebuild`) e **falha** se
+algum ícone usado não estiver na lista (`npm run icones` roda só a checagem). O script enxerga
+texto de `<mat-icon>` (no `.html` **e** nos `template:` inline dos `.ts`), literais-resultado dentro de `{{ }}` num `<mat-icon>` (o que vem logo após `{{`, `?`, `:` ou `||` — não argumentos de função nem comparações; ícone devolvido por uma função vai numa constante `ICONE_*`), `icone="..."`/`[icone]`, o
+valor de `icone: '...'` (só o valor — não os outros campos da mesma linha) e constantes `ICONE*`/`ICONES*` em `.ts`. Ele também lista os nomes que estão no
+`icon_names` mas não aparecem mais no código ("podem sair") — tire-os para a fonte não crescer à toa.
+
+### Carrossel: `app-carrossel` (`shared/components/carrossel/`)
 
 O `app-carrossel` tem `variante="destaque"` (indicadores numa pílula sobre a imagem, no canto
-inferior direito; setas maiores) para carrossel de página inteira, e o arredondamento é ajustável
-por `--carrossel-raio`. O autoplay desliga sozinho com `prefers-reduced-motion`.
+inferior direito — centralizada com `--carrossel-indicadores-esquerda: 0` +
+`--carrossel-indicadores-direita: 0`, como na galeria da modal do animal; corta só na horizontal —
+o que sobra para baixo do slide, como a etiqueta pendurada do hero, aparece) para carrossel de
+página inteira, e o arredondamento é ajustável por `--carrossel-raio`. `[setas]="false"` esconde as setas (o hero da home navega pelos
+indicadores, swipe e autoplay). **Arrasto:** com o dedo ou o mouse a trilha acompanha o movimento
+(soltar após 40px troca — medido no ponteiro; o mesmo **peso** das fichas da home: a trilha anda 70% do ponteiro no começo, com resistência até 40% da largura, e vem um pouco atrás dele via `requestAnimationFrame` — sem o atraso com `prefers-reduced-motion`; nas pontas pesa ainda mais) e o clique que fecha um arrasto é engolido
+na fase de captura — o slide clicável do hero não abre a modal sem querer.
+`[dicaArrastar]="true"` (hero da home): ao aparecer na tela, a trilha dá uma "espiada" de 44px para
+o lado e volta, mostrando a borda do próximo slide — uma vez, só se ninguém mexeu ainda e nunca com
+`prefers-reduced-motion`. Por isso as fotos do hero **não** usam `loading="lazy"` (o carrossel já
+só monta o atual e os vizinhos; o vizinho precisa estar carregado) — vizinhos com
+`fetchpriority="low"`. O autoplay desliga sozinho com `prefers-reduced-motion`. Setas
+são botões de papel de 36px com borda e chevron do Material Symbols (sem sombra, mesma linguagem
+do botão de menu do cabeçalho); pontos redondos de 6px, o ativo de 8px na cor de destaque.
 
 ### Assinatura: `.etiqueta` (`_base.scss`)
 
-Classe utilitária global que aplica o padrão "cartão de identidade": cartão **reto** (sem
-inclinação — a v1 rotacionava levemente, feedback de produto foi que ficava estranho, removido) com
-furo perfurado no topo (pseudo-elemento `::before`, token `--etiqueta-furo`) e, opcionalmente, um
-divisor pontilhado via `.etiqueta__separador`. No hover/foco só levanta (`translateY`) + aumenta a
-sombra — nada de rotação (respeitando `prefers-reduced-motion`, que desliga até o `translateY` e
-mantém só a sombra).
+Classe utilitária global que aplica o padrão "cartão de identidade", com o desenho do Figma:
+**cantos de cima cortados em diagonal**, contorno fino, **furo com aro** e, opcionalmente, divisor
+pontilhado (`.etiqueta__separador`). O formato é desenhado por dois pseudo-elementos atrás do
+conteúdo, com `clip-path` (`::before` = contorno, `::after` = papel + furo via `radial-gradient`),
+por isso:
+- **o componente não define fundo, borda, arredondamento nem sombra** — a etiqueta desenha tudo, e
+  num `mat-card` ela zera o fundo/borda/cantos do Material (variáveis `--mdc-*-card-*`) e devolve
+  a margem de 1px do `::after` (o `mat-card` usa o próprio `::after` com `top: 0; width: 100%`, e
+  os estilos dele entram depois dos globais — sem a regra `.mat-mdc-card.etiqueta::after` o papel
+  cobria o contorno);
+- sombra é `filter: drop-shadow` (segue o recorte; `box-shadow` sairia retangular);
+- ajuste fino por variáveis: `--etiqueta-fundo`, `--etiqueta-contorno`, `--etiqueta-aro`,
+  `--etiqueta-furo-x/y`, `--etiqueta-canto-lateral` (tokens base `--etiqueta-*` em `_tokens.scss`).
 
-Hoje aplicada em `AnimalCardComponent` (substituiu `.hover-elevar` nesse componente — as duas
-classes brigariam pela propriedade `transform`, não use as duas juntas no mesmo elemento). Use
-`.etiqueta` em qualquer novo "cartão de identidade" do sistema (ex.: card de funcionário, card de
-adoção em destaque) **antes** de recorrer a um `mat-card` genérico sem essa assinatura. Catalogada em
-`/styleguide` → seção "Assinatura: etiqueta de canil".
+Variantes: `--lateral` (só o canto esquerdo cortado, furo à esquerda), `--pendurada` (inclinada
+−3°, com sombra e sem contorno — a etiqueta sobre a foto do hero; o design do Figma de out/2026
+trouxe a inclinação de volta, a v1 tinha sido endireitada por feedback de produto), `--destaque`
+(contorno na cor de destaque), `--tom-1/2/3` (fundos alternados `--cor-cartao-1/2/3`). Foto no topo da etiqueta (card de
+animal): classe **`.etiqueta__midia`** nela — recebe o mesmo recorte e um buraco no lugar do furo.
+**Só etiqueta clicável** (`a`, `button`, `role="button"`) levanta no hover/foco.
+
+Aplicada nas fichas do admin (animal, adoção, funcionário), no login, na 404 e na modal/página do
+animal (não use junto com `.hover-elevar` — as duas brigariam pelo `transform`). A home e o card do
+mural **não** usam mais etiqueta desde o design "Home lúdica" (dez/2026) — as variantes
+`--pendurada`/`--destaque`/`--tom-N` ficam no catálogo para quem precisar. Use `.etiqueta` em qualquer novo "cartão de identidade" **antes** de recorrer a um
+`mat-card` genérico. Catalogada em `/styleguide` → seção "Assinatura: etiqueta de canil".
 
 ⚠️ Ao criar ou alterar um token de cor/tipografia ou um padrão visual reutilizável como este, **sempre
 atualize `/styleguide` na mesma tarefa** (regra já existente na seção "Convenções" abaixo) — é o
@@ -344,12 +643,27 @@ com 401 mesmo com um token válido, e o `errorInterceptor` derruba a sessão. `"
 proxy existe justamente para aceitar o certificado de dev autoassinado da porta 7120.
 
 `apiUrl` está definido em `src/environments/environment.ts` (`''` em dev → caminhos relativos passam
-pelo proxy) e `environment.production.ts` (URL completa da API). O valor é injetado nos services
+pelo proxy) e `environment.production.ts` (**também `''`**: em produção o Caddy serve o site e
+repassa `/api`/`/uploads` para a API no mesmo endereço — só preencha se a API for para outro
+domínio, e aí libere a origem no CORS da API). O valor é injetado nos services
 gerados via o token `BASE_PATH` em `app.config.ts`:
 
 ```ts
 { provide: BASE_PATH, useValue: environment.apiUrl }
 ```
+
+### Publicação (Docker + Caddy)
+
+`Dockerfile` (Node 22 compila → imagem `caddy:2-alpine` com o `dist`) e `Caddyfile` (fallback do
+SPA, `/api` e `/uploads` → API, cache de 1 ano só para arquivos com hash, cabeçalhos de
+segurança). Sobe pelo `docker-compose.prod.yml` da raiz — passo a passo em `../PUBLICACAO.md`.
+- ⚠️ **CSP com `script-src 'self'`**: nenhum script inline (nem `onclick="..."` em HTML estático,
+  nem `<script>` no `index.html`). Por isso o build de produção tem `inlineCritical: false` no
+  `angular.json` — o CSS crítico do Angular usa `onload="this.media='all'"`, que a CSP bloquearia
+  (site sem estilo). Fonte/imagem de um domínio novo também precisa entrar na CSP do `Caddyfile`
+  (hoje: fontes do Google; imagens só do próprio site, `data:` e `blob:`).
+- O `package-lock.json` precisa estar completo para o `npm ci` do Linux: depois de mexer em
+  dependências, confira com o build da imagem (já faltaram os binários do esbuild do vite).
 
 ### Comandos
 
@@ -506,7 +820,7 @@ recurso; esconda a UI em vez de tratar a mensagem).
 Ordenar por: `nome`, `email`, `dataCriacao`. `perfil` é o enum `PerfilUsuario` (`Admin`/`Comum` —
 rótulos em `PERFIS_USUARIO`/`ROTULO_PERFIL_USUARIO` de `rotulos.ts`). `ativo = false` bloqueia o
 login (mensagem "Usuário inativo"), sem excluir a conta — é a forma de tirar o acesso de alguém sem
-apagar o histórico. O front impede o funcionário logado de excluir/desativar/rebaixar a própria
+apagar o histórico. O front impede (e o backend também recusa, com 400) o funcionário logado de excluir/desativar/rebaixar a própria
 conta (ver `UsuarioFichaDialogComponent`); o menu "Funcionários", o KPI do
 dashboard e as rotas `/admin/usuarios/**` (via `adminGuard`) só existem para Admin.
 
@@ -517,7 +831,10 @@ abre uma **modal** (não uma página: funcionário tem poucos dados, sem abas) c
 **Editar** e **Resetar senha**. **Edição in-place** (como a ficha do animal): "Editar" troca o
 cartão pelos campos nome/email/perfil/ativo e as ações viram Excluir/Cancelar/Salvar — o PUT e o
 DELETE saem da própria modal (não existe mais a rota `usuarios/:id/editar`; o
-`UsuarioFormComponent` é **só cadastro**, `/admin/usuarios/novo`). Na própria conta, perfil/ativo
+`UsuarioFormComponent` é **só cadastro**, `/admin/usuarios/novo` — design do Figma "Cadastrar
+funcionário", no modelo `.formulario__*`: seções "Quem é" e "Acesso", perfil em cartões lado a lado
+(`.opcoes-cartao--lado-a-lado`, Comum por padrão) e **Confirmar senha** (só da tela — validador
+compartilhado `igualAoCampo('senha')`, o erro aparece no próprio campo; o backend recebe uma senha)). Na própria conta, perfil/ativo
 ficam desabilitados e Excluir/Resetar senha indisponíveis. A modal abre com `disableClose` e trata
 Esc/clique fora sozinha (não fecha durante a edição, para não perder o digitado), fechando sempre
 com `UsuarioFichaDialogResultado` (`alterado` → a lista recarrega; `resetarSenha` → a lista abre
@@ -529,7 +846,14 @@ confirmação; o diálogo devolve o dado e a lista chama `usuarioResetarSenha` �
 a senha e não consegue logar; o backend audita como `SenhaResetada`. Desabilitado na própria conta
 (o caminho é "Meu perfil", que exige a senha atual).
 
-**Meu perfil** (`/admin/perfil`, `PerfilComponent`): autoatendimento do funcionário logado — editar
+**Meu perfil** (`/admin/perfil`, `PerfilComponent`, design do Figma "Meu perfil"): etiqueta
+`.ficha-id` com avatar quadrado (`app-avatar-iniciais [quadrado]`), nome, email, selos de
+perfil/situação e "No painel desde"; dois cartões `.formulario__cartao` independentes (lado a
+lado no desktop), cada um com o próprio botão, confirmação verde `.formulario__sucesso` ("Dados
+salvos." / "Senha alterada." — some ao editar de novo) e campos travados enquanto salva. "Senha
+atual incorreta." (mensagem do backend) vira erro **no próprio campo**; a confirmação usa o
+validador compartilhado `igualAoCampo` (`core/forms/validadores.ts`). Autoatendimento do
+funcionário logado — editar
 nome/email (`usuarioObterMe`/`usuarioAtualizarMe`, endpoints `/me` que funcionam para qualquer
 perfil — **não** use o `GET`/`PUT` por id, que é Admin-only) e trocar a própria senha
 (`usuarioAlterarMinhaSenha`). Acessível tanto pelo sidenav do admin (item "Meu
@@ -555,7 +879,7 @@ da diretiva, e os campos vazios reaparecem com erro de obrigatório (ver `Perfil
 Filtros: `nome`, `especie`, `sexo`, `porte`, `status`, `castrado`, `ativo`. Ordenar por: `nome`, `especie`, `status`, `dataCadastro`.
 
 `Animal` tem os booleanos de saúde `castrado`/`vermifugado` (Fase 14) — checkboxes no form do
-admin e selos (tom musgo, só quando positivos) na página pública de detalhe.
+admin e selos (pílula kraft com ✓, só quando positivos) na página pública de detalhe.
 
 `AnimalRespostaDto.fotoPrincipalUrl` (opcional) já vem populado em todo `GET` de leitura — é a foto
 principal do animal (ou a mais recente, se nenhuma marcada como principal), `undefined` se não
@@ -577,7 +901,7 @@ deve mandá-la sem passar pela modal.
 ### Adoção — `/api/adocao`
 | Verbo | Rota | Auth | Body | Retorno |
 |---|---|---|---|---|
-| POST | `` | 🔓 | `{ animalId, nomeAdotante, emailAdotante, telefoneAdotante, observacoes? }` | `Adocao` (201) |
+| POST | `` | 🔓 | `{ animalId, nomeAdotante, emailAdotante, telefoneAdotante, enderecoAdotante, observacoes? }` | `Adocao` (201) |
 | GET | `` | 🔒 | query: `status`, `animalId`, `adotanteId` | `ResultadoPaginado<Adocao>` |
 | GET | `/{id}` | 🔒 | — | `Adocao` / 404 |
 | PUT | `/{id}` | 🔒 | `{ status, observacoes? }` | `Adocao` |
@@ -599,16 +923,19 @@ auto-recusa** das demais pendentes; `Recusada`/`Cancelada` vindas de `Aprovada` 
 (triagem; a equipe libera manualmente para `Disponivel` na ficha). **Transições válidas** (fora
 disso o backend responde 400): `Pendente → Aprovada/Recusada/Cancelada`; `Aprovada →
 Concluida/Recusada/Cancelada`; `Concluida → Cancelada`; `Recusada`/`Cancelada` são finais.
-O `AdocaoStatusDialogComponent` espelha essa whitelist (`TRANSICOES_PERMITIDAS`) e só oferece o
-status atual + transições válidas — **mantenha os dois lados em sincronia** se a máquina mudar.
+O `AdocaoStatusDialogComponent` espelha essa whitelist (`TRANSICOES_PERMITIDAS`) e só oferece as
+transições válidas, em cartões de escolha com o efeito no animal ("Reserva Amora para Mariana.") e
+**nenhuma pré-selecionada** — **mantenha os dois lados em sincronia** se a máquina mudar. As
+observações vêm preenchidas com as atuais: o `PUT` grava o campo inteiro (começar vazio apagaria a
+mensagem do adotante).
 Ordenar por: `dataSolicitacao`, `status`.
 
 **Histórico do adotante (Fase 17):** `AdocaoRespostaDto.foiDevolvida` marca candidaturas que
 chegaram a `Concluida` e depois foram canceladas (derivado da auditoria do backend — devoluções
-anteriores à Fase 16 vêm `false`). O `AdotanteHistoricoDialogComponent`
-(`features/admin/adocoes/adotante-historico-dialog/`) lista todas as candidaturas de um adotante
-(`adocaoListar({ adotanteId })`) com tag "Devolução" e alerta "já devolveu N animais"; abre pelo
-**nome do adotante** na lista de adoções e na aba Candidaturas da ficha do animal.
+anteriores à Fase 16 vêm `false`). A aba **Adotante** da ficha da candidatura lista todas as
+candidaturas de um adotante (`adocaoListar({ adotanteId })`) com tag "Devolução" e o aviso "Já
+devolveu N animais" (o antigo `AdotanteHistoricoDialogComponent` foi substituído por ela); o nome
+do adotante na lista de adoções e na aba Candidaturas da ficha do animal abre essa aba.
 
 ### Adotante × Usuário — não confundir
 
@@ -618,6 +945,12 @@ anteriores à Fase 16 vêm `false`). O `AdotanteHistoricoDialogComponent`
   Criado implicitamente a cada `POST /api/adocao` (sem dedup por email, por enquanto).
 - Ao mexer em telas de adoção, use os campos `nomeAdotante`/`emailAdotante`/`telefoneAdotante` do
   `AdocaoRespostaDto` — **não** existe mais um `UsuarioService` picker no form de adoção do admin.
+- **Registrar candidatura** (`/admin/adocoes/nova`, `AdocaoFormComponent`): o funcionário registra
+  quem pediu por telefone/WhatsApp/pessoalmente — modelo `.formulario__*` (seções Animal / Quem
+  quer adotar — nome, email, telefone e endereço, todos obrigatórios / Mensagem; o select só lista animais `Disponivel`, "Nome · Espécie"; sem nenhum,
+  um aviso no lugar do formulário). Vindo da ficha (`?animalId=X&origem=ficha`) o animal já vem
+  escolhido e o link de volta é "Ficha de {animal}". Erro do servidor (ex.: mesmo email já
+  pendente para o animal) aparece na faixa do topo, com os campos liberados de novo.
 
 ### Vacina — `/api/vacina` (🔒 todas)
 | Verbo | Rota | Body | Retorno |
@@ -683,11 +1016,13 @@ rótulos das ações no próprio componente (mapa `ROTULO_ACAO` — a `acao` é 
   lista (`larguras`, `fotoPrincipalLarguras`, `fotoAnimalLarguras`). **Toda foto de animal** é uma
   `<img [appFoto]="url" [larguras]="larguras" sizes="...">` — a diretiva monta `src` + `srcset` e o
   **navegador** baixa a versão certa para a tela. **Sempre informe `sizes`** (largura que a imagem
-  ocupa; sem ele o navegador assume a tela inteira): carrossel da home `(min-width: 1120px) 1072px,
-  (min-width: 768px) calc(100vw - 48px), 100vw`; card de `/adotar` `(min-width: 1024px) 270px,
+  ocupa; sem ele o navegador assume a tela inteira): carrossel da home `(min-width: 1280px) 544px,
+  (min-width: 1024px) calc(50vw - 96px), (min-width: 900px) calc(50vw - 72px), 100vw`; card de `/adotar` `(min-width: 1024px) 270px,
   (min-width: 768px) 33vw, (min-width: 480px) 50vw, calc(100vw - 32px)`; listas do admin `48px`;
   ficha do animal `96px`; ficha da adoção `72px`. Errar o `sizes` para cima desperdiça banda
-  (medido: com `100vw` no card, o celular baixava 1080px em vez de 720). Foto sem escada (seed
+  (medido: com `100vw` no card, o celular baixava 1080px em vez de 720). **Animal sem foto**: `fotoPadrao` = `FOTO_SEM_IMAGEM`
+  (`public/sem-foto.svg`, exportada pela diretiva) — **nunca** uma imagem de outro domínio: a CSP da
+  produção (`img-src 'self'`) bloqueia (aconteceu com o antigo placeholder do `placehold.co`). Foto sem escada (seed
   externa) usa só o `src`. `urlMidia()` continua só para o `og:image` (precisa da URL absoluta da
   maior). Não existe mais `urlMiniatura`/`-mini`.
 - **Prioridade de carregamento:** a maior imagem visível na abertura (LCP) leva
@@ -741,9 +1076,10 @@ src/app/
     auth/        auth.service.ts, auth.interceptor.ts, auth.guard.ts
     http/        error.interceptor.ts, http-params.util.ts
     models/      rotulos.ts (helpers de UI) + index.ts (barrel: re-exporta os models gerados)
-  layout/        header/ (mat-toolbar), footer/
+  layout/        header/ (marca + atalhos das seções da home + mat-menu), footer/
   features/
-    home/        homepage (hero com carrossel de destaques + CTA "Quero Adotar")
+    home/        homepage (hero com o carrossel de fichas + CTA, faixa de fatos, mural,
+                 formas de ajudar e contato)
     animais/     animais-disponiveis/ (página PÚBLICA `/adotar`: grade de todos os animais
                  disponíveis + filtros por espécie/porte/sexo, sem guard);
                  animal-detalhe/ (página PÚBLICA, sem guard): detalhe + form "Quero adotar";
@@ -752,12 +1088,13 @@ src/app/
                  da home/`/adotar` — ver `AnimalCardComponent`)
     styleguide/  catálogo de componentes
     auth/        login (única tela de auth — não há mais auto-cadastro público)
-    admin/       admin-layout/ (sidenav + guard), dashboard/,
+    admin/       admin-layout/ (menu lateral/gaveta + barra com o caminho), dashboard/,
                  animais/ (lista paginada + animal-ficha/ — ficha completa com abas
                  Resumo/Fotos/Vacinas/Candidaturas E o form de criar/editar inline +
                  animal-fotos/ — galeria embutida na ficha, upload múltiplo via
                  UploadImagensComponent),
-                 adocoes/ (lista paginada + form p/ funcionário registrar manualmente +
+                 adocoes/ (lista paginada + form "Registrar candidatura" no modelo
+                 `.formulario__*` p/ funcionário registrar manualmente +
                  diálogo de alterar status — ver "Adotante × Usuário"),
                  vacinas/ (lista paginada + form de registrar/editar — animal fixo na edição),
                  usuarios/ (lista paginada com linha clicável → usuario-ficha-dialog/ (modal com
@@ -772,7 +1109,13 @@ src/app/
                  foto-responsiva/ (diretiva `appFoto`),
                  mascara-telefone/ (diretiva `appTelefone` + `telefoneValidator` + `formatarTelefone`
                  — máscara enquanto digita; **todo campo de telefone usa**),
-                 logo-ong/ (`app-logo-ong` — logo da ONG ou símbolo padrão)
+                 logo-ong/ (`app-logo-ong` — selo da ONG com a pata),
+                 animal-card/ (`app-animal-card` + `app-animal-card-esqueleto` — formato do
+                 cartão enquanto a lista carrega),
+                 paginacao/ (`app-paginacao` — rodapé "Itens por página" + "1–10 de 24" + ‹ ›,
+                 substitui o `mat-paginator` nas listas redesenhadas),
+                 filtro-pilulas/ (`app-filtro-pilulas` — grupo de filtro em pílulas, `[(valor)]`;
+                 faixa que rola no celular)
                  (componentes próprios,
                  catalogados no /styleguide)
   styles/        _tokens.scss, _base.scss, _padroes.scss   (design system + classes globais de
@@ -823,7 +1166,7 @@ this.animalService.animalListar({ pagina: 1, tamanhoPagina: 20, especie: Especie
   `app-confirm-dialog`, ...), classes utilitárias (`.etiqueta`, `.hover-elevar`, `.botao-perigo`),
   as classes de padrão de tela de `_padroes.scss` (`.pagina`, `.pagina-cabecalho`, `.filtros`,
   `.tabela-clicavel`, `.mensagem-erro`, `.form-acoes`... — ver "Padrões de tela") e os padrões
-  documentados (ex.: tabela com linha clicável + instrução "Toque em..." no cabeçalho).
+  documentados (ex.: tabela com linha clicável).
   **Não** recrie em CSS local algo que o catálogo já tem. Se faltar uma peça reutilizável, crie-a
   em `shared/components/`, exporte no barrel e catalogue no `/styleguide` na mesma tarefa — não
   deixe como CSS solto num componente de feature.
@@ -857,7 +1200,8 @@ this.animalService.animalListar({ pagina: 1, tamanhoPagina: 20, especie: Especie
   `castrado`/`vermifugado` booleanos (default false).
 - Usuário (extra da Fase 14): `perfil` obrigatório no registrar/atualizar administrativo.
 - Adoção: `animalId` ≥1; `nomeAdotante` obrigatório ≤150; `emailAdotante` obrigatório/válido ≤255;
-  `telefoneAdotante` obrigatório ≤20; `status` obrigatório no update. No front o telefone usa a
+  `telefoneAdotante` obrigatório ≤20; `enderecoAdotante` obrigatório ≤255 (só espaços é recusado —
+  no front, `Validators.pattern(/\S/)`); `status` obrigatório no update. No front o telefone usa a
   máscara `appTelefone` e o `telefoneValidator` (10–15 dígitos — mais rígido que o backend, que só
   limita a 20 caracteres) e vai **formatado** para a API (ex.: `(11) 98765-4321`).
 - Vacina: `animalId` ≥1; `nome` obrigatório ≤150; `dataAplicacao` obrigatória; `veterinario` ≤150.

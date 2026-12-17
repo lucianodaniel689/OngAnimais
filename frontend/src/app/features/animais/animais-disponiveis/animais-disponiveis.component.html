@@ -1,95 +1,95 @@
+<!-- "Quero adotar" (design do Figma): título + subtítulo e contagem, faixa de filtros entre
+     duas linhas, grade de cards-etiqueta e "Mostrar mais animais". -->
 <section class="pagina-adotar">
   <div class="container">
+    <!-- Volta para a página inicial (padrão `.ficha-voltar` do painel; área de toque de 44px). -->
+    <a class="ficha-voltar alvo-toque pagina-adotar__voltar" routerLink="/">
+      <mat-icon aria-hidden="true">arrow_back</mat-icon>Voltar ao início
+    </a>
+
     <header class="pagina-adotar__cabecalho">
-      <h1>Quero adotar</h1>
-      <p>Conheça quem está pronto para ganhar um novo lar.</p>
+      <h1 class="pagina-adotar__titulo">Quero adotar</h1>
+      <div class="pagina-adotar__subtitulo-linha">
+        <p class="pagina-adotar__subtitulo">Todos os animais disponíveis para adoção na {{ nomeOng() }}.</p>
+        @if (!carregando() && !erro()) {
+          <p class="pagina-adotar__contagem">{{ contagem() }}</p>
+        }
+      </div>
     </header>
 
     @if (carregando()) {
-      <app-loading [tamanho]="44" mensagem="Carregando animais..." />
-    } @else if (erro()) {
-      <p class="pagina-adotar__estado pagina-adotar__estado--erro">{{ erro() }}</p>
-    } @else if (animais().length === 0) {
-      <p class="pagina-adotar__estado">
-        Nenhum animal disponível no momento. Volte em breve! 🐾
-      </p>
-    } @else {
-      <div class="pagina-adotar__filtros-grupos">
-        @if (especiesDisponiveis().length > 1) {
-          <div class="pagina-adotar__filtro-grupo">
-            <span class="pagina-adotar__filtro-rotulo">Espécie</span>
-            <mat-chip-set class="pagina-adotar__filtros" aria-label="Filtrar por espécie">
-              <mat-chip
-                [highlighted]="especieSelecionada() === null"
-                color="primary"
-                (click)="filtrarPorEspecie(null)"
-              >
-                Todos
-              </mat-chip>
-              @for (especie of especiesDisponiveis(); track especie) {
-                <mat-chip
-                  [highlighted]="especieSelecionada() === especie"
-                  color="primary"
-                  (click)="filtrarPorEspecie(especie)"
-                >
-                  {{ rotuloEspecie[especie] }}
-                </mat-chip>
-              }
-            </mat-chip-set>
-          </div>
-        }
-
-        @if (portesDisponiveis().length > 1) {
-          <div class="pagina-adotar__filtro-grupo">
-            <span class="pagina-adotar__filtro-rotulo">Porte</span>
-            <mat-chip-set class="pagina-adotar__filtros" aria-label="Filtrar por porte">
-              <mat-chip
-                [highlighted]="porteSelecionado() === null"
-                color="primary"
-                (click)="filtrarPorPorte(null)"
-              >
-                Todos
-              </mat-chip>
-              @for (porte of portesDisponiveis(); track porte) {
-                <mat-chip
-                  [highlighted]="porteSelecionado() === porte"
-                  color="primary"
-                  (click)="filtrarPorPorte(porte)"
-                >
-                  {{ rotuloPorte[porte] }}
-                </mat-chip>
-              }
-            </mat-chip-set>
-          </div>
-        }
-
-        @if (sexosDisponiveis().length > 1) {
-          <div class="pagina-adotar__filtro-grupo">
-            <span class="pagina-adotar__filtro-rotulo">Sexo</span>
-            <mat-chip-set class="pagina-adotar__filtros" aria-label="Filtrar por sexo">
-              <mat-chip
-                [highlighted]="sexoSelecionado() === null"
-                color="primary"
-                (click)="filtrarPorSexo(null)"
-              >
-                Todos
-              </mat-chip>
-              @for (sexo of sexosDisponiveis(); track sexo) {
-                <mat-chip
-                  [highlighted]="sexoSelecionado() === sexo"
-                  color="primary"
-                  (click)="filtrarPorSexo(sexo)"
-                >
-                  {{ rotuloSexo[sexo] }}
-                </mat-chip>
-              }
-            </mat-chip-set>
-          </div>
+      <!-- Esqueleto dos cartões no lugar da grade: a página já tem o formato final enquanto a
+           lista chega (e não "pula" quando chega). O aviso fica só para leitor de tela. -->
+      <p class="sr-only" role="status">Carregando animais...</p>
+      <div class="pagina-adotar__grade">
+        @for (i of esqueletos; track i) {
+          <app-animal-card-esqueleto />
         }
       </div>
+    } @else if (erro()) {
+      <p class="pagina-adotar__erro mensagem-erro" role="alert">{{ erro() }}</p>
+    } @else if (animais().length === 0) {
+      <div class="pagina-adotar__vazio">
+        <span class="pagina-adotar__vazio-etiqueta etiqueta etiqueta--tom-1" aria-hidden="true">
+          <mat-icon>favorite</mat-icon>
+        </span>
+        <h2 class="pagina-adotar__vazio-titulo">
+          Nenhum animal disponível no momento. Volte em breve!
+        </h2>
+        <p class="pagina-adotar__vazio-texto">Enquanto isso, seu carinho pode chegar de outras formas.</p>
+        <a class="link-acao" routerLink="/" fragment="ajudar"
+          >Outras formas de ajudar<mat-icon aria-hidden="true">north_east</mat-icon></a
+        >
+      </div>
+    } @else {
+      <!-- Cada grupo só aparece quando há mais de um valor entre os animais carregados. -->
+      @if (temFiltros()) {
+        <div class="pagina-adotar__filtros">
+          @if (opcoesEspecie().length > 1) {
+            <app-filtro-pilulas
+              rotulo="Espécie"
+              [opcoes]="opcoesEspecie()"
+              [quantidadeTodos]="baseEspecie().length"
+              [valor]="especieSelecionada()"
+              (valorChange)="filtrarPorEspecie($event)"
+            />
+          }
+          @if (opcoesPorte().length > 1) {
+            <app-filtro-pilulas
+              rotulo="Porte"
+              [opcoes]="opcoesPorte()"
+              [quantidadeTodos]="basePorte().length"
+              [valor]="porteSelecionado()"
+              (valorChange)="filtrarPorPorte($event)"
+            />
+          }
+          @if (opcoesSexo().length > 1) {
+            <app-filtro-pilulas
+              rotulo="Sexo"
+              [opcoes]="opcoesSexo()"
+              [quantidadeTodos]="baseSexo().length"
+              [valor]="sexoSelecionado()"
+              (valorChange)="filtrarPorSexo($event)"
+            />
+          }
+        </div>
+      }
+
+      @if (resumoFiltros(); as resumo) {
+        <p class="pagina-adotar__resumo" aria-live="polite">{{ resumo }}</p>
+      }
 
       @if (animaisFiltrados().length === 0) {
-        <p class="pagina-adotar__estado">Nenhum animal encontrado com esse filtro.</p>
+        <div class="pagina-adotar__vazio">
+          <span class="pagina-adotar__vazio-etiqueta etiqueta" aria-hidden="true">
+            <mat-icon>search</mat-icon>
+          </span>
+          <h2 class="pagina-adotar__vazio-titulo">Nenhum animal encontrado com esse filtro.</h2>
+          <p class="pagina-adotar__vazio-texto">Tente outra combinação para conhecer nossos amigos.</p>
+          <button type="button" class="link-acao pagina-adotar__limpar" (click)="limparFiltros()">
+            Limpar filtros
+          </button>
+        </div>
       } @else {
         <div class="pagina-adotar__grade">
           @for (animal of animaisExibidos(); track animal.id; let i = $index) {
@@ -102,9 +102,8 @@
 
         @if (temMaisParaMostrar()) {
           <div class="pagina-adotar__mais">
-            <button mat-stroked-button color="primary" (click)="mostrarMais()">
+            <button mat-stroked-button type="button" (click)="mostrarMais()">
               Mostrar mais animais
-              <mat-icon>expand_more</mat-icon>
             </button>
           </div>
         }

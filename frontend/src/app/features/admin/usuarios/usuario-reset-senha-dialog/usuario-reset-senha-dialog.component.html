@@ -1,57 +1,85 @@
-<h2 mat-dialog-title>Resetar senha</h2>
+<!-- Resetar senha (design do Figma "Resetar senha"), no padrão `.dialogo`: nova senha +
+     confirmação com rótulo acima e mostrar/ocultar; "As senhas não coincidem." no campo. -->
+<div class="dialogo__topo">
+  <h2 mat-dialog-title class="dialogo__titulo">Resetar senha</h2>
+  <button type="button" class="dialogo__fechar" aria-label="Fechar" (click)="dialogRef.close()">
+    <mat-icon aria-hidden="true">close</mat-icon>
+  </button>
+</div>
 
-<form [formGroup]="form" (ngSubmit)="confirmar()">
-  <mat-dialog-content class="usuario-reset-senha-dialog__conteudo">
-    <p class="usuario-reset-senha-dialog__resumo">
-      Defina uma nova senha para <strong>{{ data.usuario.nome }}</strong> ({{ data.usuario.email }}).
-      Informe a nova senha ao funcionário por um canal seguro — ele poderá trocá-la depois em "Meu
-      perfil".
+<form [formGroup]="form" (ngSubmit)="confirmar()" class="dialogo__form">
+  <mat-dialog-content class="dialogo__corpo">
+    <p class="dialogo__texto-suave">
+      A nova senha vale a partir do próximo login de {{ data.usuario.nome }}. Passe-a por um canal
+      seguro — depois a pessoa pode trocá-la em "Meu perfil".
     </p>
 
-    <mat-form-field appearance="outline">
-      <mat-label>Nova senha</mat-label>
-      <input
-        matInput
-        [type]="esconderSenha() ? 'password' : 'text'"
-        formControlName="novaSenha"
-        autocomplete="new-password"
-      />
-      <button
-        mat-icon-button
-        matSuffix
-        type="button"
-        (click)="esconderSenha.set(!esconderSenha())"
-        [attr.aria-label]="esconderSenha() ? 'Mostrar senha' : 'Esconder senha'"
-      >
-        <mat-icon>{{ esconderSenha() ? 'visibility_off' : 'visibility' }}</mat-icon>
-      </button>
-      @if (form.controls.novaSenha.hasError('required')) {
-        <mat-error>Informe a nova senha.</mat-error>
-      } @else if (form.controls.novaSenha.hasError('minlength')) {
-        <mat-error>Mínimo de 6 caracteres.</mat-error>
-      }
-    </mat-form-field>
+    <div class="usuario-reset-senha-dialog__campos">
+      <div class="campo">
+        <label class="campo__rotulo" for="reset-nova-senha">Nova senha</label>
+        <mat-form-field appearance="outline">
+          <input
+            matInput
+            id="reset-nova-senha"
+            [type]="esconderSenha() ? 'password' : 'text'"
+            formControlName="novaSenha"
+            autocomplete="new-password"
+          />
+          <button
+            mat-icon-button
+            matSuffix
+            type="button"
+            (click)="esconderSenha.set(!esconderSenha())"
+            [attr.aria-label]="esconderSenha() ? 'Mostrar senha' : 'Esconder senha'"
+          >
+            <mat-icon>{{ esconderSenha() ? 'visibility' : 'visibility_off' }}</mat-icon>
+          </button>
+          @if (form.controls.novaSenha.hasError('required')) {
+            <mat-error>Informe a nova senha.</mat-error>
+          } @else if (form.controls.novaSenha.hasError('minlength')) {
+            <mat-error>Mínimo de 6 caracteres.</mat-error>
+          }
+        </mat-form-field>
+      </div>
 
-    <mat-form-field appearance="outline">
-      <mat-label>Confirmar nova senha</mat-label>
-      <input
-        matInput
-        [type]="esconderSenha() ? 'password' : 'text'"
-        formControlName="confirmarSenha"
-        autocomplete="new-password"
-      />
-      @if (form.controls.confirmarSenha.hasError('required')) {
-        <mat-error>Confirme a nova senha.</mat-error>
-      }
-    </mat-form-field>
-
-    @if (form.hasError('senhasDiferentes') && form.controls.confirmarSenha.touched) {
-      <p class="usuario-reset-senha-dialog__erro" role="alert">As senhas não coincidem.</p>
-    }
+      <div class="campo" [class.usuario-reset-senha-dialog__campo--erro]="senhasDiferentes()">
+        <label class="campo__rotulo" for="reset-confirmar-senha">Confirmar</label>
+        <mat-form-field appearance="outline">
+          <input
+            matInput
+            id="reset-confirmar-senha"
+            [type]="esconderSenha() ? 'password' : 'text'"
+            formControlName="confirmarSenha"
+            autocomplete="new-password"
+            [attr.aria-invalid]="senhasDiferentes() || null"
+            [attr.aria-describedby]="senhasDiferentes() ? 'reset-erro-senhas' : null"
+          />
+          <button
+            mat-icon-button
+            matSuffix
+            type="button"
+            (click)="esconderSenha.set(!esconderSenha())"
+            [attr.aria-label]="esconderSenha() ? 'Mostrar senha' : 'Esconder senha'"
+          >
+            <mat-icon>{{ esconderSenha() ? 'visibility' : 'visibility_off' }}</mat-icon>
+          </button>
+          @if (form.controls.confirmarSenha.hasError('required')) {
+            <mat-error>Confirme a nova senha.</mat-error>
+          }
+        </mat-form-field>
+        @if (senhasDiferentes()) {
+          <p class="usuario-reset-senha-dialog__erro" id="reset-erro-senhas" role="alert">
+            As senhas não coincidem.
+          </p>
+        }
+      </div>
+    </div>
   </mat-dialog-content>
 
-  <mat-dialog-actions align="end">
-    <button mat-button type="button" (click)="dialogRef.close()">Cancelar</button>
-    <button mat-flat-button color="primary" type="submit">Resetar senha</button>
+  <mat-dialog-actions class="dialogo__acoes">
+    <button mat-stroked-button class="botao-neutro" type="button" (click)="dialogRef.close()">
+      Cancelar
+    </button>
+    <button mat-flat-button type="submit">Resetar senha</button>
   </mat-dialog-actions>
 </form>

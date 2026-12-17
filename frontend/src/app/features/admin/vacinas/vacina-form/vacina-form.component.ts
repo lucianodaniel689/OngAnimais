@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { catchError, map, of } from 'rxjs';
-import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
@@ -14,13 +14,18 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { AnimalRespostaDto, AnimalService, VacinaService } from '@app/core/api';
 import { mensagemErro } from '@app/core/http/error.interceptor';
+import { naoAntesDoCampo } from '@app/core/forms/validadores';
 import {
   ConfirmDialogComponent,
   ConfirmDialogData,
   LoadingComponent,
 } from '@app/shared/components';
 
-/** Formulário de cadastro/edição de uma vacina aplicada em um animal. */
+/**
+ * Formulário de cadastro/edição de uma vacina aplicada em um animal — padrão `.formulario__*`
+ * (modelo "Cadastrar animal"): seções Vacina / Datas / Observações, resumo "Confira os N campos
+ * destacados", campos travados enquanto salva e, na edição, Excluir com contorno de perigo.
+ */
 @Component({
   selector: 'app-vacina-form',
   standalone: true,
@@ -28,7 +33,6 @@ import {
   imports: [
     ReactiveFormsModule,
     RouterLink,
-    MatCardModule,
     MatFormFieldModule,
     MatInputModule,
     MatSelectModule,
@@ -96,23 +100,40 @@ export class VacinaFormComponent {
     this.voltaParaFicha() && this.fichaAnimalId() ? { aba: 'vacinas' } : null,
   );
 
+  /** Texto do link de volta ("Ficha de Amora" ou a lista de animais). */
+  readonly rotuloVoltar = computed(() => {
+    const animalId = this.fichaAnimalId();
+    if (!this.voltaParaFicha() || !animalId) {
+      return 'Animais cadastrados';
+    }
+    const animal = this.animais().find((a) => a.id === animalId);
+    return animal?.nome ? `Ficha de ${animal.nome}` : 'Ficha do animal';
+  });
+
   readonly animais = signal<AnimalRespostaDto[]>([]);
   readonly carregandoDados = signal(false);
   readonly carregando = signal(false);
   readonly excluindo = signal(false);
   readonly erro = signal<string | null>(null);
+  /** Já houve uma tentativa de enviar com erro — liga o resumo "Confira os N campos destacados". */
+  private readonly tentouEnviar = signal(false);
 
   readonly form = this.fb.nonNullable.group({
     animalId: [null as number | null, Validators.required],
     nome: ['', [Validators.required, Validators.maxLength(150)]],
     dataAplicacao: [null as Date | null, Validators.required],
-    proximaDose: [null as Date | null],
+    proximaDose: [null as Date | null, [naoAntesDoCampo('dataAplicacao')]],
     veterinario: ['', [Validators.maxLength(150)]],
     observacoes: [''],
   });
 
   constructor() {
     this.carregarAnimais();
+
+    // Mudar a aplicação reavalia a próxima dose (não pode ficar antes dela).
+    this.form.controls.dataAplicacao.valueChanges
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => this.form.controls.proximaDose.updateValueAndValidity({ emitEvent: false }));
 
     effect(() => {
       const id = this.id();
@@ -141,8 +162,17 @@ export class VacinaFormComponent {
     });
   }
 
+  /** Quantos campos estão inválidos depois de uma tentativa de envio (resumo do topo). */
+  camposComErro(): number {
+    if (!this.tentouEnviar()) {
+      return 0;
+    }
+    return Object.values(this.form.controls).filter((c) => c.invalid).length;
+  }
+
   enviar(): void {
     if (this.form.invalid) {
+      this.tentouEnviar.set(true);
       this.form.markAllAsTouched();
       return;
     }
@@ -150,27 +180,28 @@ export class VacinaFormComponent {
     const v = this.form.getRawValue();
     this.carregando.set(true);
     this.erro.set(null);
+    this.form.disable();
 
     const id = this.id();
     const requisicao = id
       ? this.vacinaService.vacinaAtualizar({
           id: Number(id),
           vacinaUpdateDto: {
-            nome: v.nome,
+            nome: v.nome.trim(),
             dataAplicacao: this.paraDataIso(v.dataAplicacao!),
             proximaDose: v.proximaDose ? this.paraDataIso(v.proximaDose) : undefined,
-            veterinario: v.veterinario || undefined,
-            observacoes: v.observacoes || undefined,
+            veterinario: v.veterinario.trim() || undefined,
+            observacoes: v.observacoes.trim() || undefined,
           },
         })
       : this.vacinaService.vacinaCriar({
           vacinaCreateDto: {
             animalId: v.animalId!,
-            nome: v.nome,
+            nome: v.nome.trim(),
             dataAplicacao: this.paraDataIso(v.dataAplicacao!),
             proximaDose: v.proximaDose ? this.paraDataIso(v.proximaDose) : undefined,
-            veterinario: v.veterinario || undefined,
-            observacoes: v.observacoes || undefined,
+            veterinario: v.veterinario.trim() || undefined,
+            observacoes: v.observacoes.trim() || undefined,
           },
         });
 
@@ -186,9 +217,18 @@ export class VacinaFormComponent {
       },
       error: (err) => {
         this.carregando.set(false);
+        this.liberarForm();
         this.erro.set(mensagemErro(err, 'Não foi possível salvar a vacina.'));
       },
     });
+  }
+
+  /** Destrava o formulário depois de um erro — na edição o animal continua fixo. */
+  private liberarForm(): void {
+    this.form.enable();
+    if (this.editando()) {
+      this.form.controls.animalId.disable();
+    }
   }
 
   /** Volta para onde a tela foi aberta: ficha do animal (aba Vacinas) ou, na falta de um, a lista de animais. */
@@ -206,11 +246,12 @@ export class VacinaFormComponent {
     const ref = this.dialog.open(ConfirmDialogComponent, {
       data: {
         titulo: 'Excluir vacina',
-        mensagem: `Tem certeza que deseja excluir o registro de "${this.form.controls.nome.value}"? Essa ação não pode ser desfeita.`,
+        pergunta: `Deseja excluir a vacina ${this.form.controls.nome.value}?`,
+        mensagem: 'O registro sai da carteira de vacinação do animal.',
+        rodape: 'Essa ação não pode ser desfeita.',
         textoConfirmar: 'Excluir',
         perigoso: true,
       } satisfies ConfirmDialogData,
-      width: 'min(400px, 92vw)',
     });
 
     ref.afterClosed().subscribe((confirmado) => {

@@ -1,50 +1,7 @@
-// Estrutura da página (cabeçalho, card, filtros, tabela clicável, erro, vazio) vem das
-// classes globais de `styles/_padroes.scss`. Aqui fica só o que é desta lista.
-
-// Miniatura da foto do animal — ajuda a identificar de cara na lista.
-.adocao-lista__miniatura {
-  display: block;
-  width: 40px;
-  height: 40px;
-  border-radius: var(--raio-full);
-  object-fit: cover;
-  border: 1px solid var(--cor-borda);
-}
-
-.adocao-lista__miniatura--vazia {
-  display: grid;
-  place-items: center;
-  background: var(--cor-fundo);
-  color: var(--cor-borda);
-}
-
-.adocao-lista__miniatura--vazia mat-icon {
-  font-size: 22px;
-  width: 22px;
-  height: 22px;
-}
-
-.adocao-lista__tabela .mat-column-foto {
-  width: 56px;
-  padding-right: var(--esp-2);
-}
-
-// Nome do animal linka para a ficha (aba Candidaturas).
-.adocao-lista__link-ficha {
-  color: inherit;
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.adocao-lista__link-ficha:hover,
-.adocao-lista__link-ficha:focus-visible {
-  text-decoration: underline;
-  color: var(--cor-primaria-escura);
-}
-
-.adocao-lista__observacoes {
-  max-width: 220px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+// "Solicitações de adoção" no modelo de "Animais cadastrados": cabeçalho, filtro, tabela,
+// cartões do celular, estado vazio e paginação vêm dos padrões globais `.lista-*` e `.campo`
+// (`styles/_padroes.scss`). Aqui só o tamanho do filtro no desktop (um seletor + "Limpar").
+.adocao-lista__filtros {
+  --lista-filtros-colunas: minmax(0, 260px) auto;
+  justify-content: start;
 }

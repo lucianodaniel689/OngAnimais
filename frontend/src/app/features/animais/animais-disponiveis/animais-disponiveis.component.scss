@@ -1,130 +1,187 @@
+// "Quero adotar" (design do Figma, frames "Quero adotar · Desktop/Celular"): título em Fredoka,
+// subtítulo com a contagem (embaixo no celular, à direita no desktop), filtros entre duas
+// linhas, grade de cards-etiqueta (1 → 2 → 3 → 4 colunas) e "Mostrar mais animais".
 .pagina-adotar {
-  padding-block: var(--esp-6) var(--esp-7);
+  padding-block: 32px var(--esp-8);
 }
 
-.pagina-adotar__cabecalho {
-  text-align: center;
-  margin-bottom: var(--esp-5);
+.pagina-adotar__voltar {
+  margin-bottom: var(--esp-3);
 }
 
-.pagina-adotar__cabecalho h1 {
-  font-family: var(--fonte-display);
+.pagina-adotar__titulo {
+  margin: 0;
+  font-family: var(--fonte-cartaz);
+  font-size: 44px;
+  font-weight: 400;
+  line-height: 1.05;
+  text-transform: uppercase;
 }
 
-.pagina-adotar__cabecalho p {
-  color: var(--cor-texto-suave);
-}
-
-.pagina-adotar__filtros-grupos {
+.pagina-adotar__subtitulo-linha {
   display: flex;
   flex-direction: column;
   gap: var(--esp-3);
-  margin-bottom: var(--esp-5);
+  margin-top: var(--esp-3);
 }
 
-.pagina-adotar__filtro-grupo {
-  display: flex;
-  flex-direction: column;
-  gap: var(--esp-1);
-  // Sem isso o filho com overflow-x tenta crescer pra caber todos os chips
-  // numa linha só, em vez de respeitar a largura disponível e rolar.
-  min-width: 0;
-}
-
-.pagina-adotar__filtro-rotulo {
-  font-size: var(--texto-xs);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+.pagina-adotar__subtitulo {
+  margin: 0;
   color: var(--cor-texto-suave);
+  font-size: var(--texto-md);
 }
 
-// No celular os chips ficam numa faixa horizontal com scroll (padrão comum de
-// filtro por categoria em apps de navegação) em vez de quebrar linha
-// centralizado, que vira uma "nuvem" e empurra a lista pra baixo.
+.pagina-adotar__contagem {
+  margin: 0;
+  color: var(--cor-texto-suave);
+  font-size: var(--texto-sm);
+  font-weight: 700;
+}
+
+.pagina-adotar__erro {
+  margin-top: var(--esp-5);
+}
+
+// Faixa de filtros entre duas linhas: grupos empilhados no celular, lado a lado no desktop.
 .pagina-adotar__filtros {
   display: flex;
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: none;
-  padding-block: 2px; // espaço pro anel de foco do chip não ser cortado
-
-  &::-webkit-scrollbar {
-    display: none;
-  }
-
-  ::ng-deep .mdc-evolution-chip-set__chips {
-    flex-wrap: nowrap;
-  }
-
-  ::ng-deep .mat-mdc-chip {
-    cursor: pointer;
-    flex-shrink: 0;
-  }
+  flex-direction: column;
+  gap: 20px;
+  margin-top: var(--esp-5);
+  padding-block: var(--esp-5);
+  border-block: 1px solid var(--cor-borda);
 }
 
-// Em telas maiores sobra espaço: grupos lado a lado, chips centralizados e
-// livres para quebrar linha normalmente.
-@media (min-width: 768px) {
-  .pagina-adotar__filtros-grupos {
-    flex-direction: row;
-    justify-content: center;
-    align-items: flex-start;
-    gap: var(--esp-6);
-  }
-
-  .pagina-adotar__filtro-grupo {
-    align-items: center;
-  }
-
-  .pagina-adotar__filtros {
-    overflow-x: visible;
-    justify-content: center;
-
-    ::ng-deep .mdc-evolution-chip-set__chips {
-      flex-wrap: wrap;
-      justify-content: center;
-    }
-  }
-}
-
-.pagina-adotar__estado {
-  display: flex;
-  justify-content: center;
-  padding: var(--esp-6);
+// "0 resultados · Gato · Porte grande · Macho" — só com filtro ativo.
+.pagina-adotar__resumo {
+  margin: var(--esp-5) 0 0;
   color: var(--cor-texto-suave);
-}
-
-.pagina-adotar__estado--erro {
-  color: var(--cor-perigo);
+  font-size: var(--texto-sm);
+  font-weight: 700;
 }
 
 .pagina-adotar__grade {
   display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--esp-4);
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--esp-5);
+  margin-top: var(--esp-6);
 }
 
 .pagina-adotar__mais {
   display: flex;
   justify-content: center;
-  margin-top: var(--esp-5);
+  margin-top: var(--esp-6);
+}
+
+.pagina-adotar__mais button {
+  --mdc-outlined-button-container-height: 52px;
+  width: min(260px, 100%);
+}
+
+// --- Estados vazios: mini etiqueta com ícone + título + texto + link ------------------
+.pagina-adotar__vazio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-block: 56px var(--esp-7);
+  text-align: center;
+}
+
+.pagina-adotar__vazio-etiqueta {
+  display: grid;
+  place-items: center;
+  width: 80px;
+  height: 92px;
+  padding-top: var(--esp-4); // o ícone fica abaixo do furo
+  --etiqueta-canto: 12px;
+}
+
+.pagina-adotar__vazio-etiqueta mat-icon {
+  width: 28px;
+  height: 28px;
+  font-size: 28px;
+  color: var(--cor-primaria);
+}
+
+.pagina-adotar__vazio-titulo {
+  max-width: 660px;
+  margin: var(--esp-5) 0 0;
+  font-family: var(--fonte-serifa);
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.pagina-adotar__vazio-texto {
+  margin: var(--esp-3) 0 var(--esp-5);
+  color: var(--cor-texto-suave);
+  font-size: var(--texto-sm);
+}
+
+// "Limpar filtros" é uma ação (botão), com a cara de `.link-acao`.
+.pagina-adotar__limpar {
+  padding: 0;
+  border: none;
+  background: none;
+  font-family: inherit;
+  cursor: pointer;
 }
 
 // Mobile-first: 1 coluna → 2 → 3 → 4 conforme a largura cresce.
 @media (min-width: 480px) {
   .pagina-adotar__grade {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (min-width: 768px) {
+  .pagina-adotar {
+    padding-top: var(--esp-7);
+  }
+
+  .pagina-adotar__titulo {
+    font-size: 64px;
+  }
+
+  .pagina-adotar__subtitulo-linha {
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--esp-5);
+  }
+
+  .pagina-adotar__subtitulo {
+    font-size: var(--texto-lg);
+  }
+
+  .pagina-adotar__contagem {
+    flex-shrink: 0;
+  }
+
+  .pagina-adotar__filtros {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: var(--esp-5) 40px;
+    margin-top: 28px;
+  }
+
   .pagina-adotar__grade {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--esp-6) var(--esp-5);
+  }
+
+  .pagina-adotar__vazio {
+    padding-block: 120px 80px;
+  }
+
+  .pagina-adotar__vazio-titulo {
+    font-size: 32px;
   }
 }
 
 @media (min-width: 1024px) {
   .pagina-adotar__grade {
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }

@@ -1,0 +1,13 @@
+# Só o código-fonte entra no build da imagem do site.
+node_modules
+dist
+.angular
+.vscode
+.idea
+coverage
+swagger.json
+*.log
+.env
+.env.*
+Dockerfile
+.dockerignore

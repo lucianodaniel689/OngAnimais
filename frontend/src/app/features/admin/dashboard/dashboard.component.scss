@@ -1,67 +1,219 @@
-// Card, instrução, tabela clicável, erro e vazio da prévia de pendentes vêm das classes
-// globais de `styles/_padroes.scss`. Aqui fica só o layout próprio do dashboard.
+// Dashboard (design do Figma "Dashboard · Desktop/Celular"). Erro vem da classe global
+// `.mensagem-erro`; o resto é layout próprio da tela.
 
-.dash__cabecalho {
-  margin-bottom: var(--esp-5);
+.dash__titulo {
+  margin: 0;
+  font-family: var(--fonte-display);
+  font-size: 30px;
+  font-weight: 500;
+  line-height: 1.15;
 }
 
-.dash__cabecalho p {
+.dash__subtitulo {
+  margin: var(--esp-2) 0 0;
   color: var(--cor-texto-suave);
+  font-size: var(--texto-sm);
 }
 
+// Cartões de número: 2 por linha no celular (o 3º, de Admin, ocupa a linha inteira e fica
+// horizontal); no desktop, todos lado a lado (2 para Comum, 3 para Admin).
 .dash__kpis {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--esp-3);
-  margin-bottom: var(--esp-5);
+  margin: var(--esp-5) 0;
 }
 
-@media (min-width: 600px) {
-  .dash__kpis {
-    // auto-fit em vez de um número fixo de colunas: a quantidade de tiles varia
-    // (Comum vê 2, Admin vê 3) e um valor fixo deixaria colunas vazias.
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  }
+.dash__kpi-largo {
+  grid-column: 1 / -1;
+}
+
+// --- Solicitações pendentes -------------------------------------------------------------
+.dash__pendentes {
+  overflow: hidden;
+  border: 1px solid var(--cor-borda);
+  border-radius: 16px;
+  background-color: var(--cor-superficie);
 }
 
 .dash__pendentes-cabecalho {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--esp-3);
-  margin-bottom: var(--esp-3);
+  gap: var(--esp-4);
+  padding: 20px var(--esp-4);
+  border-bottom: 1px solid var(--cor-borda);
 }
 
-.dash__pendentes-cabecalho h2 {
-  margin: 0 0 var(--esp-1);
-  font-size: var(--texto-lg);
-}
-
-.dash__pendentes-cabecalho p {
+.dash__pendentes-titulo {
   margin: 0;
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.dash__ver-todas {
+  --mdc-outlined-button-container-height: 40px;
+  flex-shrink: 0;
+}
+
+.dash__ver-todas mat-icon {
+  width: 15px;
+  height: 15px;
+  font-size: 15px;
+}
+
+.dash__pendentes-erro {
+  margin: var(--esp-4);
+}
+
+.dash__lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dash__lista li + li {
+  border-top: 1px solid var(--cor-borda);
+}
+
+// Linha: foto · animal/adotante · seta; a data vai embaixo, à direita (no desktop, na linha).
+.dash__linha {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) auto;
+  grid-template-areas:
+    'foto info seta'
+    'data data data';
+  align-items: center;
+  column-gap: var(--esp-4);
+  padding: var(--esp-4);
+  color: var(--cor-texto);
+  text-decoration: none;
+  transition: background-color var(--transicao-rapida);
+}
+
+.dash__linha:hover {
+  background-color: var(--cor-superficie-alt);
+}
+
+.dash__linha:focus-visible {
+  outline: 2px solid var(--cor-primaria);
+  outline-offset: -2px;
+}
+
+.dash__foto {
+  grid-area: foto;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--raio-sm);
+  object-fit: cover;
+  background-color: var(--cor-superficie-alt);
+}
+
+.dash__foto--vazia {
+  display: grid;
+  place-items: center;
   color: var(--cor-texto-suave);
 }
 
-// Célula "Animal / adotante": ícone + nome do animal com o adotante embaixo.
-.dash__pendente {
+.dash__linha-info {
   display: flex;
-  align-items: center;
-  gap: var(--esp-3);
-}
-
-.dash__pendente-icone {
-  flex-shrink: 0;
-  color: var(--cor-alerta);
-}
-
-.dash__pendente-info {
-  display: flex;
+  grid-area: info;
   flex-direction: column;
+  gap: 2px;
   min-width: 0;
 }
 
-.dash__pendente-info span {
-  font-size: var(--texto-sm);
+.dash__linha-info strong {
+  font-size: var(--texto-md);
+  font-weight: 800;
+}
+
+.dash__linha-info span {
+  overflow: hidden;
   color: var(--cor-texto-suave);
+  font-size: var(--texto-sm);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.dash__linha-data {
+  grid-area: data;
+  justify-self: end;
+  margin-top: var(--esp-1);
+  color: var(--cor-texto-suave);
+  font-size: 13px;
+}
+
+.dash__linha-seta {
+  grid-area: seta;
+  width: 20px;
+  height: 20px;
+  font-size: 20px;
+  color: var(--cor-primaria);
+}
+
+// Sem pendências: ícone de caixa de entrada + frase, centralizados.
+.dash__vazio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--esp-3);
+  padding: 72px var(--esp-4);
+  text-align: center;
+}
+
+.dash__vazio mat-icon {
+  width: 28px;
+  height: 28px;
+  font-size: 28px;
+  color: var(--cor-texto-suave);
+}
+
+.dash__vazio p {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+@media (min-width: 600px) {
+  .dash__titulo {
+    font-size: 40px;
+  }
+
+  .dash__subtitulo {
+    font-size: var(--texto-md);
+  }
+
+  // auto-fit: Comum vê 2 cartões, Admin vê 3 — sem coluna vazia.
+  .dash__kpis {
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: var(--esp-4);
+    margin: var(--esp-6) 0;
+  }
+
+  .dash__kpi-largo {
+    grid-column: auto;
+  }
+
+  .dash__pendentes-cabecalho {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--esp-5);
+  }
+
+  .dash__linha {
+    grid-template-columns: 48px minmax(0, 1fr) auto auto;
+    grid-template-areas: 'foto info data seta';
+    padding: var(--esp-4) var(--esp-5);
+  }
+
+  .dash__linha-data {
+    margin-top: 0;
+  }
+
+  .dash__vazio {
+    min-height: 330px;
+    justify-content: center;
+  }
 }

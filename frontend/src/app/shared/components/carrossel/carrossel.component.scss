@@ -19,12 +19,34 @@
   will-change: transform;
 }
 
+// Durante o arrasto a trilha segue o ponteiro sem atraso; ao soltar, a transição volta e ela
+// desliza até o slide (ou de volta ao lugar).
+// O conteúdo do slide para de receber o ponteiro enquanto arrasta (sem hover nem mãozinha do
+// slide clicável) — assim vale o cursor da janela.
+.carrossel__trilha--arrastando {
+  transition: none;
+  pointer-events: none;
+}
+
+// Com o mouse, arrastar não seleciona texto (o arrastar nativo da imagem já é barrado no
+// `dragstart`). O cursor de "agarrando" só aparece durante o arrasto: em repouso o slide pode ser
+// um botão (hero), que mantém a mãozinha de clique.
+.carrossel__janela--arrastavel {
+  user-select: none;
+}
+
+.carrossel__janela--arrastando {
+  cursor: grabbing;
+}
+
 .carrossel__slide {
   flex: 0 0 100%;
   min-width: 0;
 }
 
 // --- Setas ------------------------------------------------------------------
+// Botão de papel com borda fina e chevron do Material Symbols — mesma linguagem do botão de
+// menu do cabeçalho (design do Figma: sem sombra).
 .carrossel__seta {
   position: absolute;
   top: 50%;
@@ -34,17 +56,23 @@
   justify-content: center;
   width: 36px;
   height: 36px;
-  font-size: 1.6rem;
-  line-height: 1;
+  padding: 0;
   color: var(--cor-texto);
-  background-color: rgba(255, 255, 255, 0.85);
+  background-color: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
   border-radius: var(--raio-full);
-  box-shadow: var(--sombra-md);
+  cursor: pointer;
   transition: background-color var(--transicao-rapida);
 }
 
+.carrossel__seta mat-icon {
+  width: 22px;
+  height: 22px;
+  font-size: 22px;
+}
+
 .carrossel__seta:hover {
-  background-color: #ffffff;
+  background-color: var(--cor-superficie-alt);
 }
 
 .carrossel__seta--anterior {
@@ -55,36 +83,38 @@
 }
 
 // --- Indicadores ------------------------------------------------------------
+// Pontos redondos como no Figma: os demais de 6px no tom da borda, o ativo de 8px na cor de
+// destaque (o ativo não vira traço).
 .carrossel__indicadores {
   display: flex;
   justify-content: center;
-  gap: var(--esp-2);
+  align-items: center;
+  gap: 7px;
   margin-top: var(--esp-3);
 }
 
 .carrossel__ponto {
-  width: 9px;
-  height: 9px;
+  width: 6px;
+  height: 6px;
   padding: 0;
+  border: none;
   border-radius: var(--raio-full);
   background-color: var(--cor-borda);
+  cursor: pointer;
   transition:
     background-color var(--transicao-rapida),
-    width var(--transicao-rapida);
+    width var(--transicao-rapida),
+    height var(--transicao-rapida);
 }
 
 .carrossel__ponto--ativo {
-  width: 24px;
+  width: 8px;
+  height: 8px;
   background-color: var(--cor-primaria);
 }
 
-// Em telas maiores as setas ficam um pouco maiores e mais afastadas.
+// Em telas maiores as setas ficam mais afastadas da borda (o tamanho é o do Figma: 36px).
 @media (min-width: 768px) {
-  .carrossel__seta {
-    width: 44px;
-    height: 44px;
-    font-size: 2rem;
-  }
   .carrossel__seta--anterior {
     left: var(--esp-4);
   }
@@ -96,32 +126,30 @@
 // --- Variante "destaque" (hero) ------------------------------------------------
 // Indicadores sobre a imagem, no canto inferior direito, numa pílula de papel — assim a foto
 // usa toda a altura. O canto esquerdo fica livre para a legenda do slide (ex.: a etiqueta).
+// Desenho do Figma: pílula de papel de 25px de altura com os pontos. Fica no canto inferior
+// direito por padrão; quem usa pode centralizar com `--carrossel-indicadores-esquerda: 0` e
+// `--carrossel-indicadores-direita: 0` (galeria da modal do animal).
 :host(.carrossel--destaque) .carrossel__indicadores {
   position: absolute;
-  right: var(--esp-3);
-  bottom: var(--esp-3);
-  margin: 0;
-  padding: var(--esp-2) var(--esp-3);
+  left: var(--carrossel-indicadores-esquerda, auto);
+  right: var(--carrossel-indicadores-direita, 18px);
+  bottom: 17px;
+  width: fit-content;
+  height: 25px;
+  margin: 0 auto;
+  padding: 0 9px;
   border-radius: var(--raio-full);
-  background-color: color-mix(in srgb, var(--cor-superficie) 88%, transparent);
-  box-shadow: var(--sombra-sm);
+  background-color: var(--cor-superficie);
 }
 
-:host(.carrossel--destaque) .carrossel__seta {
-  width: 44px;
-  height: 44px;
-  font-size: 2rem;
+// Recorta só na horizontal (os slides vizinhos), não na vertical: a legenda do slide pode
+// "pendurar" para fora da foto, como a etiqueta do hero no design.
+:host(.carrossel--destaque) .carrossel__janela {
+  overflow: clip visible;
 }
 
 @media (min-width: 768px) {
   :host(.carrossel--destaque) .carrossel__indicadores {
-    right: var(--esp-5);
-    bottom: var(--esp-5);
-  }
-
-  :host(.carrossel--destaque) .carrossel__seta {
-    width: 56px;
-    height: 56px;
-    font-size: 2.5rem;
+    right: var(--carrossel-indicadores-direita, var(--esp-5));
   }
 }

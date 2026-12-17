@@ -1,9 +1,2 @@
-// Estrutura (página, cabeçalho, card, erro, campos, ações) vem das classes globais de
-// `styles/_padroes.scss`. Aqui fica só o que é deste formulário.
-
-// Aviso dentro do card quando não há animal disponível — mais compacto que `.estado-vazio`.
-.adocao-form__vazio {
-  padding: var(--esp-4) 0;
-  color: var(--cor-texto-suave);
-  text-align: center;
-}
+// Estrutura (cabeçalho, cartão, seções, campos, erros, aviso, ações) vem do padrão global
+// `.formulario__*` (`styles/_padroes.scss`) — este formulário não tem estilo próprio.

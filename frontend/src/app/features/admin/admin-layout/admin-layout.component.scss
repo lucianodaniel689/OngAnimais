@@ -1,74 +1,342 @@
+// Painel da equipe (design do Figma "Dashboard"). O header/footer globais não renderizam em
+// /admin (ver AppComponent), então o shell ocupa a viewport inteira. Mobile-first: a barra do
+// topo mostra a marca + botão do menu (gaveta); a partir de 769px (`BREAKPOINT_MOBILE` é
+// max-width 768px) o menu fica fixo e a barra mostra o caminho da página + a conta.
 .admin {
-  // o header/footer globais não renderizam em /admin (ver AppComponent),
-  // então o shell do painel ocupa a viewport inteira.
   height: 100vh;
   background-color: var(--cor-fundo);
 }
 
+// --- Menu lateral ---------------------------------------------------------------------
 .admin__sidenav {
-  width: 260px;
+  // O Material arredonda o canto do sidenav por padrão; no design ele é reto.
+  --mat-sidenav-container-shape: 0;
+  border-radius: 0;
+  width: 248px;
   border-right: 1px solid var(--cor-borda);
   background-color: var(--cor-superficie);
+}
+
+// O conteúdo do sidenav em coluna, para o rodapé (conta, Ver site, Sair) ir para o fim.
+.admin__sidenav ::ng-deep .mat-drawer-inner-container {
   display: flex;
   flex-direction: column;
+  padding: 28px 20px 24px;
 }
 
 .admin__marca {
   display: flex;
   align-items: center;
-  gap: var(--esp-2);
-  padding: var(--esp-4);
-  font-weight: var(--peso-bold);
-  font-size: var(--texto-lg);
-  border-bottom: 1px solid var(--cor-borda);
+  justify-content: space-between;
+  gap: var(--esp-3);
 }
 
+.admin__marca-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  color: var(--cor-texto);
+  text-decoration: none;
+}
 
-.admin__sidenav .ativo {
+.admin__marca-nome {
+  overflow: hidden;
+  font-family: var(--fonte-display);
+  font-size: 22px;
+  font-weight: 500;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.admin__nav {
+  margin-top: var(--esp-5);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.admin__item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 46px;
+  padding: 0 var(--esp-3);
+  border-radius: var(--raio-md);
+  color: var(--cor-texto);
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color var(--transicao-rapida);
+}
+
+.admin__item mat-icon {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  font-size: 22px;
+}
+
+.admin__item:hover {
+  background-color: var(--cor-superficie-alt);
+}
+
+.admin__item:focus-visible {
+  outline: 2px solid var(--cor-primaria);
+  outline-offset: 2px;
+}
+
+// Item da página atual: tom claro do destaque com o texto na cor de destaque.
+.admin__item--ativo,
+.admin__item--ativo:hover {
   background-color: var(--cor-primaria-clara);
-  color: var(--cor-primaria-escura);
+  color: var(--cor-primaria);
 }
 
-.admin__sidenav-rodape {
-  margin-top: auto;
+// --- Grupo "Mais opções" (itens de uso eventual) ------------------------------------------
+// Hierarquia: separado dos principais por uma linha, com um rótulo pequeno em caixa alta (o
+// mesmo tom de "Área da equipe") e itens menores em texto suave.
+.admin__grupo {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: var(--esp-3);
+  padding-top: var(--esp-3);
   border-top: 1px solid var(--cor-borda);
 }
 
-// --- Conteúdo ---------------------------------------------------------------
-.admin__toolbar {
+.admin__grupo-botao {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 36px;
+  padding: 0 var(--esp-3);
+  border: none;
+  border-radius: var(--raio-md);
+  background: none;
+  color: var(--cor-texto-suave);
+  font: inherit;
+  font-size: var(--texto-xs);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color var(--transicao-rapida);
+}
+
+.admin__grupo-botao:hover {
+  background-color: var(--cor-superficie-alt);
+}
+
+.admin__grupo-botao:focus-visible {
+  outline: 2px solid var(--cor-primaria);
+  outline-offset: 2px;
+}
+
+.admin__grupo-seta {
+  width: 20px;
+  height: 20px;
+  font-size: 20px;
+  transition: transform var(--transicao-rapida);
+}
+
+.admin__grupo-seta--aberta {
+  transform: rotate(180deg);
+}
+
+.admin__grupo-itens {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+// `[hidden]` precisa vencer o `display: flex` acima.
+.admin__grupo-itens[hidden] {
+  display: none;
+}
+
+.admin__item--secundario {
+  gap: 12px;
+  height: 40px;
+  color: var(--cor-texto-suave);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+// A página atual continua em destaque também dentro do grupo.
+.admin__item--secundario.admin__item--ativo {
+  color: var(--cor-primaria);
+  font-weight: 700;
+}
+
+.admin__item--secundario mat-icon {
+  width: 20px;
+  height: 20px;
+  font-size: 20px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin__grupo-seta {
+    transition: none;
+  }
+}
+
+// Rodapé do menu: conta conectada, "Ver site ↗" e "Sair".
+.admin__sidenav-rodape {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3);
+  margin-top: auto;
+  padding-top: var(--esp-5);
+  border-top: 1px solid var(--cor-borda);
+}
+
+.admin__conta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0 0 var(--esp-1);
+}
+
+.admin__conta-nome {
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.admin__ver-site {
+  --mdc-outlined-button-container-height: 40px;
+  justify-content: flex-start;
+  width: 100%;
+}
+
+.admin__ver-site mat-icon {
+  width: 15px;
+  height: 15px;
+  font-size: 15px;
+}
+
+.admin__sair {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: var(--esp-2) var(--esp-3);
+  border: none;
+  border-radius: var(--raio-md);
+  background: none;
+  color: var(--cor-texto);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.admin__sair:hover {
+  background-color: var(--cor-superficie-alt);
+}
+
+.admin__sair mat-icon {
+  width: 22px;
+  height: 22px;
+  font-size: 22px;
+}
+
+// Botão quadrado com borda (abrir/fechar o menu) — mesma linguagem do cabeçalho do site.
+.admin__botao-quadrado {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 38px;
+  padding: 0;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-md);
+  background-color: var(--cor-superficie);
+  color: var(--cor-texto);
+  cursor: pointer;
+}
+
+.admin__botao-quadrado:hover {
+  background-color: var(--cor-superficie-alt);
+}
+
+.admin__botao-quadrado mat-icon {
+  width: 21px;
+  height: 21px;
+  font-size: 21px;
+}
+
+// --- Barra do topo ----------------------------------------------------------------------
+.admin__topo {
   position: sticky;
   top: 0;
   z-index: 5;
-  background-color: var(--cor-superficie);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-4);
+  height: 72px;
+  padding: 0 20px;
   border-bottom: 1px solid var(--cor-borda);
-  gap: var(--esp-2);
+  background-color: var(--cor-fundo);
 }
 
-.admin__titulo {
-  font-size: var(--texto-md);
-  font-weight: var(--peso-semibold);
+// No celular a barra mostra só a marca + o botão do menu.
+.admin__caminho,
+.admin__topo-conta {
+  display: none;
+  margin: 0;
 }
 
-.admin__spacer {
-  flex: 1 1 auto;
-}
-
-.admin__usuario {
+.admin__caminho {
   font-size: var(--texto-sm);
-  color: var(--cor-texto-suave);
-  // Nome longo não pode empurrar o botão de sair num celular estreito.
-  max-width: min(240px, 30vw);
+  font-weight: 800;
+}
+
+.admin__topo-conta {
   overflow: hidden;
-  text-overflow: ellipsis;
+  font-size: 13px;
+  font-weight: 700;
   white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
+// --- Conteúdo ---------------------------------------------------------------------------
 .admin__main {
-  padding: var(--esp-5) var(--esp-4) var(--esp-7);
+  padding: var(--esp-5) 20px var(--esp-6);
 }
 
-@media (min-width: 768px) {
+.admin__caminho-celular {
+  margin: 0 0 var(--esp-4);
+  color: var(--cor-texto-suave);
+  font-size: var(--texto-xs);
+  font-weight: 800;
+}
+
+.admin__rodape-celular {
+  margin: var(--esp-6) 0 0;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+@media (min-width: 769px) {
+  .admin__topo {
+    padding: 0 40px;
+  }
+
+  .admin__caminho,
+  .admin__topo-conta {
+    display: block;
+  }
+
+  .admin__topo-marca,
+  .admin__topo-menu,
+  .admin__caminho-celular,
+  .admin__rodape-celular {
+    display: none;
+  }
+
   .admin__main {
-    padding: var(--esp-6) var(--esp-5) var(--esp-7);
+    padding: 40px 40px var(--esp-7);
   }
 }

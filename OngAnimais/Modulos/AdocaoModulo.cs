@@ -70,7 +70,7 @@ namespace OngAnimais.Modulos
         /// não é reservado neste momento — outras pessoas ainda podem se candidatar;
         /// a reserva só acontece quando a ONG aprova uma das candidaturas.
         /// O adotante é reutilizado pelo email (dedup): se já solicitou antes, o mesmo
-        /// registro é aproveitado com nome/telefone atualizados. O mesmo email não pode
+        /// registro é aproveitado com nome/telefone/endereço atualizados. O mesmo email não pode
         /// ter duas candidaturas pendentes para o mesmo animal.
         /// </summary>
         /// <param name="dto">Dados da solicitação e do adotante.</param>
@@ -112,25 +112,28 @@ namespace OngAnimais.Modulos
                     "SELECT id FROM adotantes WHERE LOWER(email) = LOWER(@Email) ORDER BY id LIMIT 1",
                     new { Email = dto.EmailAdotante }, transacao);
 
+                var endereco = dto.EnderecoAdotante.Trim();
+
                 if (adotanteId is null)
                 {
                     const string sqlAdotante = @"
-                        INSERT INTO adotantes (nome, email, telefone, created_at)
-                        VALUES (@NomeAdotante, @EmailAdotante, @TelefoneAdotante, NOW())
+                        INSERT INTO adotantes (nome, email, telefone, endereco, created_at)
+                        VALUES (@NomeAdotante, @EmailAdotante, @TelefoneAdotante, @Endereco, NOW())
                         RETURNING id";
 
                     adotanteId = await connection.QuerySingleAsync<int>(sqlAdotante, new
                     {
                         dto.NomeAdotante,
                         dto.EmailAdotante,
-                        dto.TelefoneAdotante
+                        dto.TelefoneAdotante,
+                        Endereco = endereco
                     }, transacao);
                 }
                 else
                 {
                     await connection.ExecuteAsync(
-                        "UPDATE adotantes SET nome = @NomeAdotante, telefone = @TelefoneAdotante WHERE id = @Id",
-                        new { dto.NomeAdotante, dto.TelefoneAdotante, Id = adotanteId }, transacao);
+                        "UPDATE adotantes SET nome = @NomeAdotante, telefone = @TelefoneAdotante, endereco = @Endereco WHERE id = @Id",
+                        new { dto.NomeAdotante, dto.TelefoneAdotante, Endereco = endereco, Id = adotanteId }, transacao);
                 }
 
                 const string sqlInsert = @"
@@ -207,6 +210,7 @@ namespace OngAnimais.Modulos
                     a.id, a.animal_id, an.nome AS nome_animal,
                     fp.url AS foto_animal_url, fp.larguras AS foto_animal_larguras,
                     a.adotante_id, ad.nome AS nome_adotante, ad.email AS email_adotante, ad.telefone AS telefone_adotante,
+                    ad.endereco AS endereco_adotante,
                     a.status, a.data_solicitacao, a.data_conclusao, a.observacoes,
                     EXISTS (
                         SELECT 1 FROM auditoria au
@@ -241,6 +245,7 @@ namespace OngAnimais.Modulos
                     a.id, a.animal_id, an.nome AS nome_animal,
                     fp.url AS foto_animal_url, fp.larguras AS foto_animal_larguras,
                     a.adotante_id, ad.nome AS nome_adotante, ad.email AS email_adotante, ad.telefone AS telefone_adotante,
+                    ad.endereco AS endereco_adotante,
                     a.status, a.data_solicitacao, a.data_conclusao, a.observacoes,
                     EXISTS (
                         SELECT 1 FROM auditoria au
@@ -435,6 +440,7 @@ namespace OngAnimais.Modulos
                     a.id, a.animal_id, an.nome AS nome_animal,
                     fp.url AS foto_animal_url, fp.larguras AS foto_animal_larguras,
                     a.adotante_id, ad.nome AS nome_adotante, ad.email AS email_adotante, ad.telefone AS telefone_adotante,
+                    ad.endereco AS endereco_adotante,
                     a.status, a.data_solicitacao, a.data_conclusao, a.observacoes,
                     EXISTS (
                         SELECT 1 FROM auditoria au

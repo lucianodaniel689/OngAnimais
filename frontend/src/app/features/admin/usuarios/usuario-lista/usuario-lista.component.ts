@@ -1,26 +1,27 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { DatePipe } from '@angular/common';
+import { DatePipe, NgTemplateOutlet } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { catchError, debounceTime, map, of } from 'rxjs';
-import { MatTableModule } from '@angular/material/table';
-import { MatSortModule, Sort } from '@angular/material/sort';
-import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { MatTooltipModule } from '@angular/material/tooltip';
-import { MatCardModule } from '@angular/material/card';
 import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { PerfilUsuario, UsuarioRespostaDto, UsuarioService } from '@app/core/api';
 import { ROTULO_PERFIL_USUARIO } from '@app/core/models';
 import { AuthService } from '@app/core/auth/auth.service';
 import { mensagemErro } from '@app/core/http/error.interceptor';
-import { LoadingComponent } from '@app/shared/components';
+import {
+  AvatarIniciaisComponent,
+  LoadingComponent,
+  MudancaPagina,
+  PaginacaoComponent,
+} from '@app/shared/components';
+import { OrdenacaoLista } from '@app/core/listas/ordenacao-lista';
 import { telaPequena } from '@app/core/layout/breakpoint.util';
 import {
   UsuarioFichaDialogComponent,
@@ -35,7 +36,14 @@ import {
 
 const TAMANHOS_PAGINA = [10, 20, 50];
 
-/** Lista de manutenção dos funcionários (usuários com login): busca, filtro, paginação, ordenação e ações. */
+/** Colunas ordenáveis (whitelist do backend: `nome`, `email`, `dataCriacao`). */
+type ColunaOrdenavel = 'nome' | 'email' | 'dataCriacao';
+
+/**
+ * Funcionários (usuários com login) no modelo de "Animais cadastrados": busca + situação (no
+ * celular atrás de "Filtros"), resumo dos filtros, tabela no desktop e cartões no celular, ordenação
+ * pelos cabeçalhos e paginação. A linha/cartão abre a ficha em modal (editar, excluir, resetar senha).
+ */
 @Component({
   selector: 'app-usuario-lista',
   standalone: true,
@@ -43,18 +51,16 @@ const TAMANHOS_PAGINA = [10, 20, 50];
   imports: [
     RouterLink,
     DatePipe,
+    NgTemplateOutlet,
     ReactiveFormsModule,
-    MatCardModule,
-    MatTableModule,
-    MatSortModule,
-    MatPaginatorModule,
     MatFormFieldModule,
     MatInputModule,
     MatSelectModule,
     MatButtonModule,
     MatIconModule,
-    MatTooltipModule,
+    AvatarIniciaisComponent,
     LoadingComponent,
+    PaginacaoComponent,
   ],
   templateUrl: './usuario-lista.component.html',
   styleUrl: './usuario-lista.component.scss',
@@ -67,25 +73,15 @@ export class UsuarioListaComponent {
   private dialog = inject(MatDialog);
   private snackbar = inject(MatSnackBar);
 
-  /** True em telas pequenas (≤ 768px). */
+  /** True em telas pequenas (≤ 768px): cartões em vez de tabela, filtros recolhidos. */
   protected readonly mobile = telaPequena();
 
   /** No celular os filtros começam recolhidos — a tabela aparece primeiro. */
   readonly filtrosAbertos = signal(false);
 
-  /**
-   * No celular a tabela mostra só o essencial — email, situação e data ficam na ficha.
-   * Sem coluna de ações: a linha inteira é clicável e abre a ficha em modal (ver `abrirFicha`),
-   * mesmo padrão das listas de animais e adoções.
-   */
-  readonly colunas = computed(() =>
-    this.mobile()
-      ? ['nome', 'perfil']
-      : ['nome', 'email', 'perfil', 'ativo', 'dataCriacao'],
-  );
   readonly tamanhosPagina = TAMANHOS_PAGINA;
 
-  /** Rótulo amigável do perfil (a linha do mat-table é não tipada no template). */
+  /** Rótulo amigável do perfil. */
   rotuloPerfil(perfil: PerfilUsuario | undefined): string {
     return perfil ? ROTULO_PERFIL_USUARIO[perfil] : '—';
   }
@@ -98,6 +94,22 @@ export class UsuarioListaComponent {
     ativo: [null as boolean | null],
   });
 
+  /** Valores dos filtros como signal (resumo e contagem do botão "Filtros"). */
+  private readonly valoresFiltros = signal(this.filtros.getRawValue());
+
+  /** Situação em uso — "Filtros (1)" no celular. */
+  readonly qtdFiltrosAtivos = computed(() => (this.valoresFiltros().ativo === null ? 0 : 1));
+
+  /** '"maria" · Inativo' — só com algum filtro em uso. */
+  readonly resumoFiltros = computed(() => {
+    const f = this.valoresFiltros();
+    const partes = [
+      f.busca?.trim() ? `"${f.busca.trim()}"` : '',
+      f.ativo === true ? 'Ativo' : f.ativo === false ? 'Inativo' : '',
+    ].filter(Boolean);
+    return partes.length ? partes.join(' · ') : null;
+  });
+
   readonly usuarios = signal<UsuarioRespostaDto[]>([]);
   readonly total = signal(0);
   readonly carregando = signal(true);
@@ -105,10 +117,7 @@ export class UsuarioListaComponent {
 
   readonly pagina = signal(1);
   readonly tamanhoPagina = signal(10);
-  readonly ordenarPor = signal('nome');
-  readonly descendente = signal(false);
-
-  readonly semResultados = computed(() => !this.carregando() && this.usuarios().length === 0);
+  readonly ordenacao = new OrdenacaoLista<ColunaOrdenavel>('nome', false, ['dataCriacao']);
 
   constructor() {
     // Filtro pré-aplicado via query param (ex.: KPI "Funcionários ativos" do dashboard).
@@ -116,6 +125,12 @@ export class UsuarioListaComponent {
     if (ativoInicial === 'true' || ativoInicial === 'false') {
       this.filtros.patchValue({ ativo: ativoInicial === 'true' }, { emitEvent: false });
     }
+    this.valoresFiltros.set(this.filtros.getRawValue());
+
+    // O resumo acompanha na hora; a busca no servidor espera a digitação parar.
+    this.filtros.valueChanges
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => this.valoresFiltros.set(this.filtros.getRawValue()));
 
     this.filtros.valueChanges.pipe(debounceTime(300), takeUntilDestroyed()).subscribe(() => {
       this.pagina.set(1);
@@ -125,15 +140,14 @@ export class UsuarioListaComponent {
     this.carregar();
   }
 
-  aoPaginar(evento: PageEvent): void {
-    this.pagina.set(evento.pageIndex + 1);
-    this.tamanhoPagina.set(evento.pageSize);
+  aoPaginar(evento: MudancaPagina): void {
+    this.pagina.set(evento.pagina);
+    this.tamanhoPagina.set(evento.tamanhoPagina);
     this.carregar();
   }
 
-  aoOrdenar(evento: Sort): void {
-    this.ordenarPor.set(evento.direction ? evento.active : 'nome');
-    this.descendente.set(evento.direction === 'desc');
+  ordenar(coluna: ColunaOrdenavel): void {
+    this.ordenacao.alternar(coluna);
     this.pagina.set(1);
     this.carregar();
   }
@@ -154,7 +168,6 @@ export class UsuarioListaComponent {
       UsuarioFichaDialogResultado
     >(UsuarioFichaDialogComponent, {
       data: { usuario, ehVoce: usuario.id === this.meuId() },
-      width: 'min(480px, 92vw)',
       autoFocus: false,
       // A ficha trata Esc/clique fora sozinha (não fecha durante a edição) e sempre devolve
       // um resultado — ver UsuarioFichaDialogComponent.
@@ -179,7 +192,6 @@ export class UsuarioListaComponent {
   private resetarSenha(usuario: UsuarioRespostaDto): void {
     const ref = this.dialog.open(UsuarioResetSenhaDialogComponent, {
       data: { usuario } satisfies UsuarioResetSenhaDialogData,
-      width: 'min(420px, 92vw)',
     });
 
     ref.afterClosed().subscribe((resultado: UsuarioResetSenhaDialogResultado | undefined) => {
@@ -217,8 +229,8 @@ export class UsuarioListaComponent {
         ativo: f.ativo ?? undefined,
         pagina: this.pagina(),
         tamanhoPagina: this.tamanhoPagina(),
-        ordenarPor: this.ordenarPor(),
-        descendente: this.descendente(),
+        ordenarPor: this.ordenacao.coluna(),
+        descendente: this.ordenacao.descendente(),
       })
       .pipe(
         map((r) => r.dados),

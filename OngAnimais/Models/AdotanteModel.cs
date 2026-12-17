@@ -28,6 +28,12 @@ namespace OngAnimais.Models
         public string Telefone { get; set; } = string.Empty;
 
         /// <summary>
+        /// Endereço do adotante (rua, número, bairro, cidade). Nulo nos cadastros anteriores
+        /// à exigência do endereço (script 016).
+        /// </summary>
+        public string? Endereco { get; set; }
+
+        /// <summary>
         /// Data de criação do registro.
         /// Mapeado para a coluna 'created_at' no banco.
         /// </summary>

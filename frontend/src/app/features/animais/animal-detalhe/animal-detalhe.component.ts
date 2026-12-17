@@ -9,7 +9,7 @@ import { ConfiguracaoOngService } from '@app/core/config/configuracao-ong.servic
 import { AnimalDetalheConteudoComponent } from '@app/features/animais/animal-detalhe-conteudo/animal-detalhe-conteudo.component';
 
 const DESCRICAO_PADRAO = 'Conheça os animais disponíveis pra adoção e as outras formas de ajudar.';
-const IMAGEM_OG_PADRAO = 'https://placehold.co/1200x630/e2a33b/2a2018?text=OngAnimais';
+const IMAGEM_OG_PADRAO = 'https://placehold.co/1200x630/a52d50/fffcf4?text=OngAnimais';
 
 /**
  * Página pública com os detalhes de um animal (link direto/compartilhável).

@@ -39,6 +39,14 @@ namespace OngAnimais.DTOs
         public string TelefoneAdotante { get; set; } = string.Empty;
 
         /// <summary>
+        /// Endereço do adotante (rua, número, bairro e cidade) — a ONG precisa saber para onde
+        /// o animal vai.
+        /// </summary>
+        [Required(ErrorMessage = "O endereço é obrigatório.")]
+        [StringLength(255, ErrorMessage = "O endereço deve ter no máximo 255 caracteres.")]
+        public string EnderecoAdotante { get; set; } = string.Empty;
+
+        /// <summary>
         /// Observações adicionais do solicitante.
         /// </summary>
         public string? Observacoes { get; set; }

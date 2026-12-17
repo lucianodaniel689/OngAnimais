@@ -1,17 +1,25 @@
-// Sem min-width: o diálogo abre com `min(420px, 92vw)` (ver AdocaoListaComponent)
-// e um mínimo fixo estouraria em celulares estreitos.
-.adocao-status-dialog__conteudo {
+// Moldura, título, corpo e ações vêm do padrão global `.dialogo` e os cartões de escolha de
+// `.opcoes-cartao` (`styles/_padroes.scss`). Aqui só o que é deste diálogo.
+.adocao-status-dialog__resumo,
+.adocao-status-dialog__opcoes {
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
   gap: var(--esp-2);
 }
 
-.adocao-status-dialog__conteudo mat-form-field {
-  width: 100%;
+.adocao-status-dialog__opcoes .opcoes-cartao {
+  align-self: stretch;
 }
 
-.adocao-status-dialog__resumo {
-  margin: 0 0 var(--esp-2);
+.adocao-status-dialog__rotulo {
   color: var(--cor-texto-suave);
-  font-size: var(--texto-sm);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.adocao-status-dialog__erro {
+  color: var(--cor-perigo);
+  font-size: 13px;
+  font-weight: 700;
 }

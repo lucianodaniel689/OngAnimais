@@ -1,7 +1,14 @@
-import { ChangeDetectionStrategy, Component, effect, inject, input, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  effect,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { MatChipsModule } from '@angular/material/chips';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatSnackBar } from '@angular/material/snack-bar';
@@ -21,8 +28,10 @@ import { FotoResponsivaDirective } from '@app/shared/components/foto-responsiva/
 /**
  * Galeria de fotos de um animal, embutida na aba Fotos da ficha
  * (`/admin/animais/:id`). Permite subir múltiplas imagens de uma vez,
- * marcar a foto principal e excluir fotos existentes.
- * Uso: `<app-animal-fotos [animalId]="123" />`.
+ * marcar a foto principal e excluir fotos existentes. Emite `fotosAlteradas` (com a nova
+ * quantidade) depois de cada envio/exclusão/troca da principal — a ficha atualiza a contagem da
+ * aba e a foto da etiqueta.
+ * Uso: `<app-animal-fotos [animalId]="123" (fotosAlteradas)="..." />`.
  */
 @Component({
   selector: 'app-animal-fotos',
@@ -32,7 +41,6 @@ import { FotoResponsivaDirective } from '@app/shared/components/foto-responsiva/
     FotoResponsivaDirective,
     MatButtonModule,
     MatIconModule,
-    MatChipsModule,
     MatProgressSpinnerModule,
     MatTooltipModule,
     UploadImagensComponent,
@@ -47,6 +55,8 @@ export class AnimalFotosComponent {
   private dialog = inject(MatDialog);
 
   readonly animalId = input.required<number>();
+  /** Quantidade de fotos depois de uma alteração feita aqui. */
+  readonly fotosAlteradas = output<number>();
 
   readonly fotos = signal<FotoRespostaDto[]>([]);
   readonly carregando = signal(true);
@@ -86,7 +96,7 @@ export class AnimalFotosComponent {
       .subscribe({
         complete: () => {
           this.progresso.set(null);
-          this.carregar(this.animalId());
+          this.carregar(this.animalId(), true);
           if (erros.length > 0) {
             this.snackbar.open(erros.join(' '), 'Fechar', { duration: 6000 });
           } else {
@@ -116,7 +126,7 @@ export class AnimalFotosComponent {
       })
       .subscribe({
         next: () => {
-          this.carregar(this.animalId());
+          this.carregar(this.animalId(), true);
           this.snackbar.open('Foto principal atualizada.', 'Fechar', { duration: 3000 });
         },
         error: (err) => {
@@ -135,7 +145,6 @@ export class AnimalFotosComponent {
         textoConfirmar: 'Excluir',
         perigoso: true,
       } satisfies ConfirmDialogData,
-      width: 'min(400px, 92vw)',
     });
 
     ref.afterClosed().subscribe((confirmado) => {
@@ -148,7 +157,7 @@ export class AnimalFotosComponent {
   private excluir(id: number): void {
     this.fotoService.fotoExcluir({ id }).subscribe({
       next: () => {
-        this.carregar(this.animalId());
+        this.carregar(this.animalId(), true);
         this.snackbar.open('Foto excluída com sucesso.', 'Fechar', { duration: 3000 });
       },
       error: (err) => {
@@ -159,7 +168,8 @@ export class AnimalFotosComponent {
     });
   }
 
-  private carregar(animalId: number): void {
+  /** `avisar`: depois de uma alteração, emite `fotosAlteradas` com a quantidade nova. */
+  private carregar(animalId: number, avisar = false): void {
     this.carregando.set(true);
     this.fotoService
       .fotoListarPorAnimal({ animalId })
@@ -170,6 +180,9 @@ export class AnimalFotosComponent {
       .subscribe((fotos) => {
         this.carregando.set(false);
         this.fotos.set(fotos);
+        if (avisar) {
+          this.fotosAlteradas.emit(fotos.length);
+        }
       });
   }
 }
