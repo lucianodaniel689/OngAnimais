@@ -36,8 +36,10 @@ services:
       - ./OngAnimais/Scripts/009_criar_tabela_auditoria.sql:/docker-entrypoint-initdb.d/009_criar_tabela_auditoria.sql:ro
       - ./OngAnimais/Scripts/010_alterar_fotos_larguras.sql:/docker-entrypoint-initdb.d/010_alterar_fotos_larguras.sql:ro
       - ./OngAnimais/Scripts/011_criar_tabela_configuracoes_ong.sql:/docker-entrypoint-initdb.d/011_criar_tabela_configuracoes_ong.sql:ro
-      - ./OngAnimais/Scripts/013_alterar_usuarios_email_minusculo.sql:/docker-entrypoint-initdb.d/013_alterar_usuarios_email_minusculo.sql:ro
+      - ./OngAnimais/Scripts/013_alterar_usuarios_email_minusculo.sql:/docker-entrypoint-initdb.d/013_alterar_usuarios_email_minusculo.sql:ro
+
       - ./OngAnimais/Scripts/016_alterar_adotantes_endereco.sql:/docker-entrypoint-initdb.d/016_alterar_adotantes_endereco.sql:ro
+      - ./OngAnimais/Scripts/018_criar_tabelas_questionario.sql:/docker-entrypoint-initdb.d/018_criar_tabelas_questionario.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-onganimais_dev}"]
       interval: 5s
