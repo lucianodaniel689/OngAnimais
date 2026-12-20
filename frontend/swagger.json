@@ -113,6 +113,14 @@
             }
           },
           {
+            "name": "Questionario",
+            "in": "query",
+            "description": "Filtra pela situação do último questionário (ex.: `Respondido` = respostas\r\naguardando análise da equipe).",
+            "schema": {
+              "$ref": "#/components/schemas/SituacaoQuestionario"
+            }
+          },
+          {
             "name": "Pagina",
             "in": "query",
             "description": "Número da página solicitada (começa em 1). Valores inválidos são normalizados para 1.",
@@ -1628,6 +1636,814 @@
         }
       }
     },
+    "/api/pergunta": {
+      "get": {
+        "tags": [
+          "Pergunta"
+        ],
+        "summary": "Lista todas as perguntas (ativas e inativas) na ordem do questionário.\r\nSem paginação — é uma lista curta, editada como um todo.",
+        "operationId": "Pergunta_Listar",
+        "responses": {
+          "200": {
+            "description": "Lista retornada com sucesso.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfListOfPerguntaAdocaoRespostaDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfListOfPerguntaAdocaoRespostaDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfListOfPerguntaAdocaoRespostaDto"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Pergunta"
+        ],
+        "summary": "Cadastra uma pergunta (ativa, no fim da lista).",
+        "operationId": "Pergunta_Criar",
+        "requestBody": {
+          "description": "Dados da pergunta.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PerguntaAdocaoCreateDto"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PerguntaAdocaoCreateDto"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/PerguntaAdocaoCreateDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Pergunta criada com sucesso.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfPerguntaAdocaoRespostaDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfPerguntaAdocaoRespostaDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfPerguntaAdocaoRespostaDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados inválidos (ex.: pergunta de escolha com menos de 2 opções).",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/pergunta/{id}": {
+      "get": {
+        "tags": [
+          "Pergunta"
+        ],
+        "summary": "Obtém uma pergunta pelo identificador.",
+        "operationId": "Pergunta_ObterPorId",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "ID da pergunta.",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Pergunta encontrada.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfPerguntaAdocaoRespostaDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfPerguntaAdocaoRespostaDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfPerguntaAdocaoRespostaDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Pergunta não encontrada.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Pergunta"
+        ],
+        "summary": "Edita uma pergunta. Questionários já enviados não mudam (guardam a cópia da pergunta).",
+        "operationId": "Pergunta_Atualizar",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "ID da pergunta.",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "Novos dados.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PerguntaAdocaoUpdateDto"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PerguntaAdocaoUpdateDto"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/PerguntaAdocaoUpdateDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Pergunta atualizada com sucesso.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfPerguntaAdocaoRespostaDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfPerguntaAdocaoRespostaDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfPerguntaAdocaoRespostaDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dados inválidos.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Pergunta não encontrada.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Pergunta"
+        ],
+        "summary": "Exclui uma pergunta. Questionários já enviados mantêm a cópia dela.\r\nPara só tirá-la dos próximos envios, prefira desativar.",
+        "operationId": "Pergunta_Excluir",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "ID da pergunta.",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Pergunta excluída com sucesso.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Pergunta não encontrada.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/pergunta/ordem": {
+      "put": {
+        "tags": [
+          "Pergunta"
+        ],
+        "summary": "Reordena as perguntas: recebe os ids de todas, na nova ordem.",
+        "operationId": "Pergunta_Reordenar",
+        "requestBody": {
+          "description": "Ids na nova ordem.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PerguntaAdocaoOrdemDto"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PerguntaAdocaoOrdemDto"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/PerguntaAdocaoOrdemDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Ordem atualizada com sucesso.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfListOfPerguntaAdocaoRespostaDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfListOfPerguntaAdocaoRespostaDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfListOfPerguntaAdocaoRespostaDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A lista não corresponde às perguntas cadastradas.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/adocao/{adocaoId}/questionario": {
+      "post": {
+        "tags": [
+          "Questionario"
+        ],
+        "summary": "Envia o questionário de uma candidatura: copia as perguntas ativas e gera o token do\r\nlink (o front monta `{site}/questionario/{token}`). Se já havia um link aberto,\r\nele é cancelado. O token só é devolvido aqui.",
+        "operationId": "Questionario_Enviar",
+        "parameters": [
+          {
+            "name": "adocaoId",
+            "in": "path",
+            "description": "ID da candidatura.",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Questionário criado.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfQuestionarioEnviadoDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfQuestionarioEnviadoDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfQuestionarioEnviadoDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Candidatura encerrada ou nenhuma pergunta ativa cadastrada.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Candidatura não encontrada.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Questionario"
+        ],
+        "summary": "Obtém o último questionário de uma candidatura, com as perguntas e as respostas.\r\n`dados` vem nulo se a candidatura nunca recebeu questionário.",
+        "operationId": "Questionario_ObterPorAdocao",
+        "parameters": [
+          {
+            "name": "adocaoId",
+            "in": "path",
+            "description": "ID da candidatura.",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Consulta feita (com ou sem questionário).",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfQuestionarioAdocaoRespostaDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfQuestionarioAdocaoRespostaDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfQuestionarioAdocaoRespostaDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Candidatura não encontrada.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/adocao/{adocaoId}/questionario/cancelar": {
+      "put": {
+        "tags": [
+          "Questionario"
+        ],
+        "summary": "Cancela o link do questionário aberto de uma candidatura.",
+        "operationId": "Questionario_Cancelar",
+        "parameters": [
+          {
+            "name": "adocaoId",
+            "in": "path",
+            "description": "ID da candidatura.",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Link cancelado.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Não há questionário aguardando resposta.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Candidatura não encontrada.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/questionario/abrir": {
+      "post": {
+        "tags": [
+          "Questionario"
+        ],
+        "summary": "Abre o questionário pelo token do link (página pública). Traz só o primeiro nome do\r\nadotante, o animal e as perguntas.",
+        "operationId": "Questionario_Abrir",
+        "requestBody": {
+          "description": "Token do link.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuestionarioTokenDto"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuestionarioTokenDto"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuestionarioTokenDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Questionário aberto.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfQuestionarioPublicoDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfQuestionarioPublicoDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfQuestionarioPublicoDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Link já respondido, cancelado ou vencido.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Link inválido.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/questionario/responder": {
+      "post": {
+        "tags": [
+          "Questionario"
+        ],
+        "summary": "Grava as respostas do adotante. Depois disso o questionário fica travado.",
+        "operationId": "Questionario_Responder",
+        "requestBody": {
+          "description": "Token e respostas.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuestionarioResponderDto"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuestionarioResponderDto"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuestionarioResponderDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Respostas enviadas.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Resposta inválida ou link já respondido, cancelado ou vencido.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Link inválido.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Muitas tentativas seguidas — aguarde antes de tentar de novo."
+          }
+        }
+      }
+    },
     "/api/usuario/registrar": {
       "post": {
         "tags": [
@@ -2991,6 +3807,9 @@
           "foiDevolvida": {
             "type": "boolean",
             "description": "Indica se esta adoção foi uma devolução: chegou a ser concluída e depois\r\nfoi cancelada (animal devolvido à ONG). Derivado da trilha de auditoria —\r\ndevoluções anteriores à Fase 16 (sem auditoria) aparecem como false."
+          },
+          "situacaoQuestionario": {
+            "$ref": "#/components/schemas/SituacaoQuestionario"
           }
         },
         "additionalProperties": false,
@@ -3409,6 +4228,30 @@
         "additionalProperties": false,
         "description": "Modelo de resposta padrão da API."
       },
+      "ApiResponseOfListOfPerguntaAdocaoRespostaDto": {
+        "type": "object",
+        "properties": {
+          "sucesso": {
+            "type": "boolean",
+            "description": "Indica se a operação foi bem-sucedida."
+          },
+          "mensagem": {
+            "type": "string",
+            "description": "Mensagem descritiva do resultado.",
+            "nullable": true
+          },
+          "dados": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PerguntaAdocaoRespostaDto"
+            },
+            "description": "Dados retornados pela operação.",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "Modelo de resposta padrão da API."
+      },
       "ApiResponseOfObject": {
         "type": "object",
         "properties": {
@@ -3424,6 +4267,82 @@
           "dados": {
             "description": "Dados retornados pela operação.",
             "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "Modelo de resposta padrão da API."
+      },
+      "ApiResponseOfPerguntaAdocaoRespostaDto": {
+        "type": "object",
+        "properties": {
+          "sucesso": {
+            "type": "boolean",
+            "description": "Indica se a operação foi bem-sucedida."
+          },
+          "mensagem": {
+            "type": "string",
+            "description": "Mensagem descritiva do resultado.",
+            "nullable": true
+          },
+          "dados": {
+            "$ref": "#/components/schemas/PerguntaAdocaoRespostaDto"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Modelo de resposta padrão da API."
+      },
+      "ApiResponseOfQuestionarioAdocaoRespostaDto": {
+        "type": "object",
+        "properties": {
+          "sucesso": {
+            "type": "boolean",
+            "description": "Indica se a operação foi bem-sucedida."
+          },
+          "mensagem": {
+            "type": "string",
+            "description": "Mensagem descritiva do resultado.",
+            "nullable": true
+          },
+          "dados": {
+            "$ref": "#/components/schemas/QuestionarioAdocaoRespostaDto"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Modelo de resposta padrão da API."
+      },
+      "ApiResponseOfQuestionarioEnviadoDto": {
+        "type": "object",
+        "properties": {
+          "sucesso": {
+            "type": "boolean",
+            "description": "Indica se a operação foi bem-sucedida."
+          },
+          "mensagem": {
+            "type": "string",
+            "description": "Mensagem descritiva do resultado.",
+            "nullable": true
+          },
+          "dados": {
+            "$ref": "#/components/schemas/QuestionarioEnviadoDto"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Modelo de resposta padrão da API."
+      },
+      "ApiResponseOfQuestionarioPublicoDto": {
+        "type": "object",
+        "properties": {
+          "sucesso": {
+            "type": "boolean",
+            "description": "Indica se a operação foi bem-sucedida."
+          },
+          "mensagem": {
+            "type": "string",
+            "description": "Mensagem descritiva do resultado.",
+            "nullable": true
+          },
+          "dados": {
+            "$ref": "#/components/schemas/QuestionarioPublicoDto"
           }
         },
         "additionalProperties": false,
@@ -4056,6 +4975,168 @@
         "type": "string",
         "description": "Perfil de acesso de um usuário (funcionário da ONG).\r\nOs valores precisam bater com o CHECK constraint da coluna 'usuarios.perfil'."
       },
+      "PerguntaAdocaoCreateDto": {
+        "required": [
+          "enunciado",
+          "obrigatoria",
+          "tipo"
+        ],
+        "type": "object",
+        "properties": {
+          "enunciado": {
+            "maxLength": 300,
+            "minLength": 0,
+            "type": "string",
+            "description": "Texto da pergunta."
+          },
+          "ajuda": {
+            "maxLength": 500,
+            "minLength": 0,
+            "type": "string",
+            "description": "Texto de apoio exibido abaixo da pergunta (opcional).",
+            "nullable": true
+          },
+          "tipo": {
+            "$ref": "#/components/schemas/TipoPergunta"
+          },
+          "opcoes": {
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Opções de resposta — obrigatórias (2 a 20) nos tipos `EscolhaUnica` e\r\n`MultiplaEscolha`; ignoradas nos demais. Cada opção com até 150 caracteres.",
+            "nullable": true
+          },
+          "obrigatoria": {
+            "type": "boolean",
+            "description": "Se a resposta é obrigatória."
+          }
+        },
+        "additionalProperties": false,
+        "description": "DTO para cadastrar uma pergunta do questionário de adoção. A pergunta nova entra\r\nativa e no fim da lista."
+      },
+      "PerguntaAdocaoOrdemDto": {
+        "required": [
+          "ids"
+        ],
+        "type": "object",
+        "properties": {
+          "ids": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "description": "Ids de <b>todas</b> as perguntas, sem repetir, na ordem em que devem aparecer."
+          }
+        },
+        "additionalProperties": false,
+        "description": "DTO para reordenar as perguntas do questionário: a lista completa de ids na nova ordem."
+      },
+      "PerguntaAdocaoRespostaDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Identificador da pergunta.",
+            "format": "int32"
+          },
+          "enunciado": {
+            "type": "string",
+            "description": "Texto da pergunta.",
+            "nullable": true
+          },
+          "ajuda": {
+            "type": "string",
+            "description": "Texto de apoio (opcional).",
+            "nullable": true
+          },
+          "tipo": {
+            "$ref": "#/components/schemas/TipoPergunta"
+          },
+          "opcoes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Opções de resposta (vazio fora dos tipos de escolha).",
+            "nullable": true
+          },
+          "obrigatoria": {
+            "type": "boolean",
+            "description": "Se a resposta é obrigatória."
+          },
+          "ordem": {
+            "type": "integer",
+            "description": "Posição no questionário (crescente).",
+            "format": "int32"
+          },
+          "ativa": {
+            "type": "boolean",
+            "description": "Se a pergunta entra nos próximos envios."
+          },
+          "dataCriacao": {
+            "type": "string",
+            "description": "Data de cadastro.",
+            "format": "date-time"
+          },
+          "dataAtualizacao": {
+            "type": "string",
+            "description": "Data da última alteração.",
+            "format": "date-time"
+          }
+        },
+        "additionalProperties": false,
+        "description": "DTO de resposta de uma pergunta do questionário de adoção (cadastro do Admin)."
+      },
+      "PerguntaAdocaoUpdateDto": {
+        "required": [
+          "ativa",
+          "enunciado",
+          "obrigatoria",
+          "tipo"
+        ],
+        "type": "object",
+        "properties": {
+          "enunciado": {
+            "maxLength": 300,
+            "minLength": 0,
+            "type": "string",
+            "description": "Texto da pergunta."
+          },
+          "ajuda": {
+            "maxLength": 500,
+            "minLength": 0,
+            "type": "string",
+            "description": "Texto de apoio exibido abaixo da pergunta (opcional).",
+            "nullable": true
+          },
+          "tipo": {
+            "$ref": "#/components/schemas/TipoPergunta"
+          },
+          "opcoes": {
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Opções de resposta — obrigatórias (2 a 20) nos tipos de escolha; ignoradas nos demais.",
+            "nullable": true
+          },
+          "obrigatoria": {
+            "type": "boolean",
+            "description": "Se a resposta é obrigatória."
+          },
+          "ativa": {
+            "type": "boolean",
+            "description": "Pergunta inativa não entra nos próximos envios."
+          }
+        },
+        "additionalProperties": false,
+        "description": "DTO para editar uma pergunta do questionário de adoção (substitui todos os campos).\r\nQuestionários já enviados não mudam — eles guardam a cópia da pergunta.\r\nA posição na lista muda por `PUT /api/pergunta/ordem`."
+      },
       "PorteAnimal": {
         "enum": [
           "Pequeno",
@@ -4064,6 +5145,292 @@
         ],
         "type": "string",
         "description": "Porte do animal."
+      },
+      "QuestionarioAdocaoRespostaDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Identificador do questionário.",
+            "format": "int32"
+          },
+          "adocaoId": {
+            "type": "integer",
+            "description": "Candidatura a que o questionário pertence.",
+            "format": "int32"
+          },
+          "situacao": {
+            "$ref": "#/components/schemas/SituacaoQuestionario"
+          },
+          "enviadoPorNome": {
+            "type": "string",
+            "description": "Nome do funcionário que enviou (snapshot do envio).",
+            "nullable": true
+          },
+          "enviadoEm": {
+            "type": "string",
+            "description": "Data do envio.",
+            "format": "date-time"
+          },
+          "expiraEm": {
+            "type": "string",
+            "description": "Data em que o link deixa (ou deixou) de valer.",
+            "format": "date-time"
+          },
+          "respondidoEm": {
+            "type": "string",
+            "description": "Data da resposta do adotante.",
+            "format": "date-time",
+            "nullable": true
+          },
+          "canceladoEm": {
+            "type": "string",
+            "description": "Data do cancelamento do link.",
+            "format": "date-time",
+            "nullable": true
+          },
+          "itens": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuestionarioItemRespostaDto"
+            },
+            "description": "Perguntas como foram enviadas, na ordem, com as respostas (nulas até responder).",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "DTO do último questionário de uma candidatura, para a ficha da candidatura no painel:\r\nsituação, quem enviou, prazos e as perguntas com as respostas."
+      },
+      "QuestionarioEnviadoDto": {
+        "type": "object",
+        "properties": {
+          "questionarioId": {
+            "type": "integer",
+            "description": "Identificador do questionário criado.",
+            "format": "int32"
+          },
+          "token": {
+            "type": "string",
+            "description": "Token do link para o adotante. Não é possível obtê-lo de novo: para mandar outro\r\nlink, reenvie o questionário (o anterior é cancelado).",
+            "nullable": true
+          },
+          "expiraEm": {
+            "type": "string",
+            "description": "Data em que o link deixa de valer.",
+            "format": "date-time"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Resultado do envio de um questionário: o token do link (devolvido só aqui — o banco\r\nguarda apenas o hash) e o prazo. O front monta o link `{site}/questionario/{token}`."
+      },
+      "QuestionarioItemRespostaDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Identificador do item.",
+            "format": "int32"
+          },
+          "ordem": {
+            "type": "integer",
+            "description": "Posição no questionário.",
+            "format": "int32"
+          },
+          "enunciado": {
+            "type": "string",
+            "description": "Texto da pergunta como foi enviado.",
+            "nullable": true
+          },
+          "ajuda": {
+            "type": "string",
+            "description": "Texto de apoio como foi enviado.",
+            "nullable": true
+          },
+          "tipo": {
+            "$ref": "#/components/schemas/TipoPergunta"
+          },
+          "opcoes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Opções oferecidas (tipos de escolha).",
+            "nullable": true
+          },
+          "obrigatoria": {
+            "type": "boolean",
+            "description": "Se a resposta era obrigatória."
+          },
+          "resposta": {
+            "type": "string",
+            "description": "Resposta: texto, número, \"Sim\"/\"Nao\" ou a opção escolhida. Nula se não respondida.",
+            "nullable": true
+          },
+          "respostaOpcoes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Opções marcadas (só em `MultiplaEscolha`).",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "Uma pergunta do questionário enviado (cópia do momento do envio) e a resposta."
+      },
+      "QuestionarioPerguntaPublicaDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Identificador do item — é ele que volta em OngAnimais.DTOs.QuestionarioResponderItemDto.ItemId.",
+            "format": "int32"
+          },
+          "enunciado": {
+            "type": "string",
+            "description": "Texto da pergunta.",
+            "nullable": true
+          },
+          "ajuda": {
+            "type": "string",
+            "description": "Texto de apoio (opcional).",
+            "nullable": true
+          },
+          "tipo": {
+            "$ref": "#/components/schemas/TipoPergunta"
+          },
+          "opcoes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Opções (tipos de escolha).",
+            "nullable": true
+          },
+          "obrigatoria": {
+            "type": "boolean",
+            "description": "Se a resposta é obrigatória."
+          }
+        },
+        "additionalProperties": false,
+        "description": "Uma pergunta na página pública do questionário (sem resposta)."
+      },
+      "QuestionarioPublicoDto": {
+        "type": "object",
+        "properties": {
+          "primeiroNomeAdotante": {
+            "type": "string",
+            "description": "Primeiro nome do adotante, para a saudação.",
+            "nullable": true
+          },
+          "nomeAnimal": {
+            "type": "string",
+            "description": "Nome do animal da candidatura.",
+            "nullable": true
+          },
+          "fotoAnimalUrl": {
+            "type": "string",
+            "description": "Foto de capa do animal (pública, como no site). Nula se o animal não tem foto.",
+            "nullable": true
+          },
+          "fotoAnimalLarguras": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "description": "Larguras disponíveis da foto (para o `srcset`).",
+            "nullable": true
+          },
+          "expiraEm": {
+            "type": "string",
+            "description": "Data em que o link deixa de valer.",
+            "format": "date-time"
+          },
+          "perguntas": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuestionarioPerguntaPublicaDto"
+            },
+            "description": "Perguntas a responder, na ordem.",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "O que a página pública do questionário precisa para se montar. Traz só o primeiro\r\nnome do adotante — nada de email, telefone ou endereço (quem tem o link não precisa\r\ndeles, e o link pode ser repassado)."
+      },
+      "QuestionarioResponderDto": {
+        "required": [
+          "respostas",
+          "token"
+        ],
+        "type": "object",
+        "properties": {
+          "token": {
+            "maxLength": 100,
+            "minLength": 20,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "type": "string",
+            "description": "Token recebido no link (base64url)."
+          },
+          "respostas": {
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuestionarioResponderItemDto"
+            },
+            "description": "Uma resposta por pergunta. Pergunta opcional pode ficar de fora (fica em branco)."
+          }
+        },
+        "additionalProperties": false,
+        "description": "Respostas enviadas pelo adotante na página pública do questionário."
+      },
+      "QuestionarioResponderItemDto": {
+        "type": "object",
+        "properties": {
+          "itemId": {
+            "maximum": 2147483647,
+            "minimum": 1,
+            "type": "integer",
+            "description": "Id do item (OngAnimais.DTOs.QuestionarioPerguntaPublicaDto.Id).",
+            "format": "int32"
+          },
+          "valor": {
+            "maxLength": 2000,
+            "minLength": 0,
+            "type": "string",
+            "description": "Texto, número, \"Sim\"/\"Nao\" ou a opção escolhida.",
+            "nullable": true
+          },
+          "valores": {
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Opções marcadas (só em `MultiplaEscolha`).",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "A resposta de uma pergunta. Use OngAnimais.DTOs.QuestionarioResponderItemDto.Valor em todos os tipos, exceto\r\n`MultiplaEscolha`, que usa OngAnimais.DTOs.QuestionarioResponderItemDto.Valores."
+      },
+      "QuestionarioTokenDto": {
+        "required": [
+          "token"
+        ],
+        "type": "object",
+        "properties": {
+          "token": {
+            "maxLength": 100,
+            "minLength": 20,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "type": "string",
+            "description": "Token recebido no link (base64url)."
+          }
+        },
+        "additionalProperties": false,
+        "description": "Token do link do questionário. Vai no <b>corpo</b> da requisição, nunca na URL da API —\r\nassim não aparece em rotas registradas pela telemetria."
       },
       "ResultadoPaginadoOfAdocaoRespostaDto": {
         "type": "object",
@@ -4349,6 +5716,17 @@
         "type": "string",
         "description": "Sexo do animal."
       },
+      "SituacaoQuestionario": {
+        "enum": [
+          "NaoEnviado",
+          "Enviado",
+          "Respondido",
+          "Expirado",
+          "Cancelado"
+        ],
+        "type": "string",
+        "description": "Situação do questionário de uma candidatura, como a equipe vê: o status gravado do\r\núltimo envio + OngAnimais.Enums.SituacaoQuestionario.NaoEnviado (nenhum envio) e OngAnimais.Enums.SituacaoQuestionario.Expirado\r\n(enviado, mas o prazo do link venceu sem resposta)."
+      },
       "StatusAdocao": {
         "enum": [
           "Pendente",
@@ -4369,6 +5747,18 @@
         ],
         "type": "string",
         "description": "Status do animal no sistema."
+      },
+      "TipoPergunta": {
+        "enum": [
+          "TextoCurto",
+          "TextoLongo",
+          "SimNao",
+          "EscolhaUnica",
+          "MultiplaEscolha",
+          "Numero"
+        ],
+        "type": "string",
+        "description": "Tipo de resposta de uma pergunta do questionário de adoção.\r\nOs valores precisam bater com o CHECK das colunas 'tipo' de\r\n'perguntas_adocao' e 'questionario_itens'."
       },
       "UsuarioLoginDto": {
         "required": [
@@ -4721,6 +6111,12 @@
     },
     {
       "name": "Foto"
+    },
+    {
+      "name": "Pergunta"
+    },
+    {
+      "name": "Questionario"
     },
     {
       "name": "Usuario"

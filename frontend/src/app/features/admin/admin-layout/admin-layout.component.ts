@@ -61,6 +61,7 @@ export class AdminLayoutComponent {
     { rota: '/admin/adocoes', icone: 'volunteer_activism', rotulo: 'Adoções' },
     { rota: '/admin/usuarios', icone: 'group', rotulo: 'Funcionários', soAdmin: true, secundario: true },
     { rota: '/admin/auditoria', icone: 'assignment', rotulo: 'Auditoria', soAdmin: true, secundario: true },
+    { rota: '/admin/perguntas', icone: 'quiz', rotulo: 'Perguntas da adoção', soAdmin: true, secundario: true },
     { rota: '/admin/configuracoes', icone: 'settings', rotulo: 'Configurações', soAdmin: true, secundario: true },
     { rota: '/admin/perfil', icone: 'person', rotulo: 'Meu perfil', secundario: true },
   ];

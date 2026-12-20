@@ -8,15 +8,22 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { AdocaoRespostaDto, AdocaoService, StatusAdocao } from '@app/core/api';
-import { ROTULO_STATUS_ADOCAO, STATUS_ADOCAO } from '@app/core/models';
+import { AdocaoRespostaDto, AdocaoService, SituacaoQuestionario, StatusAdocao } from '@app/core/api';
+import {
+  ROTULO_SITUACAO_QUESTIONARIO,
+  ROTULO_STATUS_ADOCAO,
+  SITUACOES_QUESTIONARIO,
+  STATUS_ADOCAO,
+} from '@app/core/models';
 import {
   FotoResponsivaDirective,
   LoadingComponent,
   MudancaPagina,
   PaginacaoComponent,
+  SeloComponent,
   StatusAdocaoBadgeComponent,
 } from '@app/shared/components';
+import { corSituacaoQuestionario } from '../adocao-questionario/situacao-questionario.util';
 import { telaPequena } from '@app/core/layout/breakpoint.util';
 import { OrdenacaoLista } from '@app/core/listas/ordenacao-lista';
 
@@ -26,7 +33,8 @@ const TAMANHOS_PAGINA = [10, 20, 50];
 type ColunaOrdenavel = 'dataSolicitacao' | 'status';
 
 /**
- * Solicitações de adoção no modelo de "Animais cadastrados": filtro por status (sempre visível),
+ * Solicitações de adoção no modelo de "Animais cadastrados": filtros por status e pela situação
+ * do questionário (sempre visíveis),
  * resumo do filtro, tabela com linha clicável no desktop e cartões no celular, ordenação pelos
  * cabeçalhos (padrão: mais recentes primeiro) e paginação. A linha abre a ficha da candidatura;
  * o nome do animal abre a ficha dele na aba Candidaturas.
@@ -47,6 +55,7 @@ type ColunaOrdenavel = 'dataSolicitacao' | 'status';
     MatIconModule,
     LoadingComponent,
     PaginacaoComponent,
+    SeloComponent,
     StatusAdocaoBadgeComponent,
   ],
   templateUrl: './adocao-lista.component.html',
@@ -64,13 +73,19 @@ export class AdocaoListaComponent {
   readonly tamanhosPagina = TAMANHOS_PAGINA;
   readonly statusOpcoes = STATUS_ADOCAO;
   readonly rotuloStatus = ROTULO_STATUS_ADOCAO;
+  readonly situacoesQuestionario = SITUACOES_QUESTIONARIO;
+  readonly rotuloQuestionario = ROTULO_SITUACAO_QUESTIONARIO;
+  readonly corQuestionario = corSituacaoQuestionario;
+  readonly naoEnviado = SituacaoQuestionario.NaoEnviado;
 
   readonly filtros = this.fb.nonNullable.group({
     status: [null as StatusAdocao | null],
+    questionario: [null as SituacaoQuestionario | null],
   });
 
-  /** Valor do filtro como signal (para o resumo). */
+  /** Valores dos filtros como signal (para o resumo). */
   private readonly statusFiltro = signal<StatusAdocao | null>(null);
+  private readonly questionarioFiltro = signal<SituacaoQuestionario | null>(null);
 
   readonly adocoes = signal<AdocaoRespostaDto[]>([]);
   readonly total = signal(0);
@@ -82,10 +97,15 @@ export class AdocaoListaComponent {
   /** Ordenação pelos cabeçalhos — padrão: mais recentes primeiro. */
   readonly ordenacao = new OrdenacaoLista<ColunaOrdenavel>('dataSolicitacao', true, ['dataSolicitacao']);
 
-  /** "Pendente" — só com o filtro em uso. */
+  /** "Pendente · Questionário: Respostas recebidas" — só com filtro em uso. */
   readonly resumoFiltros = computed(() => {
     const status = this.statusFiltro();
-    return status ? ROTULO_STATUS_ADOCAO[status] : null;
+    const questionario = this.questionarioFiltro();
+    const partes = [
+      status ? ROTULO_STATUS_ADOCAO[status] : null,
+      questionario ? `Questionário: ${ROTULO_SITUACAO_QUESTIONARIO[questionario]}` : null,
+    ].filter((p) => p);
+    return partes.length ? partes.join(' · ') : null;
   });
 
   constructor() {
@@ -95,10 +115,17 @@ export class AdocaoListaComponent {
       this.filtros.patchValue({ status: statusInicial }, { emitEvent: false });
       this.statusFiltro.set(statusInicial);
     }
+    const questionarioInicial = this.route.snapshot.queryParamMap.get('questionario') as SituacaoQuestionario | null;
+    if (questionarioInicial && Object.values(SituacaoQuestionario).includes(questionarioInicial)) {
+      this.filtros.patchValue({ questionario: questionarioInicial }, { emitEvent: false });
+      this.questionarioFiltro.set(questionarioInicial);
+    }
 
     // Seletor (sem digitação): busca na hora.
     this.filtros.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => {
-      this.statusFiltro.set(this.filtros.getRawValue().status);
+      const f = this.filtros.getRawValue();
+      this.statusFiltro.set(f.status);
+      this.questionarioFiltro.set(f.questionario);
       this.pagina.set(1);
       this.carregar();
     });
@@ -119,7 +146,7 @@ export class AdocaoListaComponent {
   }
 
   limparFiltros(): void {
-    this.filtros.reset({ status: null });
+    this.filtros.reset({ status: null, questionario: null });
   }
 
   /** Linha inteira é clicável — abre a ficha completa da candidatura. */
@@ -137,6 +164,7 @@ export class AdocaoListaComponent {
     this.adocaoService
       .adocaoListar({
         status: f.status ?? undefined,
+        questionario: f.questionario ?? undefined,
         pagina: this.pagina(),
         tamanhoPagina: this.tamanhoPagina(),
         ordenarPor: this.ordenacao.coluna(),

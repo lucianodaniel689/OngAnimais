@@ -453,6 +453,23 @@
     </p>
     <pre class="sg__codigo"><code>&lt;input matInput formControlName="telefone" appTelefone maxlength="20" /&gt;
 telefone: ['', [Validators.required, telefoneValidator]]</code></pre>
+
+    <h3>Pergunta do questionário (<code>app-pergunta-campo</code>)</h3>
+    <div class="sg__perguntas">
+      @for (p of perguntasExemplo; track p.enunciado; let i = $index) {
+        <app-pergunta-campo [pergunta]="p" [controle]="controlesPerguntaExemplo[i]" [numero]="i + 1" [idBase]="'sg-pergunta-' + i" />
+      }
+    </div>
+    <p class="sg__dica">
+      Uma pergunta do questionário de adoção, desenhada pelo tipo: texto curto/longo e número em
+      <code>.campo</code>; Sim/Não em caixas (<code>.opcoes-caixa</code>); escolha única em rádios e
+      múltipla escolha em caixas de marcar, em <code>fieldset</code> + <code>legend</code>. O
+      controle vem de fora — <code>controlePergunta(p)</code> aplica as mesmas validações do backend
+      (obrigatória, tamanho, número) e <code>respostaDaPergunta(id, valor)</code> monta o item do
+      envio. Em uso: página pública <code>/questionario/:token</code> e a prévia do cadastro de
+      perguntas no painel.
+    </p>
+    <pre class="sg__codigo"><code>&lt;app-pergunta-campo [pergunta]="p" [controle]="controles[i]" [numero]="i + 1" [idBase]="'pergunta-' + p.id" /&gt;</code></pre>
   </section>
 
   <!-- SNACKBAR -->
@@ -892,6 +909,8 @@ telefone: ['', [Validators.required, telefoneValidator]]</code></pre>
       <code>.dialogo__texto-suave</code>, <code>.dialogo__icone-alerta</code>,
       <code>.dialogo__itens</code> (+ <code>.dialogo__item--destaque</code>),
       <code>.dialogo__aviso-perigo</code>; formulário em <code>form.dialogo__form</code>.
+      Diálogo com mais conteúdo (ex.: cadastro de pergunta com a prévia): acrescente
+      <code>dialogo-painel--largo</code> (600px).
     </p>
     <p class="sg__dica">
       Escolha em cartões: <code>mat-radio-group.opcoes-cartao</code> com

@@ -1,0 +1,118 @@
+<!-- "Perguntas da adoção" (Admin): as perguntas do questionário, na ordem em que o adotante vê. -->
+<div class="perguntas">
+  <header class="lista-cabecalho perguntas__cabecalho">
+    <div>
+      <h1 class="lista-cabecalho__titulo">Perguntas da adoção</h1>
+      <p class="lista-cabecalho__dica">
+        Enviadas ao adotante pelo link do questionário, na ficha da candidatura.
+      </p>
+    </div>
+    <button mat-flat-button type="button" class="botao-cta lista-cabecalho__acao" (click)="abrirCadastro()">
+      + Nova pergunta
+    </button>
+  </header>
+
+  @if (carregando()) {
+    <app-loading mensagem="Carregando perguntas..." />
+  } @else if (erro()) {
+    <div class="lista">
+      <div class="lista-vazia">
+        <p class="mensagem-erro" role="alert">{{ erro() }}</p>
+        <button mat-stroked-button type="button" (click)="carregar()">Tentar de novo</button>
+      </div>
+    </div>
+  } @else if (perguntas().length === 0) {
+    <div class="lista">
+      <div class="lista-vazia">
+        <span class="lista-vazia__icone" aria-hidden="true"><mat-icon>quiz</mat-icon></span>
+        <p>Nenhuma pergunta cadastrada.</p>
+        <button mat-stroked-button type="button" (click)="abrirCadastro()">Cadastrar a primeira</button>
+      </div>
+    </div>
+  } @else {
+    <p class="perguntas__resumo" aria-live="polite">
+      {{ perguntas().length === 1 ? '1 pergunta' : perguntas().length + ' perguntas' }}
+      · {{ ativas() === 1 ? '1 ativa' : ativas() + ' ativas' }}
+      @if (ativas() === 0) {
+        <strong class="perguntas__aviso">— ative ao menos uma para poder enviar o questionário.</strong>
+      }
+    </p>
+
+    <ol class="lista perguntas__lista">
+      @for (pergunta of perguntas(); track pergunta.id; let i = $index; let primeira = $first; let ultima = $last) {
+        <li class="perguntas__item" [class.perguntas__item--inativa]="!pergunta.ativa">
+          <span class="perguntas__numero" aria-hidden="true">{{ i + 1 }}</span>
+
+          <div class="perguntas__texto">
+            <p class="perguntas__enunciado">
+              <span class="sr-only">Pergunta {{ i + 1 }}: </span>{{ pergunta.enunciado }}
+            </p>
+            @if (pergunta.ajuda) {
+              <p class="perguntas__ajuda">{{ pergunta.ajuda }}</p>
+            }
+            <div class="perguntas__selos">
+              <app-selo cor="neutro">{{ rotuloTipo[pergunta.tipo!] }}</app-selo>
+              @if (pergunta.obrigatoria) {
+                <app-selo cor="primaria">Obrigatória</app-selo>
+              } @else {
+                <app-selo cor="neutro">Opcional</app-selo>
+              }
+              @if (!pergunta.ativa) {
+                <app-selo cor="alerta" [ponto]="true">Inativa — não é enviada</app-selo>
+              }
+            </div>
+            @if (pergunta.opcoes?.length) {
+              <p class="perguntas__opcoes">
+                <span class="sr-only">Opções: </span>{{ pergunta.opcoes!.join(' · ') }}
+              </p>
+            }
+          </div>
+
+          <div class="perguntas__acoes">
+            <button
+              mat-icon-button
+              type="button"
+              [id]="'pergunta-subir-' + pergunta.id"
+              [disabled]="primeira"
+              [attr.aria-label]="'Subir a pergunta ' + (i + 1)"
+              matTooltip="Subir"
+              (click)="mover(i, -1)"
+            >
+              <mat-icon aria-hidden="true">arrow_upward</mat-icon>
+            </button>
+            <button
+              mat-icon-button
+              type="button"
+              [id]="'pergunta-descer-' + pergunta.id"
+              [disabled]="ultima"
+              [attr.aria-label]="'Descer a pergunta ' + (i + 1)"
+              matTooltip="Descer"
+              (click)="mover(i, 1)"
+            >
+              <mat-icon aria-hidden="true">arrow_downward</mat-icon>
+            </button>
+            <button
+              mat-icon-button
+              type="button"
+              [attr.aria-label]="'Editar a pergunta ' + (i + 1)"
+              matTooltip="Editar"
+              (click)="editar(pergunta)"
+            >
+              <mat-icon aria-hidden="true">edit</mat-icon>
+            </button>
+            <button
+              mat-icon-button
+              type="button"
+              class="perguntas__excluir"
+              [attr.aria-label]="'Excluir a pergunta ' + (i + 1)"
+              matTooltip="Excluir"
+              (click)="confirmarExclusao(pergunta)"
+            >
+              <mat-icon aria-hidden="true">delete</mat-icon>
+            </button>
+          </div>
+        </li>
+      }
+    </ol>
+  }
+</div>

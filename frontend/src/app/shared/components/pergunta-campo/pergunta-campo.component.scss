@@ -1,0 +1,88 @@
+// Uma pergunta do questionário. Os campos usam os padrões globais `.campo` e `.opcoes-caixa`
+// (`styles/_padroes.scss`); aqui só o que é da pergunta: grupo sem a moldura do `fieldset`,
+// número, ajuda, lista vertical de opções e o erro dos grupos.
+:host {
+  display: block;
+}
+
+.pergunta-campo--grupo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.pergunta-campo__rotulo {
+  padding: 0;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.pergunta-campo__numero {
+  color: var(--cor-primaria);
+}
+
+.pergunta-campo__ajuda {
+  margin: 0;
+  color: var(--cor-texto-suave);
+  font-size: var(--texto-sm);
+  line-height: 1.45;
+}
+
+// Escolha única e múltipla escolha: uma opção por linha (os textos podem ser longos).
+.pergunta-campo__lista {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.pergunta-campo__lista .mat-mdc-radio-button {
+  height: auto;
+  min-height: 44px;
+}
+
+.pergunta-campo__caixas {
+  display: grid;
+  gap: var(--esp-2);
+}
+
+.pergunta-campo__caixas .mat-mdc-checkbox {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding-right: 12px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-md);
+  background-color: var(--cor-superficie);
+}
+
+.pergunta-campo__caixas .mat-mdc-checkbox-checked {
+  font-weight: 800;
+}
+
+.pergunta-campo__caixas .mat-mdc-checkbox-disabled {
+  background-color: var(--cor-superficie-alt);
+}
+
+.pergunta-campo__caixas .mat-mdc-checkbox .mdc-form-field {
+  width: 100%;
+}
+
+.pergunta-campo__caixas .mat-mdc-checkbox label {
+  flex: 1;
+  cursor: pointer;
+}
+
+// Grupo sem resposta depois de tentar enviar: caixas com borda de perigo.
+.pergunta-campo--erro .mat-mdc-radio-button,
+.pergunta-campo--erro .mat-mdc-checkbox {
+  border-color: var(--cor-perigo);
+}
+
+.pergunta-campo__erro {
+  margin: 0;
+  color: var(--cor-perigo-escura);
+  font-size: 12px;
+  font-weight: 700;
+}

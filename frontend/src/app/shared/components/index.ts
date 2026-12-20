@@ -18,3 +18,4 @@ export * from './mascara-telefone/mascara-telefone.directive';
 export * from './logo-ong/logo-ong.component';
 export * from './filtro-pilulas/filtro-pilulas.component';
 export * from './paginacao/paginacao.component';
+export * from './pergunta-campo/pergunta-campo.component';

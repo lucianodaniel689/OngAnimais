@@ -1,0 +1,151 @@
+// Questionário de adoção (público). Etiqueta de identidade no topo (foto do animal + saudação),
+// cartão do formulário (`.formulario__cartao`) com as perguntas numeradas e o envio.
+.questionario {
+  padding: var(--esp-6) 0 var(--esp-8);
+}
+
+.questionario__container {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-5);
+  max-width: 760px;
+}
+
+.questionario__cabecalho {
+  display: grid;
+  grid-template-columns: 80px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--esp-4);
+  padding: var(--esp-5) var(--esp-4) var(--esp-5) var(--esp-6);
+
+  @media (min-width: 600px) {
+    grid-template-columns: 112px minmax(0, 1fr);
+    gap: var(--esp-5);
+    padding: var(--esp-5) var(--esp-6) var(--esp-5) 44px;
+  }
+}
+
+.questionario__foto {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: var(--raio-md);
+  object-fit: cover;
+  background-color: var(--cor-superficie-alt);
+}
+
+.questionario__cabecalho-texto {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-1);
+  min-width: 0;
+}
+
+.questionario__saudacao {
+  margin: 0;
+  color: var(--cor-primaria);
+  font-size: var(--texto-sm);
+  font-weight: 800;
+}
+
+.questionario__titulo {
+  margin: 0;
+  font-family: var(--fonte-serifa);
+  font-size: clamp(22px, 5vw, 30px);
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.questionario__prazo {
+  margin: var(--esp-1) 0 0;
+  color: var(--cor-texto-suave);
+  font-size: var(--texto-sm);
+  line-height: 1.45;
+}
+
+.questionario__form {
+  @media (min-width: 600px) {
+    padding: var(--esp-6);
+  }
+}
+
+.questionario__perguntas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.questionario__enviar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3);
+  padding-top: var(--esp-5);
+  border-top: 1px solid var(--cor-borda);
+
+  .botao-cta {
+    align-self: stretch;
+
+    @media (min-width: 600px) {
+      align-self: flex-start;
+      min-width: 240px;
+    }
+  }
+}
+
+.questionario__nota {
+  margin: 0;
+  color: var(--cor-texto-suave);
+  font-size: var(--texto-xs);
+  line-height: 1.45;
+}
+
+// Link com problema / respostas enviadas: etiqueta centralizada com ícone, texto e ações.
+.questionario__aviso {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--esp-3);
+  padding: var(--esp-7) var(--esp-5);
+  text-align: center;
+}
+
+.questionario__aviso-icone {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--raio-full);
+  background-color: var(--cor-superficie-alt);
+  color: var(--cor-texto-suave);
+}
+
+.questionario__aviso--sucesso .questionario__aviso-icone {
+  background-color: var(--cor-primaria-clara);
+  color: var(--cor-sucesso-escura);
+}
+
+.questionario__aviso-titulo {
+  margin: 0;
+  font-family: var(--fonte-serifa);
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.questionario__aviso-texto {
+  max-width: 46ch;
+  margin: 0;
+  color: var(--cor-texto-suave);
+  line-height: 1.5;
+}
+
+.questionario__aviso-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--esp-3);
+  margin-top: var(--esp-2);
+}

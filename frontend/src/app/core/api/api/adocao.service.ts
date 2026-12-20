@@ -27,6 +27,8 @@ import { ApiResponseOfObject } from '../model/api-response-of-object';
 // @ts-ignore
 import { ApiResponseOfResultadoPaginadoOfAdocaoRespostaDto } from '../model/api-response-of-resultado-paginado-of-adocao-resposta-dto';
 // @ts-ignore
+import { SituacaoQuestionario } from '../model/situacao-questionario';
+// @ts-ignore
 import { StatusAdocao } from '../model/status-adocao';
 
 // @ts-ignore
@@ -205,6 +207,7 @@ export class AdocaoService extends BaseService implements AdocaoServiceInterface
         const status = requestParameters?.status;
         const animalId = requestParameters?.animalId;
         const adotanteId = requestParameters?.adotanteId;
+        const questionario = requestParameters?.questionario;
         const pagina = requestParameters?.pagina;
         const tamanhoPagina = requestParameters?.tamanhoPagina;
         const ordenarPor = requestParameters?.ordenarPor;
@@ -218,6 +221,8 @@ export class AdocaoService extends BaseService implements AdocaoServiceInterface
           <any>animalId, 'AnimalId');
         localVarQueryParameters = this.addToHttpParams(localVarQueryParameters,
           <any>adotanteId, 'AdotanteId');
+        localVarQueryParameters = this.addToHttpParams(localVarQueryParameters,
+          <any>questionario, 'Questionario');
         localVarQueryParameters = this.addToHttpParams(localVarQueryParameters,
           <any>pagina, 'Pagina');
         localVarQueryParameters = this.addToHttpParams(localVarQueryParameters,

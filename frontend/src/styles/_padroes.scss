@@ -1167,6 +1167,11 @@ button.lista-cartao {
   max-height: calc(100dvh - 48px);
 }
 
+// Diálogo com mais conteúdo (ex.: cadastro de pergunta com a prévia): 600px no desktop.
+.cdk-overlay-pane.dialogo-painel.dialogo-painel--largo {
+  width: min(600px, calc(100vw - 32px)) !important;
+}
+
 .dialogo-painel .mat-mdc-dialog-container {
   --mdc-dialog-container-shape: 16px;
   --mdc-dialog-container-color: var(--cor-superficie);

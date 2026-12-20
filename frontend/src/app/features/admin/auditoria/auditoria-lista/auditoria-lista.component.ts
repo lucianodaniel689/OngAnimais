@@ -41,6 +41,13 @@ const ROTULO_ACAO: Record<string, string> = {
   LoginContaInativa: 'Login em conta inativa',
   RateLimitLoginExcedido: 'Limite de tentativas de login excedido',
   ConfiguracaoAtualizada: 'Configurações alteradas',
+  PerguntaCriada: 'Pergunta da adoção cadastrada',
+  PerguntaAtualizada: 'Pergunta da adoção alterada',
+  PerguntaExcluida: 'Pergunta da adoção excluída',
+  PerguntasReordenadas: 'Ordem das perguntas alterada',
+  QuestionarioEnviado: 'Questionário enviado',
+  QuestionarioRespondido: 'Questionário respondido',
+  QuestionarioCancelado: 'Questionário cancelado',
   AcessoAdminNegado: 'Acesso de admin negado (perfil revalidado)',
 };
 

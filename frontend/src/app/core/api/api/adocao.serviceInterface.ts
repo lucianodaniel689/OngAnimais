@@ -16,6 +16,7 @@ import { AdocaoUpdateDto } from '../model/models';
 import { ApiResponseOfAdocaoRespostaDto } from '../model/models';
 import { ApiResponseOfObject } from '../model/models';
 import { ApiResponseOfResultadoPaginadoOfAdocaoRespostaDto } from '../model/models';
+import { SituacaoQuestionario } from '../model/models';
 import { StatusAdocao } from '../model/models';
 
 
@@ -35,6 +36,7 @@ export interface AdocaoListarRequestParams {
     status?: StatusAdocao;
     animalId?: number;
     adotanteId?: number;
+    questionario?: SituacaoQuestionario;
     pagina?: number;
     tamanhoPagina?: number;
     ordenarPor?: string;

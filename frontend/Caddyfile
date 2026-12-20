@@ -41,6 +41,10 @@
 		-X-Powered-By
 	}
 
+	# Questionário de adoção: cada link é pessoal (token no caminho) — fora dos buscadores.
+	# O token não vaza para outros sites: o Referrer-Policy acima só manda a origem.
+	header /questionario/* X-Robots-Tag "noindex, nofollow"
+
 	handle /api/* {
 		reverse_proxy api:8080 {
 			# Um IP só, já resolvido pelo Caddy (CF-Connecting-IP do túnel ou o IP da conexão).
