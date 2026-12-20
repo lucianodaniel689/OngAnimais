@@ -23,5 +23,11 @@ namespace OngAnimais.DTOs
         /// Filtra pelas candidaturas de um adotante específico (histórico do adotante).
         /// </summary>
         public int? AdotanteId { get; set; }
+
+        /// <summary>
+        /// Filtra pela situação do último questionário (ex.: <c>Respondido</c> = respostas
+        /// aguardando análise da equipe).
+        /// </summary>
+        public SituacaoQuestionario? Questionario { get; set; }
     }
 }

@@ -32,13 +32,30 @@ namespace OngAnimais.Modulos
         /// Foto de capa do animal da adoção (principal, senão a mais recente) com URL e larguras —
         /// mesma regra de <c>AnimalModulo</c>; LATERAL traz as duas colunas da mesma linha.
         /// </summary>
-        private const string JoinFotoAnimal = @"
+        internal const string JoinFotoAnimal = @"
                 LEFT JOIN LATERAL (
                     SELECT f.url, f.larguras FROM fotos f
                     WHERE f.animal_id = an.id
                     ORDER BY f.principal DESC, f.created_at DESC
                     LIMIT 1
                 ) fp ON TRUE";
+
+        /// <summary>
+        /// Colunas do <see cref="AdocaoRespostaDto"/> (aliases: <c>a</c> adoção, <c>an</c> animal,
+        /// <c>ad</c> adotante, <c>fp</c> foto — <see cref="JoinFotoAnimal"/> — e <c>q</c> último
+        /// questionário — <see cref="QuestionarioModulo.JoinUltimoQuestionario"/>).
+        /// </summary>
+        private const string SqlColunasResposta = @"
+                    a.id, a.animal_id, an.nome AS nome_animal,
+                    fp.url AS foto_animal_url, fp.larguras AS foto_animal_larguras,
+                    a.adotante_id, ad.nome AS nome_adotante, ad.email AS email_adotante, ad.telefone AS telefone_adotante,
+                    ad.endereco AS endereco_adotante,
+                    a.status, a.data_solicitacao, a.data_conclusao, a.observacoes,
+                    EXISTS (
+                        SELECT 1 FROM auditoria au
+                        WHERE au.acao = 'AdocaoCancelada' AND au.entidade_id = a.id AND au.detalhes LIKE '%Concluida%'
+                    ) AS foi_devolvida,
+                    " + QuestionarioModulo.SqlSituacao + @" AS situacao_questionario";
 
         /// <summary>
         /// Transições de status permitidas (status atual → novos status possíveis).
@@ -191,6 +208,11 @@ namespace OngAnimais.Modulos
                 condicoes.Add("a.adotante_id = @AdotanteId");
                 parametros.Add("AdotanteId", filtro.AdotanteId);
             }
+            if (filtro.Questionario is not null)
+            {
+                condicoes.Add($"({QuestionarioModulo.SqlSituacao}) = @Questionario");
+                parametros.Add("Questionario", filtro.Questionario.ToString());
+            }
 
             var where = condicoes.Count > 0 ? "WHERE " + string.Join(" AND ", condicoes) : string.Empty;
             var coluna = OrdenacaoHelper.ResolverColuna(filtro.OrdenarPor, ColunasOrdenacao, "a.data_solicitacao");
@@ -204,22 +226,16 @@ namespace OngAnimais.Modulos
                 FROM adocoes a
                 INNER JOIN animais    an ON an.id = a.animal_id
                 INNER JOIN adotantes  ad ON ad.id = a.adotante_id
+                {QuestionarioModulo.JoinUltimoQuestionario}
                 {where};
 
                 SELECT
-                    a.id, a.animal_id, an.nome AS nome_animal,
-                    fp.url AS foto_animal_url, fp.larguras AS foto_animal_larguras,
-                    a.adotante_id, ad.nome AS nome_adotante, ad.email AS email_adotante, ad.telefone AS telefone_adotante,
-                    ad.endereco AS endereco_adotante,
-                    a.status, a.data_solicitacao, a.data_conclusao, a.observacoes,
-                    EXISTS (
-                        SELECT 1 FROM auditoria au
-                        WHERE au.acao = 'AdocaoCancelada' AND au.entidade_id = a.id AND au.detalhes LIKE '%Concluida%'
-                    ) AS foi_devolvida
+                    {SqlColunasResposta}
                 FROM adocoes a
                 INNER JOIN animais    an ON an.id = a.animal_id
                 INNER JOIN adotantes  ad ON ad.id = a.adotante_id
                 {JoinFotoAnimal}
+                {QuestionarioModulo.JoinUltimoQuestionario}
                 {where}
                 ORDER BY {coluna} {direcao}
                 LIMIT @TamanhoPagina OFFSET @Offset;";
@@ -242,19 +258,11 @@ namespace OngAnimais.Modulos
 
             const string sql = @"
                 SELECT
-                    a.id, a.animal_id, an.nome AS nome_animal,
-                    fp.url AS foto_animal_url, fp.larguras AS foto_animal_larguras,
-                    a.adotante_id, ad.nome AS nome_adotante, ad.email AS email_adotante, ad.telefone AS telefone_adotante,
-                    ad.endereco AS endereco_adotante,
-                    a.status, a.data_solicitacao, a.data_conclusao, a.observacoes,
-                    EXISTS (
-                        SELECT 1 FROM auditoria au
-                        WHERE au.acao = 'AdocaoCancelada' AND au.entidade_id = a.id AND au.detalhes LIKE '%Concluida%'
-                    ) AS foi_devolvida
+                    " + SqlColunasResposta + @"
                 FROM adocoes a
                 INNER JOIN animais    an ON an.id = a.animal_id
                 INNER JOIN adotantes  ad ON ad.id = a.adotante_id
-                " + JoinFotoAnimal + @"
+                " + JoinFotoAnimal + QuestionarioModulo.JoinUltimoQuestionario + @"
                 WHERE a.id = @Id";
 
             return await connection.QueryFirstOrDefaultAsync<AdocaoRespostaDto>(sql, new { Id = id });
@@ -319,6 +327,10 @@ namespace OngAnimais.Modulos
                 if (statusNovo != statusAtual)
                 {
                     await AplicarEfeitosNoAnimalAsync(connection, transacao, adocao, statusAtual, statusNovo);
+
+                    // Candidatura encerrada (esta ou as recusadas automaticamente ao concluir):
+                    // o link do questionário que ainda estava aberto deixa de funcionar.
+                    await QuestionarioModulo.CancelarDeCandidaturasEncerradasAsync(connection, transacao, adocao.AnimalId);
 
                     // Auditoria na mesma transação: quem fez a transição fica registrado junto com ela
                     await _auditoria.RegistrarAsync(connection, transacao,
@@ -437,19 +449,11 @@ namespace OngAnimais.Modulos
         {
             const string sql = @"
                 SELECT
-                    a.id, a.animal_id, an.nome AS nome_animal,
-                    fp.url AS foto_animal_url, fp.larguras AS foto_animal_larguras,
-                    a.adotante_id, ad.nome AS nome_adotante, ad.email AS email_adotante, ad.telefone AS telefone_adotante,
-                    ad.endereco AS endereco_adotante,
-                    a.status, a.data_solicitacao, a.data_conclusao, a.observacoes,
-                    EXISTS (
-                        SELECT 1 FROM auditoria au
-                        WHERE au.acao = 'AdocaoCancelada' AND au.entidade_id = a.id AND au.detalhes LIKE '%Concluida%'
-                    ) AS foi_devolvida
+                    " + SqlColunasResposta + @"
                 FROM adocoes a
                 INNER JOIN animais    an ON an.id = a.animal_id
                 INNER JOIN adotantes  ad ON ad.id = a.adotante_id
-                " + JoinFotoAnimal + @"
+                " + JoinFotoAnimal + QuestionarioModulo.JoinUltimoQuestionario + @"
                 WHERE a.id = @Id";
 
             return await connection.QueryFirstAsync<AdocaoRespostaDto>(sql, new { adocao.Id });

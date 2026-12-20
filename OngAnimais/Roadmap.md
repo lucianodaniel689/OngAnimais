@@ -1341,6 +1341,44 @@ comandos do passo a passo. O túnel público **não** foi aberto no teste.
 
 ---
 
+## Fase 27 - Questionário de adoção (perguntas ao adotante) 🚧 EM ANDAMENTO
+
+Objetivo: a ONG cadastra as perguntas que faz a quem quer adotar; a equipe envia um link pelo
+WhatsApp e as respostas do adotante (sem login) caem direto na candidatura.
+
+**Backend ✅** (branch `questionario-adocao`):
+- Script `018_criar_tabelas_questionario.sql` (idempotente; no `000` e nos dois composes):
+  `perguntas_adocao` (cadastro), `questionarios_adocao` (um envio: `token_hash` SHA-256, status
+  `Enviado`/`Respondido`/`Cancelado`, `expira_em`, quem enviou — snapshot) e `questionario_itens`
+  (cópia da pergunta **no envio** + resposta). Índice único parcial: no máximo um `Enviado` por
+  candidatura. Cascade a partir de `adocoes` (a exclusão de animal da Fase 19 continua funcionando).
+- Enums `TipoPergunta` (TextoCurto, TextoLongo, SimNao, EscolhaUnica, MultiplaEscolha, Numero),
+  `StatusQuestionario` e `SituacaoQuestionario` (+ `NaoEnviado`/`Expirado`, derivados).
+- `PerguntaController` (`/api/pergunta`, Admin): listar (sem paginação — lista curta e ordenada),
+  obter, criar, editar (inclui `ativa`), `PUT /ordem` (lista completa de ids) e excluir.
+- `QuestionarioController`: equipe (qualquer perfil) — `POST/GET /api/adocao/{id}/questionario`
+  e `PUT .../cancelar`; adotante (público) — `POST /api/questionario/abrir` e
+  `POST /api/questionario/responder` (rate limit `escrita-publica`). Token de 32 bytes em
+  base64url, devolvido só no envio e enviado no **corpo** (fora da URL da API). Validade em
+  `Questionario:DiasValidade` (7).
+- Regras: envio só para candidatura `Pendente`/`Aprovada`; reenviar cancela o link anterior;
+  respostas validadas por tipo/opção/tamanho/obrigatória e travadas após o envio; ao recusar,
+  cancelar ou concluir a candidatura (inclusive a auto-recusa) o link aberto é cancelado na
+  mesma transação. `AdocaoRespostaDto.SituacaoQuestionario` + filtro `questionario` na listagem.
+- Auditoria: `PerguntaCriada/Atualizada/Excluida/PerguntasReordenadas` (Configuracao) e
+  `QuestionarioEnviado/Respondido/Cancelado` (Adocao) — **sem** as respostas (LGPD).
+- Testado contra um banco descartável (todos os scripts + 018 duas vezes): 70 verificações de
+  ponta a ponta (permissões, normalização das opções, reordenação, envio/reenvio, página pública
+  sem dado pessoal, validações da resposta, cópia no envio, expiração, cancelamento manual e
+  automático, exclusão em cascata, auditoria).
+- ⚠️ Banco já existente (dev **e** produção): rodar o `018` à mão antes de subir a API nova.
+
+**Pendente:** tela `/admin/perguntas`, aba "Questionário" na ficha da candidatura (envio pelo
+WhatsApp + "Copiar link"), selo/filtro na lista de adoções, página pública `/questionario/:token`
+(`noindex`) e o componente `app-pergunta-campo` no `/styleguide`.
+
+---
+
 ## 12. Padrões e Boas Práticas
 
 ### Código

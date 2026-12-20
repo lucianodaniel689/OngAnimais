@@ -58,6 +58,9 @@ WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'onganimais_dev')\gexe
 -- 11) Configurações sem pausa de candidaturas e sem espécies atendidas (idempotente).
 \i 017_remover_configuracoes_ong_pausa_especies.sql
 
+-- 12) Questionário de adoção: perguntas, envios e respostas (idempotente).
+\i 018_criar_tabelas_questionario.sql
+
 \echo '============================================================='
 \echo 'Banco onganimais_dev e tabelas criados/atualizados com sucesso.'
 \echo '============================================================='

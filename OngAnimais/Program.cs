@@ -67,6 +67,8 @@ builder.Services.AddScoped<VacinaModulo>();
 builder.Services.AddScoped<FotoModulo>();
 builder.Services.AddScoped<AuditoriaModulo>();
 builder.Services.AddScoped<ConfiguracaoModulo>();
+builder.Services.AddScoped<PerguntaModulo>();
+builder.Services.AddScoped<QuestionarioModulo>();
 
 var app = builder.Build();
 
