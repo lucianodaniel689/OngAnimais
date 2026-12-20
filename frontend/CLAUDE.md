@@ -71,8 +71,7 @@ Código, textos e comentários em **português**.
     **`app-carrossel-fichas`** (`features/home/carrossel-fichas/`, só da home): painel escuro de
     cantos de 32px (6:5; 5:6 no celular) com dois círculos (`public/home/circulo-*.svg` como
     máscara) e os animais como **fichas de adoção** de papel, sem cabeçalho escrito — foto 4:3
-    (`appFoto`), nome em Playfair, "idade · Sexo · Porte
-    x" na cor de destaque, cuidados de saúde (`.selos-cuidado`, só os positivos) e "Conhecer
+    (`appFoto`), nome em Playfair, "idade · Sexo" na cor de destaque (sem o porte — pedido do cliente, dez/2026), cuidados de saúde (`.selos-cuidado`, só os positivos) e "Conhecer
     {nome} →". A do centro inclinada −3°; a anterior à esquerda (−9°) e a próxima à direita (8°),
     a 72% e um pouco apagadas; trocar anima `transform` em 620ms. Posições em `cqi` (o painel é
     `container-type: inline-size`; `--ficha-largura` 50cqi, 68cqi no celular) e textos em `clamp`
@@ -151,7 +150,7 @@ Código, textos e comentários em **português**.
 - **Card de animal (`AnimalCardComponent`)** — o cartão do **mural** (design "Home lúdica"), usado
   na home e em `/adotar`: `div[role=button]` de papel com borda fina, foto 338:205 de cantos de 7px,
   número opcional sobre a foto (`[numero]` → "01", fundo em tons alternados), nome em Playfair,
-  "idade · Sexo · Porte x" na cor de destaque, descrição de 2 linhas e **"Conhecer {nome} →"** no
+  "idade · Sexo" na cor de destaque (sem o porte — segue na modal e no filtro), descrição de 2 linhas e **"Conhecer {nome} →"** no
   pé (`aria-hidden` — o sinal visível de que o cartão abre o detalhe; mesma ação das fichas do
   carrossel); levanta no hover. **Sem** selo de status (só aparece animal disponível).
   **`app-animal-card-esqueleto`** (mesma pasta): o formato do cartão em blocos kraft com brilho
@@ -164,8 +163,10 @@ Código, textos e comentários em **português**.
   (`app.config.ts`, tempo limite de 3s, nunca falha) e exposto como signal (`configuracao()`,
   `nomeOng()`, `whatsappFormatado()`, `instagram()`, `linkWhatsapp(msg)` — `null` sem WhatsApp, o
   botão some). Se a API falhar, fica um padrão **sem contato nenhum** (melhor esconder do que mostrar
-  número de exemplo). O título das abas é montado pela `TituloOngStrategy` ("{nome} — {página}"):
-  as rotas declaram só a página (`title: 'Quero adotar'`) — **não** volte a pôr o nome fixo nelas.
+  número de exemplo). O título das abas é montado pela `TituloOngStrategy`: **só o nome da ONG**, em todas as
+  páginas (pedido do cliente, dez/2026 — inclusive a do animal, que põe o nome dele só no
+  `og:title`). As rotas seguem declarando a página (`title: 'Quero adotar'`) porque o caminho do
+  painel usa esse valor — **não** ponha o nome fixo nelas.
   Na home, item de contato vazio some e a seção de contato some se não houver nada.
   **Tela de edição: `/admin/configuracoes`** (`ConfiguracoesComponent`, `adminGuard`, item
   "Configurações" no sidenav só para Admin; design do Figma "Configurações · Identidade") — um
@@ -234,7 +235,7 @@ Código, textos e comentários em **português**.
   aviso pra equipe sem pedir de novo os mesmos dados. As duas ações de WhatsApp (antes e depois do
   form) são independentes: nenhuma delas grava nada sozinha, quem grava é sempre o
   `POST /api/adocao`; o WhatsApp é só um segundo canal de aviso, opcional. A página
-  também ajusta **título da aba e meta tags** (`Title`/`Meta` do Angular) com nome/descrição/foto do
+  também ajusta as **meta tags** (`Meta` do Angular; a aba fica só com o nome da ONG) com nome/descrição/foto do
   animal quando carrega (`AnimalDetalheComponent.aoAnimalCarregado`, alimentado pelo `output()`
   `animalCarregado` do `AnimalDetalheConteudoComponent` — só emitido na página, não no modal da
   home, que não tem URL própria). ⚠️ Isso melhora SEO (Google executa JS ao indexar) mas **não**
@@ -265,17 +266,18 @@ Código, textos e comentários em **português**.
   recolhível **"Mais opções"** (separado por uma linha, itens menores em texto suave; começa
   fechado e abre sozinho quando a página atual é dele) — e, no rodapé, nome · perfil (sem o rótulo "Conta conectada"), "Ver site ↗" e "Sair") e
   barra do topo com o **caminho** "Área da equipe / {página}" (o `title` da rota mais interna —
-  por isso o título da rota do dashboard é "Dashboard") + a conta. No celular (≤ 768px,
+  por isso o título da rota do dashboard é "Dashboard"; a conta **não** aparece no topo — só no
+  rodapé do menu). No celular (≤ 768px,
   `BREAKPOINT_MOBILE`) a barra mostra a marca + botão com borda que abre o menu como **gaveta**
   (com botão de fechar; navegar fecha). Sem `mat-toolbar`/`mat-nav-list` — links e botões próprios.
   ⚠️ O `mat-sidenav` arredonda o canto por padrão: `--mat-sidenav-container-shape: 0`.
 - **Dashboard** (`/admin`, design do Figma "Dashboard · Desktop/Celular"): "Olá, {primeiro
   nome}!" em Fredoka + 3 KPIs `app-stat-tile` — animais disponíveis, adoções pendentes (em
-  **alerta**, fundo pêssego, só quando > 0) e funcionários ativos (**só para Admin**; no celular
-  ocupa a linha inteira e fica horizontal — `[horizontalNoCelular]`) — cada um clicável via
+  **alerta**, fundo pêssego, só quando > 0) e **animais em tratamento** (`status=EmTratamento`, ícone `healing`, para todos os perfis —
+  substituiu "funcionários ativos" a pedido, dez/2026; no celular ocupa a linha inteira e fica horizontal — `[horizontalNoCelular]`) — cada um clicável via
   `rota` + `queryParams` — **a lista de destino abre já com o mesmo filtro que gerou o número**
   (as listas leem os query params via `ActivatedRoute.snapshot` ao iniciar: `status`/`ativo` em
-  animais, `status` em adoções, `ativo` em funcionários). Abaixo, o cartão "Solicitações de
+  animais, `status` em adoções). Abaixo, o cartão "Solicitações de
   adoção pendentes" (até 5, "Ver todas ↗" para `/admin/adocoes?status=Pendente`): cada linha é um
   **link** para a ficha da candidatura (`/admin/adocoes/:id`) com a foto do animal
   (`fotoAnimalUrl` via `appFoto`, `sizes="48px"`), animal, adotante e "Solicitado em dd/MM/yyyy"
@@ -851,7 +853,9 @@ a senha e não consegue logar; o backend audita como `SenhaResetada`. Desabilita
 perfil/situação e "No painel desde"; dois cartões `.formulario__cartao` independentes (lado a
 lado no desktop), cada um com o próprio botão, confirmação verde `.formulario__sucesso` ("Dados
 salvos." / "Senha alterada." — some ao editar de novo) e campos travados enquanto salva. "Senha
-atual incorreta." (mensagem do backend) vira erro **no próprio campo**; a confirmação usa o
+atual incorreta." (mensagem do backend) vira erro **no próprio campo**; a "Senha atual" fica
+`readonly` até o primeiro toque/foco (`senhaAtualLiberada`) — senão o navegador a preenchia
+sozinho com uma senha salva antiga ou de outra conta; a confirmação usa o
 validador compartilhado `igualAoCampo` (`core/forms/validadores.ts`). Autoatendimento do
 funcionário logado — editar
 nome/email (`usuarioObterMe`/`usuarioAtualizarMe`, endpoints `/me` que funcionam para qualquer
