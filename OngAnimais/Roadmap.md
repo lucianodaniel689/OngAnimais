@@ -1341,7 +1341,7 @@ comandos do passo a passo. O túnel público **não** foi aberto no teste.
 
 ---
 
-## Fase 27 - Questionário de adoção (perguntas ao adotante) 🚧 EM ANDAMENTO
+## Fase 27 - Questionário de adoção (perguntas ao adotante) ✅ CONCLUÍDA (local — não publicada)
 
 Objetivo: a ONG cadastra as perguntas que faz a quem quer adotar; a equipe envia um link pelo
 WhatsApp e as respostas do adotante (sem login) caem direto na candidatura.
@@ -1373,9 +1373,26 @@ WhatsApp e as respostas do adotante (sem login) caem direto na candidatura.
   automático, exclusão em cascata, auditoria).
 - ⚠️ Banco já existente (dev **e** produção): rodar o `018` à mão antes de subir a API nova.
 
-**Pendente:** tela `/admin/perguntas`, aba "Questionário" na ficha da candidatura (envio pelo
-WhatsApp + "Copiar link"), selo/filtro na lista de adoções, página pública `/questionario/:token`
-(`noindex`) e o componente `app-pergunta-campo` no `/styleguide`.
+**Frontend ✅:**
+- `/admin/perguntas` (Admin, "Mais opções" → "Perguntas da adoção"): lista na ordem do adotante
+  com setas ↑↓ (troca na hora, desfaz se a API recusar; o foco acompanha a pergunta), editar e
+  excluir; diálogo de cadastro/edição (`dialogo-painel--largo`) com editor de opções e **prévia**
+  de como o adotante vê a pergunta.
+- Ficha da candidatura, aba **Questionário**: "Gerar link do questionário" → mensagem pronta
+  (nome, ONG, animal, link, prazo) com "Abrir no WhatsApp" (`wa.me`, envio **manual** pela
+  equipe), "Copiar mensagem" e "Copiar só o link". O link só aparece logo depois de gerado (o
+  banco guarda o hash); perdeu → "Gerar novo link". Situação, datas, "Cancelar link" e as
+  respostas formatadas; pontinho na aba quando há respostas.
+- Lista de adoções: selo da situação do questionário + filtro "Questionário" (`?questionario=`).
+- Página pública `/questionario/:token` (sem login, `noindex` + `X-Robots-Tag` no Caddy): foto
+  do animal, prazo, perguntas numeradas (`app-pergunta-campo`, catalogado no `/styleguide`),
+  "Confira as N perguntas destacadas", tela de enviado e, com link inválido/vencido/respondido,
+  a mensagem do backend + WhatsApp da ONG.
+- "Avisar também pelo WhatsApp" em destaque depois da candidatura pública: o adotante escrever
+  primeiro reduz o risco de o número da ONG ser marcado como spam ao mandar o link.
+- Testado localmente (API + `ng serve` + banco de dev, navegador automatizado, desktop e
+  celular): 37 verificações — cadastro/validação das opções, reordenação, envio, página pública,
+  validações, respostas na ficha, filtro, cancelar/gerar de novo, sem erros no console.
 
 ---
 

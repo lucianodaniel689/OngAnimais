@@ -1,0 +1,160 @@
+<!-- Cadastrar/editar pergunta do questionário de adoção, no padrão `.dialogo` (largo, por causa
+     da prévia). As opções só aparecem nos tipos de escolha. -->
+<div class="dialogo__topo">
+  <h2 mat-dialog-title class="dialogo__titulo">{{ edicao ? 'Editar pergunta' : 'Nova pergunta' }}</h2>
+  <button
+    type="button"
+    class="dialogo__fechar"
+    aria-label="Fechar"
+    [disabled]="salvando()"
+    (click)="dialogRef.close()"
+  >
+    <mat-icon aria-hidden="true">close</mat-icon>
+  </button>
+</div>
+
+<form [formGroup]="form" (ngSubmit)="salvar()" class="dialogo__form" novalidate>
+  <mat-dialog-content class="dialogo__corpo pergunta-dialog__corpo">
+    @if (erro(); as mensagem) {
+      <p class="mensagem-erro" role="alert">{{ mensagem }}</p>
+    }
+
+    <div class="campo">
+      <label class="campo__rotulo" for="pergunta-enunciado">
+        Pergunta <span class="campo__obrigatorio" aria-hidden="true">*</span>
+      </label>
+      <mat-form-field appearance="outline">
+        <textarea
+          matInput
+          id="pergunta-enunciado"
+          formControlName="enunciado"
+          rows="2"
+          maxlength="300"
+          cdkFocusInitial
+        ></textarea>
+        @if (form.controls.enunciado.hasError('required')) {
+          <mat-error>Escreva a pergunta.</mat-error>
+        } @else if (form.controls.enunciado.hasError('maxlength')) {
+          <mat-error>Máximo de 300 caracteres.</mat-error>
+        }
+      </mat-form-field>
+    </div>
+
+    <div class="campo">
+      <label class="campo__rotulo" for="pergunta-ajuda">Explicação (opcional)</label>
+      <mat-form-field appearance="outline">
+        <input matInput id="pergunta-ajuda" formControlName="ajuda" maxlength="500" />
+        <mat-hint>Aparece embaixo da pergunta, em letra menor.</mat-hint>
+        @if (form.controls.ajuda.hasError('maxlength')) {
+          <mat-error>Máximo de 500 caracteres.</mat-error>
+        }
+      </mat-form-field>
+    </div>
+
+    <div class="campo">
+      <label class="campo__rotulo" for="pergunta-tipo">
+        Tipo de resposta <span class="campo__obrigatorio" aria-hidden="true">*</span>
+      </label>
+      <mat-form-field appearance="outline">
+        <mat-select id="pergunta-tipo" formControlName="tipo" placeholder="Escolha">
+          @for (tipo of tipos; track tipo) {
+            <mat-option [value]="tipo">{{ rotuloTipo[tipo] }}</mat-option>
+          }
+        </mat-select>
+        @if (form.controls.tipo.hasError('required')) {
+          <mat-error>Escolha o tipo de resposta.</mat-error>
+        }
+      </mat-form-field>
+    </div>
+
+    @if (temOpcoes()) {
+      <fieldset class="campo pergunta-dialog__opcoes" [attr.aria-describedby]="erroOpcoes() ? 'pergunta-erro-opcoes' : null">
+        <legend class="campo__rotulo">
+          Opções <span class="campo__obrigatorio" aria-hidden="true">*</span>
+        </legend>
+        <ol class="pergunta-dialog__lista-opcoes">
+          @for (opcao of opcoes.controls; track opcao; let i = $index) {
+            <li class="pergunta-dialog__opcao">
+              <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                <input
+                  matInput
+                  [id]="'pergunta-opcao-' + i"
+                  [formControl]="opcao"
+                  maxlength="150"
+                  [attr.aria-label]="'Opção ' + (i + 1)"
+                />
+                @if (opcao.hasError('maxlength')) {
+                  <mat-error>Máximo de 150 caracteres.</mat-error>
+                }
+              </mat-form-field>
+              <button
+                mat-icon-button
+                type="button"
+                [attr.aria-label]="'Remover opção ' + (i + 1)"
+                [disabled]="salvando()"
+                (click)="removerOpcao(i)"
+              >
+                <mat-icon aria-hidden="true">close</mat-icon>
+              </button>
+            </li>
+          }
+        </ol>
+        @if (erroOpcoes(); as mensagem) {
+          <p class="pergunta-dialog__erro" id="pergunta-erro-opcoes" role="alert">{{ mensagem }}</p>
+        }
+        @if (opcoes.length < maximoOpcoes) {
+          <button mat-button type="button" class="pergunta-dialog__adicionar" [disabled]="salvando()" (click)="adicionarOpcao()">
+            <mat-icon aria-hidden="true">add</mat-icon>Adicionar opção
+          </button>
+        }
+      </fieldset>
+    }
+
+    <div class="pergunta-dialog__escolhas">
+      <div class="campo">
+        <span class="campo__rotulo" id="pergunta-obrigatoria-rotulo">Resposta obrigatória?</span>
+        <mat-radio-group class="opcoes-caixa" formControlName="obrigatoria" aria-labelledby="pergunta-obrigatoria-rotulo">
+          <mat-radio-button [value]="true">Sim</mat-radio-button>
+          <mat-radio-button [value]="false">Não</mat-radio-button>
+        </mat-radio-group>
+      </div>
+
+      @if (edicao) {
+        <div class="campo">
+          <span class="campo__rotulo" id="pergunta-ativa-rotulo">Enviar nos próximos questionários?</span>
+          <mat-radio-group class="opcoes-caixa" formControlName="ativa" aria-labelledby="pergunta-ativa-rotulo">
+            <mat-radio-button [value]="true">Sim</mat-radio-button>
+            <mat-radio-button [value]="false">Não</mat-radio-button>
+          </mat-radio-group>
+        </div>
+      }
+    </div>
+
+    @if (previa().enunciado && previa().tipo) {
+      <section class="pergunta-dialog__previa" aria-labelledby="pergunta-previa-titulo">
+        <h3 class="pergunta-dialog__previa-titulo" id="pergunta-previa-titulo">Como o adotante vai ver</h3>
+        <app-pergunta-campo [pergunta]="previa()" [controle]="controlePrevia()" idBase="previa" />
+      </section>
+    }
+
+    @if (edicao) {
+      <p class="dialogo__texto-suave pergunta-dialog__nota">
+        Questionários já enviados não mudam: a alteração vale para os próximos envios.
+      </p>
+    }
+  </mat-dialog-content>
+
+  <mat-dialog-actions class="dialogo__acoes">
+    <button mat-stroked-button class="botao-neutro" type="button" [disabled]="salvando()" (click)="dialogRef.close()">
+      Cancelar
+    </button>
+    <button mat-flat-button type="submit" [disabled]="salvando()">
+      @if (salvando()) {
+        <mat-progress-spinner mode="indeterminate" diameter="20" />
+        Salvando...
+      } @else {
+        {{ edicao ? 'Salvar' : 'Cadastrar pergunta' }}
+      }
+    </button>
+  </mat-dialog-actions>
+</form>

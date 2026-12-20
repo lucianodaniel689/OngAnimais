@@ -6,7 +6,8 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { AdocaoRespostaDto, AdocaoService, StatusAdocao } from '@app/core/api';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { AdocaoRespostaDto, AdocaoService, SituacaoQuestionario, StatusAdocao } from '@app/core/api';
 import { mensagemErro } from '@app/core/http/error.interceptor';
 import { FotoResponsivaDirective } from '@app/shared/components/foto-responsiva/foto-responsiva.directive';
 import { LoadingComponent, StatusAdocaoBadgeComponent } from '@app/shared/components';
@@ -16,9 +17,10 @@ import {
   AdocaoStatusDialogResultado,
   TRANSICOES_PERMITIDAS,
 } from '../adocao-status-dialog/adocao-status-dialog.component';
+import { AdocaoQuestionarioComponent } from '../adocao-questionario/adocao-questionario.component';
 
 /** Abas da ficha, na ordem em que aparecem. O nome é persistido no query param `?aba=`. */
-const ABAS = ['candidatura', 'adotante'] as const;
+const ABAS = ['candidatura', 'adotante', 'questionario'] as const;
 
 /** Aviso de "próximo passo" abaixo da etiqueta (`.ficha-aviso--{tom}`). */
 interface ProximoPasso {
@@ -29,8 +31,9 @@ interface ProximoPasso {
 /**
  * Ficha completa de uma candidatura de adoção (design do Figma "Ficha da candidatura") —
  * etiqueta de identidade (animal + adotante + status), aviso do próximo passo conforme o status,
- * e abas: Candidatura (mensagem do adotante e datas) e Adotante (contato com atalhos de email e
- * WhatsApp, alerta de devolução e o histórico de candidaturas da mesma pessoa).
+ * e abas: Candidatura (mensagem do adotante e datas), Adotante (contato com atalhos de email e
+ * WhatsApp, alerta de devolução e o histórico de candidaturas da mesma pessoa) e Questionário
+ * (link das perguntas da adoção e as respostas — `AdocaoQuestionarioComponent`).
  */
 @Component({
   selector: 'app-adocao-ficha',
@@ -42,7 +45,9 @@ interface ProximoPasso {
     RouterLink,
     MatButtonModule,
     MatIconModule,
+    MatTooltipModule,
     LoadingComponent,
+    AdocaoQuestionarioComponent,
     StatusAdocaoBadgeComponent,
   ],
   templateUrl: './adocao-ficha.component.html',
@@ -78,8 +83,14 @@ export class AdocaoFichaComponent {
   readonly devolucoes = computed(() => this.historico().filter((c) => c.foiDevolvida).length);
 
   readonly abas = computed(() => [
-    { id: ABAS[0], rotulo: 'Candidatura' },
-    { id: ABAS[1], rotulo: `Adotante (${this.historico().length})` },
+    { id: ABAS[0], rotulo: 'Candidatura', alerta: null },
+    { id: ABAS[1], rotulo: `Adotante (${this.historico().length})`, alerta: null },
+    {
+      id: ABAS[2],
+      rotulo: 'Questionário',
+      // Pontinho na aba quando o adotante já respondeu (há respostas para ler).
+      alerta: this.adocao()?.situacaoQuestionario === SituacaoQuestionario.Respondido ? 'Respostas recebidas' : null,
+    },
   ]);
 
   /** Pendente/Aprovada: "Alterar status" é a ação principal da ficha. */
@@ -158,6 +169,11 @@ export class AdocaoFichaComponent {
 
   constructor() {
     effect(() => this.carregar(this.adocaoId()));
+  }
+
+  /** A aba Questionário avisou que a situação mudou (enviou/cancelou): atualiza o selo da aba. */
+  aoMudarQuestionario(situacao: SituacaoQuestionario): void {
+    this.adocao.update((a) => (a ? { ...a, situacaoQuestionario: situacao } : a));
   }
 
   /** Persiste a aba escolhida na URL (sem poluir o histórico de navegação). */

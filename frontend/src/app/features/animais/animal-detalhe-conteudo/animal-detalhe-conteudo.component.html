@@ -61,11 +61,18 @@
             <mat-icon aria-hidden="true">check</mat-icon>
             Solicitação enviada!
           </p>
-          <p class="detalhe__aviso-texto">Nossa equipe vai entrar em contato em breve.</p>
           @if (linkWhatsappPosEnvio(); as link) {
-            <a mat-stroked-button class="detalhe__botao" [href]="link" target="_blank" rel="noopener">
-              Avisar também pelo WhatsApp
+            <!-- Em destaque: quando o adotante escreve primeiro, a conversa já existe quando a
+                 equipe mandar as próximas etapas (ex.: o link do questionário de adoção). -->
+            <p class="detalhe__aviso-texto">
+              Nossa equipe vai entrar em contato em breve. Se puder, mande uma mensagem pelo
+              WhatsApp agora: assim fica mais fácil falar com você sobre as próximas etapas.
+            </p>
+            <a mat-flat-button class="detalhe__botao" [href]="link" target="_blank" rel="noopener">
+              Avisar também pelo WhatsApp<span class="sr-only"> (abre em nova aba)</span>
             </a>
+          } @else {
+            <p class="detalhe__aviso-texto">Nossa equipe vai entrar em contato em breve.</p>
           }
         </div>
       } @else if (!disponivel()) {

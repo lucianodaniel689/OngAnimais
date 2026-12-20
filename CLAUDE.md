@@ -248,7 +248,9 @@ Entidades completas (Script + Model + DTOs + Modulo + Controller + DI em `Progra
   recusar/cancelar/concluir a candidatura cancela o link aberto (no `AdocaoModulo`, mesma
   transação). `AdocaoRespostaDto.SituacaoQuestionario` (`NaoEnviado`/`Enviado`/`Respondido`/
   `Expirado`/`Cancelado`) + filtro `questionario` — via `QuestionarioModulo.JoinUltimoQuestionario`
-  /`SqlSituacao`. Respostas fora da auditoria e dos logs (LGPD). Script `018`.
+  /`SqlSituacao`. Respostas fora da auditoria e dos logs (LGPD). Script `018`. Telas:
+  `/admin/perguntas`, aba Questionário da ficha da candidatura e `/questionario/:token` (ver
+  `frontend/CLAUDE.md`).
 - `configuracoes_ong` — **Fase 24**: o que cada ONG customiza sem mexer em código. Tela
   `/admin/configuracoes` (Admin) cobre por enquanto identidade/contato — ver `frontend/CLAUDE.md`.
   Os textos e as cores da página inicial são fixos no frontend (não há logo, paleta nem conteúdo

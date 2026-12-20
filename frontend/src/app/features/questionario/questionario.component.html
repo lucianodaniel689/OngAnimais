@@ -1,0 +1,105 @@
+<!-- Questionário de adoção (público, sem login): o adotante abre o link que a ONG mandou,
+     responde e envia. Estados: carregando, link com problema, formulário e enviado. -->
+<section class="questionario">
+  <div class="container questionario__container">
+    @if (carregando()) {
+      <app-loading mensagem="Abrindo o questionário..." />
+    } @else if (erroAbrir()) {
+      <div class="etiqueta questionario__aviso" role="alert">
+        <span class="questionario__aviso-icone" aria-hidden="true"><mat-icon>schedule</mat-icon></span>
+        <h1 class="questionario__aviso-titulo">Não foi possível abrir</h1>
+        <p class="questionario__aviso-texto">{{ erroAbrir() }}</p>
+        <div class="questionario__aviso-acoes">
+          @if (linkWhatsappOng(); as whatsapp) {
+            <a mat-flat-button class="botao-cta" [href]="whatsapp" target="_blank" rel="noopener">
+              Falar com a {{ nomeOng() }} no WhatsApp<span class="sr-only"> (abre em nova aba)</span>
+            </a>
+          }
+          <a mat-stroked-button routerLink="/">Ir para o início</a>
+        </div>
+      </div>
+    } @else if (enviado()) {
+      <div class="etiqueta questionario__aviso questionario__aviso--sucesso" role="status">
+        <span class="questionario__aviso-icone" aria-hidden="true"><mat-icon>check_circle</mat-icon></span>
+        <h1 class="questionario__aviso-titulo">Respostas enviadas!</h1>
+        <p class="questionario__aviso-texto">
+          Obrigado{{ questionario()?.primeiroNomeAdotante ? ', ' + questionario()?.primeiroNomeAdotante : '' }}.
+          A equipe da {{ nomeOng() }} vai ler suas respostas e entrar em contato sobre a adoção de
+          {{ questionario()?.nomeAnimal }}.
+        </p>
+        <div class="questionario__aviso-acoes">
+          <a mat-stroked-button routerLink="/">Ir para o início</a>
+        </div>
+      </div>
+    } @else {
+      @if (questionario(); as q) {
+        <header class="etiqueta etiqueta--lateral questionario__cabecalho">
+          <img
+            class="questionario__foto"
+            [appFoto]="q.fotoAnimalUrl"
+            [larguras]="q.fotoAnimalLarguras"
+            [fotoPadrao]="fotoPadrao"
+            sizes="(min-width: 600px) 112px, 80px"
+            [alt]="'Foto de ' + q.nomeAnimal"
+            fetchpriority="high"
+          />
+          <div class="questionario__cabecalho-texto">
+            <p class="questionario__saudacao">
+              Olá{{ q.primeiroNomeAdotante ? ', ' + q.primeiroNomeAdotante : '' }}!
+            </p>
+            <h1 class="questionario__titulo">Perguntas sobre a adoção de {{ q.nomeAnimal }}</h1>
+            <p class="questionario__prazo">
+              A {{ nomeOng() }} quer conhecer você melhor. Responda até
+              <strong>{{ q.expiraEm | date: "dd/MM/yyyy 'às' HH:mm" }}</strong>.
+            </p>
+          </div>
+        </header>
+
+        <form class="formulario__cartao questionario__form" (submit)="$event.preventDefault(); enviar()" novalidate>
+          @if (erroEnviar(); as msg) {
+            <p class="formulario__erros" role="alert">
+              <mat-icon aria-hidden="true">error</mat-icon>{{ msg }}
+            </p>
+          } @else if (camposComErro() > 0) {
+            <p class="formulario__erros" role="alert">
+              <mat-icon aria-hidden="true">error</mat-icon>
+              {{ camposComErro() === 1 ? 'Confira a pergunta destacada' : 'Confira as ' + camposComErro() + ' perguntas destacadas' }}
+            </p>
+          }
+
+          <p class="formulario__obrigatorios">
+            <span class="campo__obrigatorio" aria-hidden="true">*</span> Resposta obrigatória
+          </p>
+
+          <ol class="questionario__perguntas">
+            @for (p of q.perguntas ?? []; track p.id; let i = $index) {
+              <li>
+                <app-pergunta-campo
+                  [pergunta]="p"
+                  [controle]="respostas.at(i)"
+                  [numero]="i + 1"
+                  [idBase]="'pergunta-' + p.id"
+                />
+              </li>
+            }
+          </ol>
+
+          <div class="questionario__enviar">
+            <button mat-flat-button type="submit" class="botao-cta" [disabled]="enviando()">
+              @if (enviando()) {
+                <mat-progress-spinner mode="indeterminate" diameter="20" />
+                Enviando...
+              } @else {
+                Enviar respostas
+              }
+            </button>
+            <p class="questionario__nota">
+              Depois de enviadas, as respostas não podem ser alteradas. Elas ficam só com a equipe da
+              {{ nomeOng() }}, para avaliar a adoção.
+            </p>
+          </div>
+        </form>
+      }
+    }
+  </div>
+</section>

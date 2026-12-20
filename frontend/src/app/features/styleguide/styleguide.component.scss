@@ -245,3 +245,11 @@
   max-width: 440px;
   margin-bottom: var(--esp-4);
 }
+
+// Exemplos de `app-pergunta-campo`, um embaixo do outro.
+.sg__perguntas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-5);
+  max-width: 520px;
+}

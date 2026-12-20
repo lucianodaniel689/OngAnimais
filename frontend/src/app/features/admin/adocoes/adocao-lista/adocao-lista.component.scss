@@ -1,7 +1,17 @@
 // "Solicitações de adoção" no modelo de "Animais cadastrados": cabeçalho, filtro, tabela,
 // cartões do celular, estado vazio e paginação vêm dos padrões globais `.lista-*` e `.campo`
-// (`styles/_padroes.scss`). Aqui só o tamanho do filtro no desktop (um seletor + "Limpar").
+// (`styles/_padroes.scss`). Aqui só o tamanho dos filtros (dois seletores + "Limpar"): lado a lado
+// também no celular, com o "Limpar" embaixo.
 .adocao-lista__filtros {
-  --lista-filtros-colunas: minmax(0, 260px) auto;
+  --lista-filtros-colunas: minmax(0, 240px) minmax(0, 240px) auto;
   justify-content: start;
+
+  @media (max-width: 768px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    > .lista-filtros__limpar {
+      grid-column: 1 / -1;
+      justify-self: start;
+    }
+  }
 }

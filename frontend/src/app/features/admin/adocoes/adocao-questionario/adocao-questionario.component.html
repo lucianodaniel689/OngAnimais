@@ -1,0 +1,156 @@
+<!-- Aba "Questionário" da ficha da candidatura: gerar/enviar o link, situação e respostas. -->
+<div class="ficha-painel__cabecalho">
+  <div>
+    <h3 class="ficha-painel__titulo">Questionário de adoção</h3>
+    <p class="ficha-painel__subtitulo">Perguntas que o adotante responde pelo link, sem precisar de conta.</p>
+  </div>
+  @if (!carregando() && !erro()) {
+    <app-selo [cor]="corSituacao()" [ponto]="true">{{ rotuloSituacao[situacao()] }}</app-selo>
+  }
+</div>
+
+@if (carregando()) {
+  <app-loading [tamanho]="32" />
+} @else if (erro()) {
+  <p class="mensagem-erro" role="alert">{{ erro() }}</p>
+  <button mat-stroked-button type="button" class="adocao-questionario__acao-isolada" (click)="carregar(adocao().id!)">
+    Tentar de novo
+  </button>
+} @else {
+  @if (linkGerado(); as link) {
+    <section class="adocao-questionario__link" aria-labelledby="questionario-link-titulo">
+      <h4 class="adocao-questionario__link-titulo" id="questionario-link-titulo">
+        <mat-icon aria-hidden="true">check_circle</mat-icon>Link pronto — envie para o adotante
+      </h4>
+      <p class="adocao-questionario__texto-suave">
+        Por segurança, o link só aparece agora. Se perder, gere outro (o anterior deixa de valer).
+      </p>
+      <blockquote class="adocao-questionario__mensagem">{{ mensagem() }}</blockquote>
+      <div class="adocao-questionario__acoes">
+        @if (linkWhatsapp(); as whatsapp) {
+          <a mat-flat-button [href]="whatsapp" target="_blank" rel="noopener">
+            Abrir no WhatsApp<mat-icon iconPositionEnd aria-hidden="true">north_east</mat-icon>
+            <span class="sr-only"> (abre em nova aba)</span>
+          </a>
+        }
+        <button mat-stroked-button type="button" (click)="copiarMensagem()">
+          <mat-icon aria-hidden="true">content_copy</mat-icon>Copiar mensagem
+        </button>
+        <button mat-button type="button" (click)="copiarLink()">Copiar só o link</button>
+      </div>
+      @if (!linkWhatsapp()) {
+        <p class="adocao-questionario__texto-suave">
+          O telefone do adotante não parece válido para o WhatsApp — copie a mensagem e envie por outro canal.
+        </p>
+      }
+    </section>
+  }
+
+  @switch (situacao()) {
+    @case (Situacao.NaoEnviado) {
+      @if (podeEnviar()) {
+        <p class="adocao-questionario__texto">
+          Envie as perguntas da adoção para {{ adocao().nomeAdotante }} responder pelo celular. O link
+          vale por alguns dias e as respostas aparecem aqui assim que chegarem.
+        </p>
+      } @else {
+        <p class="ficha-painel__vazio">
+          Nenhum questionário enviado. O envio só é possível com a candidatura pendente ou aprovada.
+        </p>
+      }
+    }
+    @case (Situacao.Enviado) {
+      @if (!linkGerado()) {
+        <p class="adocao-questionario__texto">Aguardando as respostas de {{ adocao().nomeAdotante }}.</p>
+      }
+    }
+    @case (Situacao.Expirado) {
+      <p class="adocao-questionario__texto">
+        O link venceu sem resposta.@if (podeEnviar()) { Gere um novo para enviar de novo.}
+      </p>
+    }
+    @case (Situacao.Cancelado) {
+      <p class="adocao-questionario__texto">
+        O link foi cancelado.@if (podeEnviar()) { Gere um novo se ainda quiser as respostas.}
+      </p>
+    }
+  }
+
+  @if (questionario(); as q) {
+    <dl class="adocao-questionario__dados">
+      <div class="dado">
+        <dt class="dado__rotulo">Enviado em</dt>
+        <dd class="dado__valor">{{ q.enviadoEm | date: 'dd/MM/yyyy HH:mm' }}</dd>
+      </div>
+      <div class="dado">
+        <dt class="dado__rotulo">Enviado por</dt>
+        <dd class="dado__valor">{{ q.enviadoPorNome || '—' }}</dd>
+      </div>
+      @switch (q.situacao) {
+        @case (Situacao.Respondido) {
+          <div class="dado">
+            <dt class="dado__rotulo">Respondido em</dt>
+            <dd class="dado__valor">{{ q.respondidoEm | date: 'dd/MM/yyyy HH:mm' }}</dd>
+          </div>
+        }
+        @case (Situacao.Cancelado) {
+          <div class="dado">
+            <dt class="dado__rotulo">Cancelado em</dt>
+            <dd class="dado__valor">{{ q.canceladoEm | date: 'dd/MM/yyyy HH:mm' }}</dd>
+          </div>
+        }
+        @default {
+          <div class="dado">
+            <dt class="dado__rotulo">{{ q.situacao === Situacao.Expirado ? 'Venceu em' : 'Válido até' }}</dt>
+            <dd class="dado__valor">{{ q.expiraEm | date: 'dd/MM/yyyy HH:mm' }}</dd>
+          </div>
+        }
+      }
+    </dl>
+  }
+
+  @if (situacao() !== Situacao.Respondido && podeEnviar()) {
+    <div class="adocao-questionario__acoes">
+      <button
+        mat-flat-button
+        type="button"
+        [disabled]="processando()"
+        (click)="gerarLink()"
+      >
+        @if (processando()) {
+          <mat-progress-spinner mode="indeterminate" diameter="20" />
+        }
+        {{ situacao() === Situacao.NaoEnviado ? 'Gerar link do questionário' : 'Gerar novo link' }}
+      </button>
+      @if (situacao() === Situacao.Enviado) {
+        <button
+          mat-stroked-button
+          type="button"
+          class="botao-perigo-contorno"
+          [disabled]="processando()"
+          (click)="cancelarLink()"
+        >
+          Cancelar link
+        </button>
+      }
+    </div>
+  }
+
+  @if (questionario()?.situacao === Situacao.Respondido) {
+    <ol class="adocao-questionario__respostas">
+      @for (item of questionario()!.itens ?? []; track item.id; let i = $index) {
+        <li class="adocao-questionario__resposta">
+          <p class="adocao-questionario__pergunta">
+            <span class="adocao-questionario__numero" aria-hidden="true">{{ i + 1 }}.</span>
+            {{ item.enunciado }}
+          </p>
+          @if (resposta(item); as texto) {
+            <p class="adocao-questionario__valor">{{ texto }}</p>
+          } @else {
+            <p class="adocao-questionario__valor adocao-questionario__valor--vazio">Não respondida</p>
+          }
+        </li>
+      }
+    </ol>
+  }
+}

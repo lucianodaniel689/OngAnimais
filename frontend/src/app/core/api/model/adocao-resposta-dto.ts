@@ -8,6 +8,7 @@
  * Do not edit the class manually.
  */
 import { StatusAdocao } from './status-adocao';
+import { SituacaoQuestionario } from './situacao-questionario';
 
 
 /**
@@ -71,6 +72,7 @@ export interface AdocaoRespostaDto {
      * Indica se esta adoção foi uma devolução: chegou a ser concluída e depois  foi cancelada (animal devolvido à ONG). Derivado da trilha de auditoria —  devoluções anteriores à Fase 16 (sem auditoria) aparecem como false.
      */
     foiDevolvida?: boolean;
+    situacaoQuestionario?: SituacaoQuestionario;
 }
 
 

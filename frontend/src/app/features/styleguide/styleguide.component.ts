@@ -39,13 +39,17 @@ import {
   FiltroPilulasComponent,
   OpcaoFiltro,
   PaginacaoComponent,
+  PerguntaCampo,
+  PerguntaCampoComponent,
   SeloComponent,
   StatTileComponent,
   StatusAdocaoBadgeComponent,
   StatusAnimalBadgeComponent,
   UploadImagensComponent,
+  controlePergunta,
   telefoneValidator,
 } from '@app/shared/components';
+import { TipoPergunta } from '@app/core/api';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { MatRadioModule } from '@angular/material/radio';
 
@@ -90,6 +94,7 @@ interface AmostraCor {
     LogoOngComponent,
     FiltroPilulasComponent,
     PaginacaoComponent,
+    PerguntaCampoComponent,
   ],
   templateUrl: './styleguide.component.html',
   styleUrl: './styleguide.component.scss',
@@ -102,6 +107,21 @@ export class StyleguideComponent {
 
   /** Exemplo da máscara de telefone (`appTelefone` + `telefoneValidator`). */
   readonly telefoneExemplo = new FormControl('', { nonNullable: true, validators: [telefoneValidator] });
+
+  /** Exemplos de `app-pergunta-campo` (questionário de adoção), um por forma de resposta. */
+  readonly perguntasExemplo: PerguntaCampo[] = [
+    { enunciado: 'Você mora em casa ou apartamento?', tipo: TipoPergunta.EscolhaUnica, opcoes: ['Casa', 'Apartamento'], obrigatoria: true },
+    { enunciado: 'As janelas têm tela de proteção?', tipo: TipoPergunta.SimNao, obrigatoria: true },
+    {
+      enunciado: 'Quem mais mora com você?',
+      ajuda: 'Marque todas que se aplicam.',
+      tipo: TipoPergunta.MultiplaEscolha,
+      opcoes: ['Crianças', 'Idosos', 'Outros animais'],
+      obrigatoria: false,
+    },
+    { enunciado: 'Por que você quer adotar?', tipo: TipoPergunta.TextoLongo, obrigatoria: false },
+  ];
+  readonly controlesPerguntaExemplo = this.perguntasExemplo.map((p) => controlePergunta(p));
 
   abrirSnackbar(): void {
     this.snackbar.open('Animal cadastrado com sucesso! 🐾', 'Fechar', { duration: 4000 });
