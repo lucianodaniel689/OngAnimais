@@ -208,7 +208,7 @@ Código, textos e comentários em **português**.
   x · idade", selos de saúde em pílula kraft com ✓, descrição, "Quero adotar" `.botao-cta` +
   "Falar no WhatsApp" + o link **"Compartilhar no WhatsApp ↗"** (`linkCompartilhar`: `wa.me/?text=`
   sem número, com "Conheça {nome}, para adoção na {ONG}: {url de /animais/:id}" — a pessoa escolhe o
-  contato; só para animal disponível; fica na etiqueta também no celular). **No celular (< 768px)** essas duas ações saem da etiqueta e vão para uma
+  contato; só para animal disponível e **some depois de enviada a solicitação**; fica na etiqueta também no celular). **No celular (< 768px)** essas duas ações saem da etiqueta e vão para uma
   **barra fixa no pé** (`.detalhe__barra`, `position: sticky` na área que rola — corpo da modal ou
   a página; "Quero adotar" + "WhatsApp" lado a lado; some com o formulário aberto, enviado ou
   animal indisponível; o corpo da modal perde o `padding-bottom` com `:has(.detalhe__barra)`).
