@@ -357,7 +357,7 @@ Código, textos e comentários em **português**.
   ↗"), aviso de **próximo passo** (`.ficha-aviso`: pêssego "Aguardando análise…", musgo
   "Reservado para {nome}…", kraft concluída/recusada/cancelada; devolução em pêssego) e abas
   `.ficha-abas` Candidatura (mensagem do adotante, Solicitado/Concluído em, Status) e Adotante (N)
-  (Email + "Enviar email" `mailto:`, Telefone + "Falar no WhatsApp" `wa.me` — sem DDI assume 55 —,
+  (Email — só o texto, sem botão de enviar email, a pedido —, Telefone + "Falar no WhatsApp" `wa.me` — sem DDI assume 55 —,
   Endereço + "Ver no mapa" (busca no Google Maps; "Não informado" nas candidaturas antigas),
   aviso "Já devolveu N animais" e o histórico de candidaturas com miniatura, selo, "Esta
   candidatura" e "Devolução"; as outras candidaturas linkam para a ficha delas) e
