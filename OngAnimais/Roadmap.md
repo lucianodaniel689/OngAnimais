@@ -1352,7 +1352,7 @@ WhatsApp e as respostas do adotante (sem login) caem direto na candidatura.
   `Enviado`/`Respondido`/`Cancelado`, `expira_em`, quem enviou — snapshot) e `questionario_itens`
   (cópia da pergunta **no envio** + resposta). Índice único parcial: no máximo um `Enviado` por
   candidatura. Cascade a partir de `adocoes` (a exclusão de animal da Fase 19 continua funcionando).
-- Enums `TipoPergunta` (TextoCurto, TextoLongo, SimNao, EscolhaUnica, MultiplaEscolha, Numero),
+- Enums `TipoPergunta` (TextoLongo, SimNao, EscolhaUnica, MultiplaEscolha, Numero),
   `StatusQuestionario` e `SituacaoQuestionario` (+ `NaoEnviado`/`Expirado`, derivados).
 - `PerguntaController` (`/api/pergunta`, Admin): listar (sem paginação — lista curta e ordenada),
   obter, criar, editar (inclui `ativa`), `PUT /ordem` (lista completa de ids) e excluir.

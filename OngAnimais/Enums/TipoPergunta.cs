@@ -7,9 +7,6 @@ namespace OngAnimais.Enums
     /// </summary>
     public enum TipoPergunta
     {
-        /// <summary>Texto de uma linha (até 200 caracteres).</summary>
-        TextoCurto,
-
         /// <summary>Texto livre de várias linhas (até 2000 caracteres).</summary>
         TextoLongo,
 

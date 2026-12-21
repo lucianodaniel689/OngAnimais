@@ -14,8 +14,6 @@
  */
 export enum TipoPergunta {
 
-    TextoCurto = 'TextoCurto',
-
     TextoLongo = 'TextoLongo',
 
     SimNao = 'SimNao',

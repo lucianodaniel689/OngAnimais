@@ -37,7 +37,7 @@ CREATE TABLE IF NOT EXISTS perguntas_adocao (
     updated_at      TIMESTAMP       NOT NULL DEFAULT NOW(),
 
     CONSTRAINT chk_perguntas_adocao_tipo CHECK (
-        tipo IN ('TextoCurto', 'TextoLongo', 'SimNao', 'EscolhaUnica', 'MultiplaEscolha', 'Numero')
+        tipo IN ('TextoLongo', 'SimNao', 'EscolhaUnica', 'MultiplaEscolha', 'Numero')
     ),
     -- Tipos de escolha: de 2 a 20 opções. Demais tipos: nenhuma.
     CONSTRAINT chk_perguntas_adocao_opcoes CHECK (
@@ -100,7 +100,7 @@ CREATE TABLE IF NOT EXISTS questionario_itens (
     CONSTRAINT fk_questionario_itens_pergunta FOREIGN KEY (pergunta_id)
         REFERENCES perguntas_adocao(id) ON DELETE SET NULL,
     CONSTRAINT chk_questionario_itens_tipo CHECK (
-        tipo IN ('TextoCurto', 'TextoLongo', 'SimNao', 'EscolhaUnica', 'MultiplaEscolha', 'Numero')
+        tipo IN ('TextoLongo', 'SimNao', 'EscolhaUnica', 'MultiplaEscolha', 'Numero')
     )
 );
 

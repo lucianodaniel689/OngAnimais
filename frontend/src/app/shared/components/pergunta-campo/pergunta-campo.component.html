@@ -74,16 +74,6 @@
     }
     <mat-form-field appearance="outline" subscriptSizing="dynamic">
       @switch (p.tipo) {
-        @case (tipos.TextoLongo) {
-          <textarea
-            matInput
-            rows="4"
-            [id]="idCampo()"
-            [formControl]="c"
-            [attr.maxlength]="maximoLongo"
-            [attr.aria-describedby]="p.ajuda ? idAjuda() : null"
-          ></textarea>
-        }
         @case (tipos.Numero) {
           <input
             matInput
@@ -95,13 +85,14 @@
           />
         }
         @default {
-          <input
+          <textarea
             matInput
+            rows="4"
             [id]="idCampo()"
             [formControl]="c"
-            [attr.maxlength]="maximoCurto"
+            [attr.maxlength]="maximoLongo"
             [attr.aria-describedby]="p.ajuda ? idAjuda() : null"
-          />
+          ></textarea>
         }
       }
       @if (c.hasError('required')) {

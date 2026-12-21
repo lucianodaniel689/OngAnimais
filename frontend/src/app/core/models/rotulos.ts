@@ -72,7 +72,6 @@ export const ROTULO_STATUS_ADOCAO: Record<StatusAdocao, string> = {
 export const TIPOS_PERGUNTA: TipoPergunta[] = Object.values(TipoPergunta);
 
 export const ROTULO_TIPO_PERGUNTA: Record<TipoPergunta, string> = {
-  [TipoPergunta.TextoCurto]: 'Texto curto',
   [TipoPergunta.TextoLongo]: 'Texto longo',
   [TipoPergunta.SimNao]: 'Sim ou não',
   [TipoPergunta.EscolhaUnica]: 'Escolha única',

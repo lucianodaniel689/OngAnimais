@@ -1031,7 +1031,7 @@ ver "Imagens responsivas" abaixo) já em `FotoRespostaDto.url` — exiba com a d
 | PUT | `/ordem` | `{ ids }` (todas, na nova ordem) | `PerguntaAdocao[]` |
 | DELETE | `/{id}` | — | `true` |
 
-`tipo`: `TextoCurto`/`TextoLongo`/`SimNao`/`EscolhaUnica`/`MultiplaEscolha`/`Numero` (rótulos em
+`tipo`: `TextoLongo`/`SimNao`/`EscolhaUnica`/`MultiplaEscolha`/`Numero` (rótulos em
 `ROTULO_TIPO_PERGUNTA`). `opcoes` só nos de escolha (2–20, ≤150, o backend tira espaços e repetidas).
 
 ### Questionário — `/api/adocao/{id}/questionario` (🔒) e `/api/questionario` (🔓)
