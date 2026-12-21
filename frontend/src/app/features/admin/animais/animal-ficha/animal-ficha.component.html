@@ -585,13 +585,15 @@
             } @else {
               <ul class="ficha-registros">
                 @for (c of candidaturas(); track c.id) {
-                  <li>
+                  <!-- No celular o item inteiro abre a candidatura (o link do nome cobre o item);
+                       no desktop há o botão "Ver candidatura". -->
+                  <li class="animal-ficha__candidatura">
                     <div class="ficha-registros__topo">
                       <h4 class="ficha-registros__titulo">
                         <a
                           class="animal-ficha__link-adotante"
                           [routerLink]="['/admin/adocoes', c.id]"
-                          [queryParams]="{ origem: 'ficha', aba: 'adotante' }"
+                          [queryParams]="{ origem: 'ficha' }"
                         >
                           {{ c.nomeAdotante }}
                         </a>
@@ -599,6 +601,7 @@
                       @if (c.status) {
                         <app-status-adocao-badge [status]="c.status" [ponto]="true" />
                       }
+                      <mat-icon class="animal-ficha__candidatura-seta" aria-hidden="true">chevron_right</mat-icon>
                     </div>
                     <div class="ficha-registros__dados animal-ficha__candidatura-dados">
                       <dl class="dado">
@@ -613,14 +616,25 @@
                         <dt class="dado__rotulo">Data da candidatura</dt>
                         <dd class="dado__valor">{{ c.dataSolicitacao | date: 'dd/MM/yyyy' }}</dd>
                       </dl>
-                      <button
-                        mat-stroked-button
-                        type="button"
-                        class="animal-ficha__alterar-status"
-                        (click)="alterarStatus(c)"
-                      >
-                        Alterar status
-                      </button>
+                      <div class="animal-ficha__candidatura-acoes">
+                        <button
+                          mat-stroked-button
+                          type="button"
+                          class="animal-ficha__alterar-status"
+                          (click)="alterarStatus(c)"
+                        >
+                          Alterar status
+                        </button>
+                        <a
+                          mat-flat-button
+                          class="animal-ficha__ver-candidatura"
+                          [routerLink]="['/admin/adocoes', c.id]"
+                          [queryParams]="{ origem: 'ficha' }"
+                          [attr.aria-label]="'Ver candidatura de ' + c.nomeAdotante"
+                        >
+                          Ver candidatura
+                        </a>
+                      </div>
                     </div>
                     @if (c.observacoes) {
                       <p class="animal-ficha__observacoes">{{ c.observacoes }}</p>
