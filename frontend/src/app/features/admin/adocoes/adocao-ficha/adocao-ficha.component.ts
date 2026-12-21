@@ -115,7 +115,7 @@ export class AdocaoFichaComponent {
     const adotante = primeiroNome(a.nomeAdotante);
     switch (a.status) {
       case StatusAdocao.Pendente:
-        return { tom: 'alerta', texto: `Aguardando análise da equipe — aprove para reservar ${animal}.` };
+        return { tom: 'alerta', texto: 'Aguardando análise da equipe.' };
       case StatusAdocao.Aprovada:
         return {
           tom: 'sucesso',

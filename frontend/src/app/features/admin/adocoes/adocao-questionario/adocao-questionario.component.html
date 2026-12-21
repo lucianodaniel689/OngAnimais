@@ -2,7 +2,6 @@
 <div class="ficha-painel__cabecalho">
   <div>
     <h3 class="ficha-painel__titulo">Questionário de adoção</h3>
-    <p class="ficha-painel__subtitulo">Perguntas que o adotante responde pelo link, sem precisar de conta.</p>
   </div>
   @if (!carregando() && !erro()) {
     <app-selo [cor]="corSituacao()" [ponto]="true">{{ rotuloSituacao[situacao()] }}</app-selo>

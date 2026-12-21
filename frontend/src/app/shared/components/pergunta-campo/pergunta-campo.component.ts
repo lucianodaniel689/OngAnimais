@@ -21,7 +21,6 @@ export interface PerguntaCampo {
 export type ValorPergunta = string | string[] | null;
 
 /** Limites espelhados do backend (`QuestionarioModulo`). */
-export const MAXIMO_TEXTO_CURTO = 200;
 export const MAXIMO_TEXTO_LONGO = 2000;
 
 /** Valores gravados no Sim/Não (sem acento, como no backend). */
@@ -37,9 +36,7 @@ export function controlePergunta(pergunta: PerguntaCampo): FormControl<ValorPerg
   if (pergunta.obrigatoria) {
     validadores.push(pergunta.tipo === TipoPergunta.MultiplaEscolha ? listaNaoVazia : Validators.required);
   }
-  if (pergunta.tipo === TipoPergunta.TextoCurto) {
-    validadores.push(Validators.maxLength(MAXIMO_TEXTO_CURTO));
-  } else if (pergunta.tipo === TipoPergunta.TextoLongo) {
+  if (pergunta.tipo === TipoPergunta.TextoLongo) {
     validadores.push(Validators.maxLength(MAXIMO_TEXTO_LONGO));
   } else if (pergunta.tipo === TipoPergunta.Numero) {
     validadores.push(numeroValido);
@@ -73,7 +70,7 @@ function numeroValido(controle: AbstractControl): ValidationErrors | null {
 }
 
 /**
- * Uma pergunta do questionário de adoção, desenhada conforme o tipo — texto curto/longo e número
+ * Uma pergunta do questionário de adoção, desenhada conforme o tipo — texto e número
  * em `.campo`, Sim/Não em caixas (`.opcoes-caixa`), escolha única em rádios e múltipla escolha em
  * caixas de marcar, com o rótulo acima, o texto de ajuda e o erro.
  *
@@ -110,7 +107,6 @@ export class PerguntaCampoComponent {
   readonly tipos = TipoPergunta;
   readonly sim = RESPOSTA_SIM;
   readonly nao = RESPOSTA_NAO;
-  readonly maximoCurto = MAXIMO_TEXTO_CURTO;
   readonly maximoLongo = MAXIMO_TEXTO_LONGO;
 
   readonly idCampo = computed(() => `${this.idBase()}-campo`);

@@ -41,7 +41,7 @@ namespace OngAnimais.Modulos
         /// <summary>
         /// Limites de tamanho das respostas de texto e número.
         /// </summary>
-        private const int MaximoTextoCurto = 200, MaximoTextoLongo = 2000, MaximoNumero = 20;
+        private const int MaximoTextoLongo = 2000, MaximoNumero = 20;
 
         /// <summary>
         /// Valores aceitos em <see cref="TipoPergunta.SimNao"/> (gravados sem acento, como os enums).
@@ -455,10 +455,6 @@ namespace OngAnimais.Modulos
 
                 switch (item.Tipo)
                 {
-                    case TipoPergunta.TextoCurto when valor?.Length > MaximoTextoCurto:
-                        throw new RegraDeNegocioException(
-                            $"A resposta de {pergunta} deve ter no máximo {MaximoTextoCurto} caracteres.");
-
                     case TipoPergunta.TextoLongo when valor?.Length > MaximoTextoLongo:
                         throw new RegraDeNegocioException(
                             $"A resposta de {pergunta} deve ter no máximo {MaximoTextoLongo} caracteres.");
