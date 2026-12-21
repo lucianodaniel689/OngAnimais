@@ -139,6 +139,9 @@
             autocomplete="current-password"
             placeholder="Digite sua senha atual"
             required
+            [readonly]="!senhaAtualLiberada()"
+            (pointerdown)="senhaAtualLiberada.set(true)"
+            (focus)="senhaAtualLiberada.set(true)"
           />
           <button
             mat-icon-button

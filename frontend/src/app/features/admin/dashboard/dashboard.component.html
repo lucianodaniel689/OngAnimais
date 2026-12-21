@@ -25,19 +25,17 @@
     rota="/admin/adocoes"
     [queryParams]="filtroAdocoesPendentes"
   />
-  @if (ehAdmin()) {
-    <app-stat-tile
-      class="dash__kpi-largo"
-      titulo="Funcionários ativos"
-      [valor]="funcionariosAtivos()"
-      [erro]="erroFuncionarios()"
-      icone="group"
-      cor="primaria"
-      rota="/admin/usuarios"
-      [queryParams]="filtroFuncionariosAtivos"
-      [horizontalNoCelular]="true"
-    />
-  }
+  <app-stat-tile
+    class="dash__kpi-largo"
+    titulo="Animais em tratamento"
+    [valor]="animaisEmTratamento()"
+    [erro]="erroTratamento()"
+    icone="healing"
+    cor="primaria"
+    rota="/admin/animais"
+    [queryParams]="filtroAnimaisEmTratamento"
+    [horizontalNoCelular]="true"
+  />
 </section>
 
 <section class="dash__pendentes" aria-labelledby="dash-pendentes-titulo">

@@ -71,8 +71,7 @@ Código, textos e comentários em **português**.
     **`app-carrossel-fichas`** (`features/home/carrossel-fichas/`, só da home): painel escuro de
     cantos de 32px (6:5; 5:6 no celular) com dois círculos (`public/home/circulo-*.svg` como
     máscara) e os animais como **fichas de adoção** de papel, sem cabeçalho escrito — foto 4:3
-    (`appFoto`), nome em Playfair, "idade · Sexo · Porte
-    x" na cor de destaque, cuidados de saúde (`.selos-cuidado`, só os positivos) e "Conhecer
+    (`appFoto`), nome em Playfair, "idade · Sexo" na cor de destaque (sem o porte — pedido do cliente, dez/2026), cuidados de saúde (`.selos-cuidado`, só os positivos) e "Conhecer
     {nome} →". A do centro inclinada −3°; a anterior à esquerda (−9°) e a próxima à direita (8°),
     a 72% e um pouco apagadas; trocar anima `transform` em 620ms. Posições em `cqi` (o painel é
     `container-type: inline-size`; `--ficha-largura` 50cqi, 68cqi no celular) e textos em `clamp`
@@ -151,7 +150,7 @@ Código, textos e comentários em **português**.
 - **Card de animal (`AnimalCardComponent`)** — o cartão do **mural** (design "Home lúdica"), usado
   na home e em `/adotar`: `div[role=button]` de papel com borda fina, foto 338:205 de cantos de 7px,
   número opcional sobre a foto (`[numero]` → "01", fundo em tons alternados), nome em Playfair,
-  "idade · Sexo · Porte x" na cor de destaque, descrição de 2 linhas e **"Conhecer {nome} →"** no
+  "idade · Sexo" na cor de destaque (sem o porte — segue na modal e no filtro), descrição de 2 linhas e **"Conhecer {nome} →"** no
   pé (`aria-hidden` — o sinal visível de que o cartão abre o detalhe; mesma ação das fichas do
   carrossel); levanta no hover. **Sem** selo de status (só aparece animal disponível).
   **`app-animal-card-esqueleto`** (mesma pasta): o formato do cartão em blocos kraft com brilho
@@ -164,8 +163,10 @@ Código, textos e comentários em **português**.
   (`app.config.ts`, tempo limite de 3s, nunca falha) e exposto como signal (`configuracao()`,
   `nomeOng()`, `whatsappFormatado()`, `instagram()`, `linkWhatsapp(msg)` — `null` sem WhatsApp, o
   botão some). Se a API falhar, fica um padrão **sem contato nenhum** (melhor esconder do que mostrar
-  número de exemplo). O título das abas é montado pela `TituloOngStrategy` ("{nome} — {página}"):
-  as rotas declaram só a página (`title: 'Quero adotar'`) — **não** volte a pôr o nome fixo nelas.
+  número de exemplo). O título das abas é montado pela `TituloOngStrategy`: **só o nome da ONG**, em todas as
+  páginas (pedido do cliente, dez/2026 — inclusive a do animal, que põe o nome dele só no
+  `og:title`). As rotas seguem declarando a página (`title: 'Quero adotar'`) porque o caminho do
+  painel usa esse valor — **não** ponha o nome fixo nelas.
   Na home, item de contato vazio some e a seção de contato some se não houver nada.
   **Tela de edição: `/admin/configuracoes`** (`ConfiguracoesComponent`, `adminGuard`, item
   "Configurações" no sidenav só para Admin; design do Figma "Configurações · Identidade") — um
@@ -207,7 +208,7 @@ Código, textos e comentários em **português**.
   x · idade", selos de saúde em pílula kraft com ✓, descrição, "Quero adotar" `.botao-cta` +
   "Falar no WhatsApp" + o link **"Compartilhar no WhatsApp ↗"** (`linkCompartilhar`: `wa.me/?text=`
   sem número, com "Conheça {nome}, para adoção na {ONG}: {url de /animais/:id}" — a pessoa escolhe o
-  contato; só para animal disponível; fica na etiqueta também no celular). **No celular (< 768px)** essas duas ações saem da etiqueta e vão para uma
+  contato; só para animal disponível e **some depois de enviada a solicitação**; fica na etiqueta também no celular). **No celular (< 768px)** essas duas ações saem da etiqueta e vão para uma
   **barra fixa no pé** (`.detalhe__barra`, `position: sticky` na área que rola — corpo da modal ou
   a página; "Quero adotar" + "WhatsApp" lado a lado; some com o formulário aberto, enviado ou
   animal indisponível; o corpo da modal perde o `padding-bottom` com `:has(.detalhe__barra)`).
@@ -234,7 +235,7 @@ Código, textos e comentários em **português**.
   aviso pra equipe sem pedir de novo os mesmos dados. As duas ações de WhatsApp (antes e depois do
   form) são independentes: nenhuma delas grava nada sozinha, quem grava é sempre o
   `POST /api/adocao`; o WhatsApp é só um segundo canal de aviso, opcional. A página
-  também ajusta **título da aba e meta tags** (`Title`/`Meta` do Angular) com nome/descrição/foto do
+  também ajusta as **meta tags** (`Meta` do Angular; a aba fica só com o nome da ONG) com nome/descrição/foto do
   animal quando carrega (`AnimalDetalheComponent.aoAnimalCarregado`, alimentado pelo `output()`
   `animalCarregado` do `AnimalDetalheConteudoComponent` — só emitido na página, não no modal da
   home, que não tem URL própria). ⚠️ Isso melhora SEO (Google executa JS ao indexar) mas **não**
@@ -265,17 +266,18 @@ Código, textos e comentários em **português**.
   recolhível **"Mais opções"** (separado por uma linha, itens menores em texto suave; começa
   fechado e abre sozinho quando a página atual é dele) — e, no rodapé, nome · perfil (sem o rótulo "Conta conectada"), "Ver site ↗" e "Sair") e
   barra do topo com o **caminho** "Área da equipe / {página}" (o `title` da rota mais interna —
-  por isso o título da rota do dashboard é "Dashboard") + a conta. No celular (≤ 768px,
+  por isso o título da rota do dashboard é "Dashboard"; a conta **não** aparece no topo — só no
+  rodapé do menu). No celular (≤ 768px,
   `BREAKPOINT_MOBILE`) a barra mostra a marca + botão com borda que abre o menu como **gaveta**
   (com botão de fechar; navegar fecha). Sem `mat-toolbar`/`mat-nav-list` — links e botões próprios.
   ⚠️ O `mat-sidenav` arredonda o canto por padrão: `--mat-sidenav-container-shape: 0`.
 - **Dashboard** (`/admin`, design do Figma "Dashboard · Desktop/Celular"): "Olá, {primeiro
   nome}!" em Fredoka + 3 KPIs `app-stat-tile` — animais disponíveis, adoções pendentes (em
-  **alerta**, fundo pêssego, só quando > 0) e funcionários ativos (**só para Admin**; no celular
-  ocupa a linha inteira e fica horizontal — `[horizontalNoCelular]`) — cada um clicável via
+  **alerta**, fundo pêssego, só quando > 0) e **animais em tratamento** (`status=EmTratamento`, ícone `healing`, para todos os perfis —
+  substituiu "funcionários ativos" a pedido, dez/2026; no celular ocupa a linha inteira e fica horizontal — `[horizontalNoCelular]`) — cada um clicável via
   `rota` + `queryParams` — **a lista de destino abre já com o mesmo filtro que gerou o número**
   (as listas leem os query params via `ActivatedRoute.snapshot` ao iniciar: `status`/`ativo` em
-  animais, `status` em adoções, `ativo` em funcionários). Abaixo, o cartão "Solicitações de
+  animais, `status` em adoções). Abaixo, o cartão "Solicitações de
   adoção pendentes" (até 5, "Ver todas ↗" para `/admin/adocoes?status=Pendente`): cada linha é um
   **link** para a ficha da candidatura (`/admin/adocoes/:id`) com a foto do animal
   (`fotoAnimalUrl` via `appFoto`, `sizes="48px"`), animal, adotante e "Solicitado em dd/MM/yyyy"
@@ -318,7 +320,10 @@ Código, textos e comentários em **português**.
     `.ficha-registros`: nome, Reaplicar/Editar, selo de prazo `app-selo [ponto]` — Atrasada /
     Próxima dose (30 dias) / Agendada — e Data de aplicação/Veterinário/Próxima dose; "Registrar
     vacina" abre `/admin/vacinas/nova?animalId=X`) e Candidaturas (`GET /api/adocao?animalId=X`:
-    adotante → ficha da candidatura, selo com ponto, Email/Telefone/Data e "Alterar status", que
+    adotante → ficha da candidatura, selo com ponto, Email/Telefone/Data, "Alterar status" e,
+    no desktop, "Ver candidatura" (botão cheio); no celular o **item inteiro** abre a candidatura
+    (o `::after` do link do nome cobre o item, com "›" no topo; "Alterar status" fica por cima,
+    `z-index: 1`). "Alterar status"
     reutiliza o `AdocaoStatusDialogComponent` — mudar status recarrega a ficha inteira, pois
     aprovar/concluir também muda o status do animal; botão "Registrar candidatura" abre
     `/admin/adocoes/nova?animalId=X&origem=ficha`, visível só para animal `Disponivel`). Links que saem da ficha levam `?origem=ficha` e os forms voltam para a
@@ -352,10 +357,44 @@ Código, textos e comentários em **português**.
   ↗"), aviso de **próximo passo** (`.ficha-aviso`: pêssego "Aguardando análise…", musgo
   "Reservado para {nome}…", kraft concluída/recusada/cancelada; devolução em pêssego) e abas
   `.ficha-abas` Candidatura (mensagem do adotante, Solicitado/Concluído em, Status) e Adotante (N)
-  (Email + "Enviar email" `mailto:`, Telefone + "Falar no WhatsApp" `wa.me` — sem DDI assume 55 —,
+  (Email — só o texto, sem botão de enviar email, a pedido —, Telefone + "Falar no WhatsApp" `wa.me` — sem DDI assume 55 —,
   Endereço + "Ver no mapa" (busca no Google Maps; "Não informado" nas candidaturas antigas),
   aviso "Já devolveu N animais" e o histórico de candidaturas com miniatura, selo, "Esta
-  candidatura" e "Devolução"; as outras candidaturas linkam para a ficha delas).
+  candidatura" e "Devolução"; as outras candidaturas linkam para a ficha delas) e
+  **Questionário** (`AdocaoQuestionarioComponent` — ver "Questionário de adoção" abaixo; pontinho
+  na aba quando há respostas).
+- **Questionário de adoção (Fase 27)** — a ONG pergunta ao adotante por um link, sem login:
+  - **Perguntas** (`/admin/perguntas`, `PerguntasListaComponent`, `adminGuard`, "Mais opções" →
+    "Perguntas da adoção"): lista na ordem em que o adotante vê, setas ↑↓ (troca na hora e desfaz
+    se a API recusar; as setas **não** ficam desabilitadas enquanto grava — o foco acompanha a
+    pergunta movida e se perderia num botão desabilitado), editar e excluir (questionários já
+    enviados guardam uma cópia). `PerguntaDialogComponent` (`.dialogo` + `dialogo-painel--largo`):
+    pergunta, explicação, tipo, opções (só escolha única/múltipla: 2–20, sem repetir — o erro
+    aparece ao vivo depois da 1ª tentativa), obrigatória e, na edição, ativa; **prévia** com o
+    `app-pergunta-campo`. Salva sozinho e fecha com a pergunta salva.
+  - **Envio** (aba Questionário da ficha da candidatura, qualquer perfil): "Gerar link do
+    questionário" → caixa com a mensagem pronta ("Olá, {primeiro nome}! Aqui é a {ONG}…{link}
+    (válido até dd/MM).") + "Abrir no WhatsApp" (`wa.me/{55+número}?text=` — envio **manual**,
+    nunca automático; sem telefone válido, só copiar), "Copiar mensagem" e "Copiar só o link"
+    (`Clipboard` do CDK). ⚠️ O token **só volta da API no envio** (o banco guarda o hash): o link
+    só aparece logo depois de gerado — perdeu, "Gerar novo link" (confirma; o anterior deixa de
+    valer). Depois: situação (`app-selo`), enviado em/por, válido até, "Cancelar link" e, quando
+    respondido, perguntas → respostas ("Nao" → "Não", múltipla em lista, número com vírgula,
+    vazio = "Não respondida"). Envio só com a candidatura Pendente/Aprovada (regra do backend).
+  - **Lista de adoções**: selo da situação (`corSituacaoQuestionario`,
+    `adocao-questionario/situacao-questionario.util.ts`; "Não enviado" não aparece) + filtro
+    "Questionário" (query param `?questionario=` pré-aplica).
+  - **Página pública** (`/questionario/:token`, `QuestionarioComponent`, `features/questionario/`):
+    etiqueta com a foto do animal, "Olá, {nome}!", prazo; perguntas numeradas
+    (`app-pergunta-campo` + `controlePergunta`/`respostaDaPergunta`), resumo "Confira as N
+    perguntas destacadas" (rola até a primeira), "Enviar respostas" `.botao-cta`, tela de enviado.
+    Link com problema → a mensagem do backend (inválido/vencido/cancelado/já respondido) + WhatsApp
+    da ONG. ⚠️ O token vai no **corpo** de `questionarioAbrir`/`questionarioResponder` — nunca
+    num GET com o token na URL da API (telemetria). `noindex` via `Meta` + `X-Robots-Tag` em
+    `/questionario/*` no `Caddyfile`.
+  - Depois da candidatura pública, "Avisar também pelo WhatsApp" ficou **em destaque**
+    (`mat-flat-button` + frase pedindo para mandar mensagem): o adotante escrever primeiro diminui
+    o risco de o WhatsApp da ONG ser marcado como spam ao mandar o link depois.
 - **Fotos de animal**: `AnimalFotosComponent` gerencia a galeria — upload múltiplo (via
   `UploadImagensComponent`, componente reutilizável de dropzone), marcar principal, excluir.
   Embutido na aba Fotos da ficha do animal (único lugar). Ver seção "Foto" abaixo.
@@ -495,7 +534,7 @@ miniaturas, grids próprios).
 | **Figma:** `.ficha-id` (+ `__foto`/`__foto-vazia`/`__nome` + `--coluna`/`__selos-status`/`__meta`/`__cuidados`/`__acoes` + `--empilhadas`; tamanhos por `--ficha-id-foto`/`--ficha-id-acoes`/`--ficha-id-nome`) e `.ficha-aviso` (+ `--alerta`/`--sucesso`) | etiqueta de identidade das fichas (com `.etiqueta .etiqueta--lateral`) e a faixa de próximo passo/alerta |
 | **Figma:** `.formulario__sucesso` | confirmação verde no topo de um cartão de formulário ("Dados salvos.") |
 | **Figma:** `.opcoes-cartao--lado-a-lado` | duas opções em cartões lado a lado também no celular (título de 14px, rádio com área de toque menor) — ex.: perfil Comum/Administrador |
-| **Figma:** `.dialogo` (painel `dialogo-painel`: `.dialogo__topo`/`__titulo`/`__fechar`, `mat-dialog-content.dialogo__corpo`, `mat-dialog-actions.dialogo__acoes`, `form.dialogo__form`, `__destaque`/`__texto-suave`/`__icone-alerta`/`__itens`/`__aviso-perigo`/`__acao-isolada`) e `.opcoes-cartao` (+ `__opcao`/`--selecionada`/`__titulo`/`__descricao`) | **todo diálogo** do painel (Figma "Alterar status", "Ficha do funcionário", "Resetar senha", "Excluir animal"): o componente chama `dialogRef.addPanelClass('dialogo-painel')` no construtor — **não** via `MAT_DIALOG_DEFAULT_OPTIONS` no `app.config` (puxaria o código do diálogo para o bundle inicial e estoura o orçamento de 750 kB). 440px no desktop; no celular quase tela cheia, ações empilhadas com a principal em cima. Não passe `width` no `dialog.open`. Cartões de escolha com rádio (ex.: novo status da adoção) |
+| **Figma:** `.dialogo` (painel `dialogo-painel`: `.dialogo__topo`/`__titulo`/`__fechar`, `mat-dialog-content.dialogo__corpo`, `mat-dialog-actions.dialogo__acoes`, `form.dialogo__form`, `__destaque`/`__texto-suave`/`__icone-alerta`/`__itens`/`__aviso-perigo`/`__acao-isolada`) e `.opcoes-cartao` (+ `__opcao`/`--selecionada`/`__titulo`/`__descricao`) | **todo diálogo** do painel (Figma "Alterar status", "Ficha do funcionário", "Resetar senha", "Excluir animal"): o componente chama `dialogRef.addPanelClass('dialogo-painel')` no construtor — **não** via `MAT_DIALOG_DEFAULT_OPTIONS` no `app.config` (puxaria o código do diálogo para o bundle inicial e estoura o orçamento de 750 kB). 440px no desktop (`dialogo-painel--largo`: 600px, para diálogo com mais conteúdo — ex.: cadastro de pergunta com prévia); no celular quase tela cheia, ações empilhadas com a principal em cima. Não passe `width` no `dialog.open`. Cartões de escolha com rádio (ex.: novo status da adoção) |
 | **Figma:** `.formulario` (+ `__cabecalho`/`__titulo`/`__subtitulo`, `form.formulario__cartao`, `__secao` + `__secao-titulo`/`__numero`, `__obrigatorios`/`__nota`, `__campos` (1 → 2 colunas) + `__inteiro`, `__erros`, `__aviso`, `__acoes` + `__principal`), `.campo__obrigatorio` e `.opcoes-caixa` | **todo formulário** do painel (modelo do Figma "Cadastrar animal"): cartão com seções numeradas, campos `.campo` (erro na cor de perigo, dica/erro alinhados ao campo, desabilitado em kraft), resumo da validação, ações com Cancelar `.botao-neutro` (empilhadas no celular, principal em cima) e Sim/Não em caixas |
 | **Figma:** `.ficha-voltar`, `.ficha-abas` (+ `__aba`/`__aba--ativa`/`__alerta`), `.ficha-painel` (+ `__cabecalho`/`__titulo`/`__subtitulo`/`__vazio`), `.ficha-registros` (+ `__topo`/`__titulo`/`__dados`), `.dado` (+ `__rotulo`/`__valor`), `.selos-cuidado` | a **ficha** do modelo "Ficha do animal": link de volta, abas próprias (2 por linha no celular), cartão da aba, linhas de registro (vacina, candidatura), rótulo + valor e pílulas de cuidado (também na modal pública) |
 | **Figma:** `.lista-cabecalho` (+ `__titulo`/`__dica`/`__acao`), `.lista-filtros` (+ `--simples`, `__busca`, `__rotulo-desktop`, `__abrir` + `--ativo`, `__limpar`; colunas no desktop por `--lista-filtros-colunas`), `.lista-conteudo` (+ `__erro`, `__paginacao`), `.lista-principal` (+ `__texto`/`__nome`/`__extra`), `.lista-miniatura` (+ `--vazia`), `.lista-tabela--leitura`, `.lista-tabela__truncado`, `.lista-tabela__linha-vazia`, `.lista-cartao` (+ `--sem-foto`, `--inativo`, `__texto`/`__topo`/`__lateral`/`__meta`/`__selos`), `.lista-cartao-vazio` | a **página de lista inteira** do modelo "Animais cadastrados": cabeçalho, filtros (no celular busca + "Filtros (N)"), célula principal, cartões do celular. A ordenação usa `OrdenacaoLista` (`core/listas/ordenacao-lista.ts`: coluna, direção, ícone e `aria-sort`) |
@@ -851,7 +890,9 @@ a senha e não consegue logar; o backend audita como `SenhaResetada`. Desabilita
 perfil/situação e "No painel desde"; dois cartões `.formulario__cartao` independentes (lado a
 lado no desktop), cada um com o próprio botão, confirmação verde `.formulario__sucesso` ("Dados
 salvos." / "Senha alterada." — some ao editar de novo) e campos travados enquanto salva. "Senha
-atual incorreta." (mensagem do backend) vira erro **no próprio campo**; a confirmação usa o
+atual incorreta." (mensagem do backend) vira erro **no próprio campo**; a "Senha atual" fica
+`readonly` até o primeiro toque/foco (`senhaAtualLiberada`) — senão o navegador a preenchia
+sozinho com uma senha salva antiga ou de outra conta; a confirmação usa o
 validador compartilhado `igualAoCampo` (`core/forms/validadores.ts`). Autoatendimento do
 funcionário logado — editar
 nome/email (`usuarioObterMe`/`usuarioAtualizarMe`, endpoints `/me` que funcionam para qualquer
@@ -935,7 +976,8 @@ chegaram a `Concluida` e depois foram canceladas (derivado da auditoria do backe
 anteriores à Fase 16 vêm `false`). A aba **Adotante** da ficha da candidatura lista todas as
 candidaturas de um adotante (`adocaoListar({ adotanteId })`) com tag "Devolução" e o aviso "Já
 devolveu N animais" (o antigo `AdotanteHistoricoDialogComponent` foi substituído por ela); o nome
-do adotante na lista de adoções e na aba Candidaturas da ficha do animal abre essa aba.
+do adotante na lista de adoções abre essa aba (na aba Candidaturas da ficha do animal, o nome e
+"Ver candidatura" abrem a aba Candidatura).
 
 ### Adotante × Usuário — não confundir
 
@@ -982,6 +1024,32 @@ arquivo** (não uma URL de texto) — o backend salva em disco e devolve a `url`
 (ex.: `/uploads/animais/{guid}-2048.webp` — a maior largura; as demais em `FotoRespostaDto.larguras`,
 ver "Imagens responsivas" abaixo) já em `FotoRespostaDto.url` — exiba com a diretiva `appFoto`.
 `PUT` continua só editando `descricao`/`principal` (não troca o arquivo).
+
+### Pergunta da adoção — `/api/pergunta` (🔑 Admin)
+| Verbo | Rota | Body | Retorno |
+|---|---|---|---|
+| GET | `` | — | `PerguntaAdocao[]` (**não** paginado — na ordem) |
+| GET | `/{id}` | — | `PerguntaAdocao` / 404 |
+| POST | `` | `{ enunciado, ajuda?, tipo, opcoes?, obrigatoria }` | `PerguntaAdocao` (201) |
+| PUT | `/{id}` | `{ enunciado, ajuda?, tipo, opcoes?, obrigatoria, ativa }` | `PerguntaAdocao` |
+| PUT | `/ordem` | `{ ids }` (todas, na nova ordem) | `PerguntaAdocao[]` |
+| DELETE | `/{id}` | — | `true` |
+
+`tipo`: `TextoLongo`/`SimNao`/`EscolhaUnica`/`MultiplaEscolha`/`Numero` (rótulos em
+`ROTULO_TIPO_PERGUNTA`). `opcoes` só nos de escolha (2–20, ≤150, o backend tira espaços e repetidas).
+
+### Questionário — `/api/adocao/{id}/questionario` (🔒) e `/api/questionario` (🔓)
+| Verbo | Rota | Auth | Body | Retorno |
+|---|---|---|---|---|
+| POST | `/api/adocao/{id}/questionario` | 🔒 | — | `{ questionarioId, token, expiraEm }` (201) — **único** lugar onde o token aparece |
+| GET | `/api/adocao/{id}/questionario` | 🔒 | — | último questionário (`situacao`, datas, `itens` com respostas) ou `dados: null` |
+| PUT | `/api/adocao/{id}/questionario/cancelar` | 🔒 | — | `true` / 400 sem link aberto |
+| POST | `/api/questionario/abrir` | 🔓 | `{ token }` | `QuestionarioPublico` (primeiro nome, animal, foto, prazo, perguntas) / 400 / 404 |
+| POST | `/api/questionario/responder` | 🔓 | `{ token, respostas: [{ itemId, valor?, valores? }] }` | `true` / 400 |
+
+`AdocaoRespostaDto.situacaoQuestionario` (`NaoEnviado`/`Enviado`/`Respondido`/`Expirado`/`Cancelado`
+— rótulos em `ROTULO_SITUACAO_QUESTIONARIO`) + filtro `questionario` em `GET /api/adocao`.
+Sim/Não é gravado `Sim`/`Nao`; número com ponto (exiba com vírgula).
 
 ### Auditoria — `/api/auditoria` (🔑 Admin)
 | Verbo | Rota | Body | Retorno |
@@ -1102,7 +1170,10 @@ src/app/
                  perfil/ (autoatendimento do funcionário logado — dados pessoais + troca de senha,
                  no sidenav junto dos demais módulos e também no menu do usuário no header),
                  configuracoes/ (Admin: identidade/contato e conteúdo da home — ver
-                 "Configurações da ONG" em "O que já existe")
+                 "Configurações da ONG" em "O que já existe"),
+                 perguntas/ (Admin: perguntas-lista/ + pergunta-dialog/ — questionário de adoção),
+                 adocoes/adocao-questionario/ (aba Questionário da ficha da candidatura)
+    questionario/ página PÚBLICA `/questionario/:token` (adotante responde, sem login)
   shared/
     components/  carrossel/, animal-card/, status-animal-badge/, status-adocao-badge/,
                  confirm-dialog/, upload-imagens/, stat-tile/, loading/, selo/, avatar-iniciais/,
@@ -1115,7 +1186,9 @@ src/app/
                  paginacao/ (`app-paginacao` — rodapé "Itens por página" + "1–10 de 24" + ‹ ›,
                  substitui o `mat-paginator` nas listas redesenhadas),
                  filtro-pilulas/ (`app-filtro-pilulas` — grupo de filtro em pílulas, `[(valor)]`;
-                 faixa que rola no celular)
+                 faixa que rola no celular),
+                 pergunta-campo/ (`app-pergunta-campo` + `controlePergunta`/`respostaDaPergunta`
+                 — uma pergunta do questionário de adoção, desenhada pelo tipo)
                  (componentes próprios,
                  catalogados no /styleguide)
   styles/        _tokens.scss, _base.scss, _padroes.scss   (design system + classes globais de

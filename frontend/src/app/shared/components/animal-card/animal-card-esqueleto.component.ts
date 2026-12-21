@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 
 /**
- * Esqueleto do `app-animal-card`: o mesmo formato do cartão (foto, nome, "idade · sexo · porte",
+ * Esqueleto do `app-animal-card`: o mesmo formato do cartão (foto, nome, "idade · sexo",
  * 2 linhas de descrição e a ação) em blocos de papel kraft, com um brilho que passa devagar —
  * ocupa o lugar dos cartões enquanto a lista carrega, para a página não "pular" quando os dados
  * chegam (NN/g: telas de esqueleto para esperas de 1 a 10 s).

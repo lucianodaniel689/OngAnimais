@@ -1,5 +1,5 @@
 <!-- Ficha da candidatura (design do Figma "Ficha da candidatura"): link de volta, etiqueta de
-     identidade, aviso de próximo passo conforme o status, abas Candidatura/Adotante e o painel. -->
+     identidade, aviso de próximo passo conforme o status, abas Candidatura/Adotante/Questionário e o painel. -->
 <div class="adocao-ficha">
   <a class="ficha-voltar" [routerLink]="linkVoltar()" [queryParams]="queryParamsVoltar()">
     <mat-icon aria-hidden="true">arrow_back</mat-icon>{{ rotuloVoltar() }}
@@ -76,6 +76,10 @@
             (keydown)="aoTeclarAba($event, i)"
           >
             {{ aba.rotulo }}
+            @if (aba.alerta) {
+              <span class="ficha-abas__alerta" [matTooltip]="aba.alerta"></span>
+              <span class="cdk-visually-hidden">({{ aba.alerta }})</span>
+            }
           </button>
         }
       </div>
@@ -114,6 +118,8 @@
               </dd>
             </div>
           </dl>
+        } @else if (abaSelecionada() === 2) {
+          <app-adocao-questionario [adocao]="a" (situacaoAlterada)="aoMudarQuestionario($event)" />
         } @else {
           <h3 class="ficha-painel__titulo">{{ a.nomeAdotante }}</h3>
 
@@ -123,7 +129,6 @@
                 <dt class="dado__rotulo">Email</dt>
                 <dd class="dado__valor">{{ a.emailAdotante }}</dd>
               </dl>
-              <a mat-stroked-button [href]="'mailto:' + a.emailAdotante">Enviar email</a>
             </div>
             <div class="adocao-ficha__contato">
               <dl class="dado">

@@ -16,7 +16,7 @@ import {
 } from '@angular/core';
 import { MatIcon } from '@angular/material/icon';
 import { AnimalRespostaDto } from '@app/core/api';
-import { ROTULO_PORTE, ROTULO_SEXO } from '@app/core/models';
+import { ROTULO_SEXO } from '@app/core/models';
 import { FotoResponsivaDirective } from '@app/shared/components';
 
 /** Onde cada ficha está no leque: a atual no centro, a anterior à esquerda, a próxima à direita. */
@@ -46,7 +46,7 @@ const PESO_SUAVIZACAO = 0.3;
 
 /**
  * Carrossel de fichas do hero: painel na cor escura de destaque com dois círculos ao fundo e os
- * animais como **fichas de adoção** de papel (foto, nome, "idade · sexo · porte", cuidados de
+ * animais como **fichas de adoção** de papel (foto, nome, "idade · sexo", cuidados de
  * saúde e "Conhecer {nome} →"). A atual fica no centro, levemente inclinada; a anterior à esquerda
  * e a próxima à direita, menores, por trás. "Próximo →" e o relógio trocam a ficha — a troca é uma
  * transição de CSS entre as posições. Também dá para **arrastar** com o dedo ou o mouse: só a ficha
@@ -192,14 +192,10 @@ export class CarrosselFichasComponent {
     return this.montados().has(indice);
   }
 
-  /** "6 meses · Fêmea · Porte pequeno" (rótulos com acento — não o valor cru do enum). */
+  /** "6 meses · Fêmea" — sem o porte (pedido do cliente; ele segue na modal do animal). */
   meta(animal: AnimalRespostaDto): string {
-    const { idadeAproximada, sexo, porte } = animal;
-    return [
-      idadeAproximada?.trim() ?? '',
-      sexo ? ROTULO_SEXO[sexo] : '',
-      porte ? `Porte ${ROTULO_PORTE[porte].toLowerCase()}` : '',
-    ]
+    const { idadeAproximada, sexo } = animal;
+    return [idadeAproximada?.trim() ?? '', sexo ? ROTULO_SEXO[sexo] : '']
       .filter(Boolean)
       .join(' · ');
   }

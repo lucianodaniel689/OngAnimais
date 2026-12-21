@@ -64,6 +64,13 @@ export class PerfilComponent {
   readonly dadosSalvos = signal(false);
   readonly senhaAlterada = signal(false);
   readonly esconderSenha = signal(true);
+  /**
+   * "Senha atual" só aceita digitação depois que a pessoa toca/foca o campo: enquanto está
+   * `readonly`, o navegador não o preenche sozinho ao abrir a página com uma senha salva (antiga
+   * ou de outra conta — dava "Senha atual incorreta"). O `pointerdown` libera antes do foco, para
+   * o teclado do celular abrir no primeiro toque; o `focus` cobre quem chega pelo Tab.
+   */
+  readonly senhaAtualLiberada = signal(false);
   readonly salvandoDados = signal(false);
   readonly erroDados = signal<string | null>(null);
 
@@ -154,6 +161,7 @@ export class PerfilComponent {
           this.alterandoSenha.set(false);
           this.formSenha.enable({ emitEvent: false });
           this.formSenhaDirective?.resetForm();
+          this.senhaAtualLiberada.set(false);
           this.senhaAlterada.set(true);
         },
         error: (err) => {

@@ -1,0 +1,113 @@
+// "Perguntas da adoção" — cabeçalho e estado vazio vêm dos padrões `.lista-*`
+// (`styles/_padroes.scss`); aqui, a lista ordenada de perguntas.
+.perguntas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-5);
+  max-width: 880px;
+}
+
+.perguntas__cabecalho {
+  @media (min-width: 768px) {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+}
+
+.perguntas__resumo {
+  margin: 0;
+  color: var(--cor-texto-suave);
+  font-size: var(--texto-sm);
+  font-weight: 700;
+}
+
+.perguntas__aviso {
+  color: var(--cor-perigo);
+}
+
+.perguntas__lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.perguntas__item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    'numero texto'
+    'acoes acoes';
+  gap: var(--esp-3) var(--esp-4);
+  padding: var(--esp-4);
+
+  & + & {
+    border-top: 1px solid var(--cor-borda);
+  }
+
+  @media (min-width: 768px) {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: 'numero texto acoes';
+    padding: var(--esp-4) var(--esp-5);
+  }
+}
+
+.perguntas__item--inativa .perguntas__texto {
+  opacity: 0.65;
+}
+
+.perguntas__numero {
+  grid-area: numero;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--raio-full);
+  background-color: var(--cor-primaria-clara);
+  color: var(--cor-primaria);
+  font-family: var(--fonte-display);
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.perguntas__texto {
+  grid-area: texto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+}
+
+.perguntas__enunciado {
+  margin: 4px 0 0;
+  font-size: var(--texto-md);
+  font-weight: 800;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.perguntas__ajuda,
+.perguntas__opcoes {
+  margin: 0;
+  color: var(--cor-texto-suave);
+  font-size: var(--texto-sm);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.perguntas__selos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-2);
+}
+
+.perguntas__acoes {
+  grid-area: acoes;
+  display: flex;
+  justify-content: flex-end;
+  align-self: start;
+  gap: 2px;
+}
+
+.perguntas__excluir {
+  color: var(--cor-perigo);
+}

@@ -238,6 +238,19 @@ Entidades completas (Script + Model + DTOs + Modulo + Controller + DI em `Progra
   (`IHttpContextAccessor`) — módulos de negócio não recebem nada por parâmetro; nomes de ação são
   constantes em `Common/Auditoria/AcoesAuditoria`. `usuario_nome` é snapshot (FK
   `ON DELETE SET NULL`). Script `009` (no `000`). Tela: `/admin/auditoria` (Admin-only).
+- `perguntas_adocao` / `questionarios_adocao` / `questionario_itens` — **Fase 27** (questionário
+  de adoção). O Admin cadastra as perguntas (`/api/pergunta`); a equipe envia o questionário de
+  uma candidatura `Pendente`/`Aprovada` (`POST /api/adocao/{id}/questionario` → token do link,
+  devolvido **só** aqui; o banco guarda o SHA-256); o adotante, sem login, abre e responde por
+  `POST /api/questionario/abrir|responder` com o token **no corpo** (nunca na URL da API — não
+  vai para a telemetria). As perguntas são **copiadas no envio** para `questionario_itens`
+  (editar/excluir depois não muda o que foi perguntado). Reenviar cancela o link anterior;
+  recusar/cancelar/concluir a candidatura cancela o link aberto (no `AdocaoModulo`, mesma
+  transação). `AdocaoRespostaDto.SituacaoQuestionario` (`NaoEnviado`/`Enviado`/`Respondido`/
+  `Expirado`/`Cancelado`) + filtro `questionario` — via `QuestionarioModulo.JoinUltimoQuestionario`
+  /`SqlSituacao`. Respostas fora da auditoria e dos logs (LGPD). Script `018`. Telas:
+  `/admin/perguntas`, aba Questionário da ficha da candidatura e `/questionario/:token` (ver
+  `frontend/CLAUDE.md`).
 - `configuracoes_ong` — **Fase 24**: o que cada ONG customiza sem mexer em código. Tela
   `/admin/configuracoes` (Admin) cobre por enquanto identidade/contato — ver `frontend/CLAUDE.md`.
   Os textos e as cores da página inicial são fixos no frontend (não há logo, paleta nem conteúdo
@@ -371,7 +384,7 @@ Core, Kestrel, rate limiter, pool do Npgsql, runtime) e logs, exportados por **O
 - Em Docker, `wwwroot/uploads` é um **volume nomeado** (`onganimais_uploads`) para persistir os
   arquivos entre rebuilds — ver `docker-compose.yml`. O `.dockerignore` exclui `wwwroot/uploads/`
   (antes as fotos do desenvolvimento iam parar dentro da imagem).
-- `docker-compose.yml` (e o `.prod.yml`) monta **001–011, 013 e 016** no `docker-entrypoint-initdb.d` (antes só 001–006: um
+- `docker-compose.yml` (e o `.prod.yml`) monta **001–011, 013, 016 e 018** no `docker-entrypoint-initdb.d` (antes só 001–006: um
   banco Docker novo nascia sem perfil de usuário, saúde do animal, auditoria e larguras). Banco
   já existente: rode os incrementais à mão (são idempotentes).
 - Se algum dia trocar de armazenamento local para um provedor de objeto (S3/Azure Blob), a troca é

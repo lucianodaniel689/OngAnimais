@@ -1341,6 +1341,61 @@ comandos do passo a passo. O túnel público **não** foi aberto no teste.
 
 ---
 
+## Fase 27 - Questionário de adoção (perguntas ao adotante) ✅ CONCLUÍDA (local — não publicada)
+
+Objetivo: a ONG cadastra as perguntas que faz a quem quer adotar; a equipe envia um link pelo
+WhatsApp e as respostas do adotante (sem login) caem direto na candidatura.
+
+**Backend ✅** (branch `questionario-adocao`):
+- Script `018_criar_tabelas_questionario.sql` (idempotente; no `000` e nos dois composes):
+  `perguntas_adocao` (cadastro), `questionarios_adocao` (um envio: `token_hash` SHA-256, status
+  `Enviado`/`Respondido`/`Cancelado`, `expira_em`, quem enviou — snapshot) e `questionario_itens`
+  (cópia da pergunta **no envio** + resposta). Índice único parcial: no máximo um `Enviado` por
+  candidatura. Cascade a partir de `adocoes` (a exclusão de animal da Fase 19 continua funcionando).
+- Enums `TipoPergunta` (TextoLongo, SimNao, EscolhaUnica, MultiplaEscolha, Numero),
+  `StatusQuestionario` e `SituacaoQuestionario` (+ `NaoEnviado`/`Expirado`, derivados).
+- `PerguntaController` (`/api/pergunta`, Admin): listar (sem paginação — lista curta e ordenada),
+  obter, criar, editar (inclui `ativa`), `PUT /ordem` (lista completa de ids) e excluir.
+- `QuestionarioController`: equipe (qualquer perfil) — `POST/GET /api/adocao/{id}/questionario`
+  e `PUT .../cancelar`; adotante (público) — `POST /api/questionario/abrir` e
+  `POST /api/questionario/responder` (rate limit `escrita-publica`). Token de 32 bytes em
+  base64url, devolvido só no envio e enviado no **corpo** (fora da URL da API). Validade em
+  `Questionario:DiasValidade` (7).
+- Regras: envio só para candidatura `Pendente`/`Aprovada`; reenviar cancela o link anterior;
+  respostas validadas por tipo/opção/tamanho/obrigatória e travadas após o envio; ao recusar,
+  cancelar ou concluir a candidatura (inclusive a auto-recusa) o link aberto é cancelado na
+  mesma transação. `AdocaoRespostaDto.SituacaoQuestionario` + filtro `questionario` na listagem.
+- Auditoria: `PerguntaCriada/Atualizada/Excluida/PerguntasReordenadas` (Configuracao) e
+  `QuestionarioEnviado/Respondido/Cancelado` (Adocao) — **sem** as respostas (LGPD).
+- Testado contra um banco descartável (todos os scripts + 018 duas vezes): 70 verificações de
+  ponta a ponta (permissões, normalização das opções, reordenação, envio/reenvio, página pública
+  sem dado pessoal, validações da resposta, cópia no envio, expiração, cancelamento manual e
+  automático, exclusão em cascata, auditoria).
+- ⚠️ Banco já existente (dev **e** produção): rodar o `018` à mão antes de subir a API nova.
+
+**Frontend ✅:**
+- `/admin/perguntas` (Admin, "Mais opções" → "Perguntas da adoção"): lista na ordem do adotante
+  com setas ↑↓ (troca na hora, desfaz se a API recusar; o foco acompanha a pergunta), editar e
+  excluir; diálogo de cadastro/edição (`dialogo-painel--largo`) com editor de opções e **prévia**
+  de como o adotante vê a pergunta.
+- Ficha da candidatura, aba **Questionário**: "Gerar link do questionário" → mensagem pronta
+  (nome, ONG, animal, link, prazo) com "Abrir no WhatsApp" (`wa.me`, envio **manual** pela
+  equipe), "Copiar mensagem" e "Copiar só o link". O link só aparece logo depois de gerado (o
+  banco guarda o hash); perdeu → "Gerar novo link". Situação, datas, "Cancelar link" e as
+  respostas formatadas; pontinho na aba quando há respostas.
+- Lista de adoções: selo da situação do questionário + filtro "Questionário" (`?questionario=`).
+- Página pública `/questionario/:token` (sem login, `noindex` + `X-Robots-Tag` no Caddy): foto
+  do animal, prazo, perguntas numeradas (`app-pergunta-campo`, catalogado no `/styleguide`),
+  "Confira as N perguntas destacadas", tela de enviado e, com link inválido/vencido/respondido,
+  a mensagem do backend + WhatsApp da ONG.
+- "Avisar também pelo WhatsApp" em destaque depois da candidatura pública: o adotante escrever
+  primeiro reduz o risco de o número da ONG ser marcado como spam ao mandar o link.
+- Testado localmente (API + `ng serve` + banco de dev, navegador automatizado, desktop e
+  celular): 37 verificações — cadastro/validação das opções, reordenação, envio, página pública,
+  validações, respostas na ficha, filtro, cancelar/gerar de novo, sem erros no console.
+
+---
+
 ## 12. Padrões e Boas Práticas
 
 ### Código

@@ -7,7 +7,7 @@
   <a mat-flat-button class="botao-cta lista-cabecalho__acao" routerLink="/admin/adocoes/nova">+ Nova solicitação</a>
 </header>
 
-<!-- Um filtro só: sempre visível, sem o botão "Filtros" do celular. -->
+<!-- Dois filtros só: sempre visíveis, sem o botão "Filtros" do celular. -->
 <form [formGroup]="filtros" class="lista-filtros lista-filtros--simples adocao-lista__filtros" (submit)="$event.preventDefault()">
   <div class="campo" [class.campo--ativo]="filtros.controls.status.value">
     <span class="campo__rotulo" id="rotulo-status-adocao">Status</span>
@@ -16,6 +16,17 @@
         <mat-option [value]="null">Todos</mat-option>
         @for (s of statusOpcoes; track s) {
           <mat-option [value]="s">{{ rotuloStatus[s] }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  </div>
+  <div class="campo" [class.campo--ativo]="filtros.controls.questionario.value">
+    <span class="campo__rotulo" id="rotulo-questionario-adocao">Questionário</span>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-select formControlName="questionario" placeholder="Todos" aria-labelledby="rotulo-questionario-adocao">
+        <mat-option [value]="null">Todos</mat-option>
+        @for (s of situacoesQuestionario; track s) {
+          <mat-option [value]="s">{{ rotuloQuestionario[s] }}</mat-option>
         }
       </mat-select>
     </mat-form-field>
@@ -51,6 +62,7 @@
               Solicitado em<mat-icon aria-hidden="true">{{ ordenacao.icone('dataSolicitacao') }}</mat-icon>
             </button>
           </th>
+          <th>Questionário</th>
           <th>Concluído em</th>
           <th>Observações</th>
           <th><span class="sr-only">Abrir ficha</span></th>
@@ -90,13 +102,20 @@
               }
             </td>
             <td>{{ a.dataSolicitacao | date: 'dd/MM/yyyy' }}</td>
+            <td>
+              @if (a.situacaoQuestionario && a.situacaoQuestionario !== naoEnviado) {
+                <app-selo [cor]="corQuestionario(a.situacaoQuestionario)">{{ rotuloQuestionario[a.situacaoQuestionario] }}</app-selo>
+              } @else {
+                —
+              }
+            </td>
             <td>{{ a.dataConclusao ? (a.dataConclusao | date: 'dd/MM/yyyy') : '—' }}</td>
             <td class="lista-tabela__truncado" [attr.title]="a.observacoes || null">{{ a.observacoes || '—' }}</td>
             <td><mat-icon class="lista-tabela__seta" aria-hidden="true">chevron_right</mat-icon></td>
           </tr>
         } @empty {
           <tr class="lista-tabela__linha-vazia">
-            <td colspan="7"><ng-container *ngTemplateOutlet="vazio" /></td>
+            <td colspan="8"><ng-container *ngTemplateOutlet="vazio" /></td>
           </tr>
         }
       </tbody>
@@ -115,6 +134,11 @@
           <span class="lista-cartao__selos">
             @if (a.status) {
               <app-status-adocao-badge [status]="a.status" [ponto]="true" />
+            }
+            @if (a.situacaoQuestionario && a.situacaoQuestionario !== naoEnviado) {
+              <app-selo [cor]="corQuestionario(a.situacaoQuestionario)">
+                Questionário: {{ rotuloQuestionario[a.situacaoQuestionario] }}
+              </app-selo>
             }
           </span>
         </span>

@@ -85,11 +85,9 @@
 
   <mat-sidenav-content class="admin__conteudo">
     <header class="admin__topo">
-      <!-- Desktop: caminho da página + conta. Celular: marca + botão do menu. -->
+      <!-- Desktop: caminho da página (a conta fica só no rodapé do menu). Celular: marca + botão
+           do menu. -->
       <p class="admin__caminho">Área da equipe / {{ tituloPagina() }}</p>
-      @if (usuario(); as u) {
-        <p class="admin__topo-conta">{{ u.nome }} · {{ perfilRotulo() }}</p>
-      }
 
       <a routerLink="/admin" class="admin__marca-link admin__topo-marca">
         <app-logo-ong [altura]="23" />
@@ -109,7 +107,7 @@
       <router-outlet />
 
       @if (usuario(); as u) {
-        <!-- Só no celular (no desktop a conta já aparece no topo e no menu). -->
+        <!-- Só no celular (no desktop a conta aparece no rodapé do menu). -->
         <p class="admin__rodape-celular">{{ u.nome }} · {{ perfilRotulo() }}</p>
       }
     </main>

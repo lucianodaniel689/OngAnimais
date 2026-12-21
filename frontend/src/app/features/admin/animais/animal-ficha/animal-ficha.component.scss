@@ -189,8 +189,58 @@
   grid-template-columns: minmax(0, 1fr);
 }
 
-.animal-ficha__alterar-status {
+.animal-ficha__alterar-status,
+.animal-ficha__ver-candidatura {
   --mdc-outlined-button-container-height: 44px;
+  --mdc-filled-button-container-height: 44px;
+}
+
+// Celular: o item inteiro é o link da candidatura (o `::after` do link do nome cobre o item);
+// "Alterar status" fica por cima, clicável. O botão "Ver candidatura" é só do desktop.
+.animal-ficha__candidatura {
+  position: relative;
+}
+
+.animal-ficha__candidatura-seta {
+  color: var(--cor-texto-suave);
+}
+
+.animal-ficha__ver-candidatura {
+  display: none;
+}
+
+.animal-ficha__link-adotante::after {
+  content: '';
+  position: absolute;
+  inset: 4px -12px;
+  border-radius: var(--raio-md);
+  background: var(--cor-primaria-clara);
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.animal-ficha__link-adotante:active::after {
+  opacity: 0.45;
+}
+
+.animal-ficha__link-adotante:focus-visible {
+  outline: none;
+}
+
+.animal-ficha__link-adotante:focus-visible::after {
+  outline: 2px solid var(--cor-primaria);
+  outline-offset: 0;
+}
+
+.animal-ficha__candidatura-acoes {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  gap: var(--esp-2);
+}
+
+.animal-ficha__candidatura-acoes > * {
+  flex: 1;
 }
 
 .animal-ficha__link-adotante {
@@ -262,6 +312,27 @@
   .animal-ficha__candidatura-dados {
     grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
     grid-auto-flow: row;
+  }
+
+  // Desktop: sem o item clicável — o caminho é o botão "Ver candidatura" (e o nome).
+  .animal-ficha__candidatura-seta {
+    display: none;
+  }
+
+  .animal-ficha__ver-candidatura {
+    display: inline-flex;
+  }
+
+  .animal-ficha__link-adotante::after {
+    content: none;
+  }
+
+  .animal-ficha__link-adotante:focus-visible {
+    outline: revert;
+  }
+
+  .animal-ficha__candidatura-acoes > * {
+    flex: none;
   }
 }
 

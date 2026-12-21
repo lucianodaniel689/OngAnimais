@@ -46,13 +46,14 @@ export class AnimalDetalheComponent {
       return;
     }
 
+    // A aba mostra só o nome da ONG (como todas as páginas); o nome do animal fica no og:title.
     const titulo = `${animal.nome} — Adote | ${this.nomeOng()}`;
     const descricao =
       animal.descricao?.slice(0, 160) ||
       `${animal.nome} está disponível para adoção na ${this.nomeOng()}.`;
     const imagem = this.urlAbsoluta(urlMidia(animal.fotoPrincipalUrl));
 
-    this.title.setTitle(titulo);
+    this.title.setTitle(this.nomeOng());
     this.meta.updateTag({ name: 'description', content: descricao });
     this.meta.updateTag({ property: 'og:title', content: titulo });
     this.meta.updateTag({ property: 'og:description', content: descricao });
@@ -60,7 +61,7 @@ export class AnimalDetalheComponent {
   }
 
   private restaurarMetaPadrao(): void {
-    const tituloPadrao = `${this.nomeOng()} — Detalhes do animal`;
+    const tituloPadrao = this.nomeOng();
     this.title.setTitle(tituloPadrao);
     this.meta.updateTag({ name: 'description', content: DESCRICAO_PADRAO });
     this.meta.updateTag({ property: 'og:title', content: tituloPadrao });

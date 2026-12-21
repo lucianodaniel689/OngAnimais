@@ -6,8 +6,10 @@ import {
   PerfilUsuario,
   PorteAnimal,
   SexoAnimal,
+  SituacaoQuestionario,
   StatusAdocao,
   StatusAnimal,
+  TipoPergunta,
 } from '@app/core/api';
 
 export const ESPECIES: EspecieAnimal[] = Object.values(EspecieAnimal);
@@ -65,4 +67,30 @@ export const ROTULO_STATUS_ADOCAO: Record<StatusAdocao, string> = {
   [StatusAdocao.Recusada]: 'Recusada',
   [StatusAdocao.Concluida]: 'Concluída',
   [StatusAdocao.Cancelada]: 'Cancelada',
+};
+
+export const TIPOS_PERGUNTA: TipoPergunta[] = Object.values(TipoPergunta);
+
+export const ROTULO_TIPO_PERGUNTA: Record<TipoPergunta, string> = {
+  [TipoPergunta.TextoLongo]: 'Texto longo',
+  [TipoPergunta.SimNao]: 'Sim ou não',
+  [TipoPergunta.EscolhaUnica]: 'Escolha única',
+  [TipoPergunta.MultiplaEscolha]: 'Múltipla escolha',
+  [TipoPergunta.Numero]: 'Número',
+};
+
+/** Tipos de pergunta que têm opções cadastradas (de 2 a 20 — regra do backend). */
+export const TIPOS_PERGUNTA_COM_OPCOES: readonly TipoPergunta[] = [
+  TipoPergunta.EscolhaUnica,
+  TipoPergunta.MultiplaEscolha,
+];
+
+export const SITUACOES_QUESTIONARIO: SituacaoQuestionario[] = Object.values(SituacaoQuestionario);
+
+export const ROTULO_SITUACAO_QUESTIONARIO: Record<SituacaoQuestionario, string> = {
+  [SituacaoQuestionario.NaoEnviado]: 'Não enviado',
+  [SituacaoQuestionario.Enviado]: 'Aguardando respostas',
+  [SituacaoQuestionario.Respondido]: 'Respostas recebidas',
+  [SituacaoQuestionario.Expirado]: 'Link vencido',
+  [SituacaoQuestionario.Cancelado]: 'Link cancelado',
 };

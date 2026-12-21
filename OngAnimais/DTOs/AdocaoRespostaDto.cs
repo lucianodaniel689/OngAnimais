@@ -87,5 +87,11 @@ namespace OngAnimais.DTOs
         /// devoluções anteriores à Fase 16 (sem auditoria) aparecem como false.
         /// </summary>
         public bool FoiDevolvida { get; set; }
+
+        /// <summary>
+        /// Situação do último questionário enviado para a candidatura (<c>NaoEnviado</c> se
+        /// nenhum foi enviado; <c>Expirado</c> se o link venceu sem resposta).
+        /// </summary>
+        public SituacaoQuestionario SituacaoQuestionario { get; set; }
     }
 }

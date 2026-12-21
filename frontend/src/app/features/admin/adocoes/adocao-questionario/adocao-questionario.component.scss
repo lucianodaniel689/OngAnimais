@@ -1,0 +1,118 @@
+// Aba "Questionário" da ficha da candidatura. O cartão (`.ficha-painel`), o cabeçalho e os
+// `.dado` vêm dos padrões globais; aqui, a caixa do link gerado e a lista de respostas.
+:host {
+  display: contents;
+}
+
+.adocao-questionario__texto {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.adocao-questionario__texto-suave {
+  margin: 0;
+  color: var(--cor-texto-suave);
+  font-size: var(--texto-sm);
+  line-height: 1.45;
+}
+
+.adocao-questionario__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-2);
+
+  @media (max-width: 599px) {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+.adocao-questionario__acao-isolada {
+  align-self: flex-start;
+}
+
+.adocao-questionario__dados {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--esp-4);
+  margin: 0;
+
+  @media (min-width: 768px) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+// Caixa do link recém-gerado: borda na cor de sucesso, mensagem pronta para conferir.
+.adocao-questionario__link {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3);
+  padding: var(--esp-4);
+  border: 1px solid var(--cor-sucesso);
+  border-radius: var(--raio-md);
+  background-color: var(--cor-fundo);
+}
+
+.adocao-questionario__link-titulo {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-2);
+  margin: 0;
+  color: var(--cor-sucesso-escura);
+  font-size: var(--texto-md);
+  font-weight: 800;
+}
+
+.adocao-questionario__mensagem {
+  margin: 0;
+  padding: var(--esp-3) var(--esp-4);
+  border-left: 3px solid var(--cor-borda);
+  background-color: var(--cor-superficie);
+  font-size: var(--texto-sm);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.adocao-questionario__respostas {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.adocao-questionario__resposta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-1);
+  padding: var(--esp-4) 0;
+  border-top: 1px solid var(--cor-borda);
+
+  &:last-child {
+    padding-bottom: 0;
+  }
+}
+
+.adocao-questionario__pergunta {
+  margin: 0;
+  color: var(--cor-texto-suave);
+  font-size: var(--texto-sm);
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.adocao-questionario__numero {
+  margin-right: var(--esp-1);
+}
+
+.adocao-questionario__valor {
+  margin: 0;
+  font-size: var(--texto-md);
+  line-height: 1.5;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.adocao-questionario__valor--vazio {
+  color: var(--cor-texto-suave);
+  font-style: italic;
+}

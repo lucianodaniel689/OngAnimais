@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { AnimalRespostaDto } from '@app/core/api';
-import { ROTULO_PORTE, ROTULO_SEXO } from '@app/core/models';
+import { ROTULO_SEXO } from '@app/core/models';
 import {
   FOTO_SEM_IMAGEM,
   FotoResponsivaDirective,
@@ -13,7 +13,7 @@ const TAMANHOS_GRADE = '(min-width: 1024px) 250px, (min-width: 768px) 30vw, 50vw
 
 /**
  * Cartão de animal do site público — o cartão do "mural" do design do Figma "Home lúdica":
- * retrato, etiqueta numerada opcional (`numero`), nome em serifa, "4 meses · Fêmea · Porte grande"
+ * retrato, etiqueta numerada opcional (`numero`), nome em serifa, "4 meses · Fêmea"
  * a descrição em 2 linhas e "Conhecer {nome} →" no rodapé. O cartão inteiro é clicável e abre o
  * detalhe em modal. A foto é a
  * principal do animal em versão responsiva (`appFoto` + `srcset`).
@@ -67,14 +67,11 @@ export class AnimalCardComponent {
   /** Tom da etiqueta numerada: verde-claro, realce e pêssego, alternando como no design. */
   readonly tom = computed(() => (((this.numero() ?? 1) - 1) % 3) + 1);
 
-  /** "4 meses · Fêmea · Porte grande" (rótulos com acento — não o valor cru do enum). */
+  /** "4 meses · Fêmea" — sem o porte (pedido do cliente; ele segue na modal do animal e no
+   *  filtro de `/adotar`). */
   readonly meta = computed(() => {
-    const { idadeAproximada, sexo, porte } = this.animal();
-    return [
-      idadeAproximada ?? '',
-      sexo ? ROTULO_SEXO[sexo] : '',
-      porte ? `Porte ${ROTULO_PORTE[porte].toLowerCase()}` : '',
-    ]
+    const { idadeAproximada, sexo } = this.animal();
+    return [idadeAproximada ?? '', sexo ? ROTULO_SEXO[sexo] : '']
       .filter(Boolean)
       .join(' · ');
   });

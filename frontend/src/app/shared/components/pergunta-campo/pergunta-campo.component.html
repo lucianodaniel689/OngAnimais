@@ -1,0 +1,107 @@
+<!-- Uma pergunta do questionário de adoção, conforme o tipo. Texto e número: rótulo `label`
+     acima do campo. Sim/Não, escolha única e múltipla escolha: `fieldset` + `legend`. -->
+@let p = pergunta();
+@let c = controle();
+
+<ng-template #rotulo>
+  @if (numero() !== null) {
+    <span class="pergunta-campo__numero">{{ numero() }}.</span>
+  }
+  {{ p.enunciado || 'Pergunta sem enunciado' }}
+  @if (p.obrigatoria) {
+    <span class="campo__obrigatorio" aria-hidden="true">*</span>
+    <span class="sr-only">(obrigatória)</span>
+  }
+</ng-template>
+
+@if (ehGrupo()) {
+  <fieldset
+    class="pergunta-campo pergunta-campo--grupo"
+    [class.pergunta-campo--erro]="erroGrupo()"
+    [attr.aria-describedby]="(p.ajuda ? idAjuda() : '') + (erroGrupo() ? ' ' + idErro() : '') || null"
+  >
+    <legend class="campo__rotulo pergunta-campo__rotulo">
+      <ng-container [ngTemplateOutlet]="rotulo" />
+    </legend>
+    @if (p.ajuda) {
+      <p class="pergunta-campo__ajuda" [id]="idAjuda()">{{ p.ajuda }}</p>
+    }
+
+    @switch (p.tipo) {
+      @case (tipos.SimNao) {
+        <mat-radio-group class="opcoes-caixa" [formControl]="c" [attr.aria-label]="p.enunciado">
+          <mat-radio-button [value]="sim">Sim</mat-radio-button>
+          <mat-radio-button [value]="nao">Não</mat-radio-button>
+        </mat-radio-group>
+      }
+      @case (tipos.EscolhaUnica) {
+        <mat-radio-group
+          class="opcoes-caixa pergunta-campo__lista"
+          [formControl]="c"
+          [attr.aria-label]="p.enunciado"
+        >
+          @for (opcao of opcoes(); track opcao) {
+            <mat-radio-button [value]="opcao">{{ opcao }}</mat-radio-button>
+          }
+        </mat-radio-group>
+      }
+      @case (tipos.MultiplaEscolha) {
+        <div class="pergunta-campo__lista pergunta-campo__caixas">
+          @for (opcao of opcoes(); track opcao) {
+            <mat-checkbox
+              [checked]="marcada(opcao)"
+              [disabled]="c.disabled"
+              (change)="alternar(opcao, $event.checked)"
+            >
+              {{ opcao }}
+            </mat-checkbox>
+          }
+        </div>
+      }
+    }
+
+    @if (erroGrupo(); as erro) {
+      <p class="pergunta-campo__erro" [id]="idErro()" role="alert">{{ erro }}</p>
+    }
+  </fieldset>
+} @else {
+  <div class="campo pergunta-campo">
+    <label class="campo__rotulo pergunta-campo__rotulo" [for]="idCampo()">
+      <ng-container [ngTemplateOutlet]="rotulo" />
+    </label>
+    @if (p.ajuda) {
+      <p class="pergunta-campo__ajuda" [id]="idAjuda()">{{ p.ajuda }}</p>
+    }
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      @switch (p.tipo) {
+        @case (tipos.Numero) {
+          <input
+            matInput
+            inputmode="decimal"
+            autocomplete="off"
+            [id]="idCampo()"
+            [formControl]="c"
+            [attr.aria-describedby]="p.ajuda ? idAjuda() : null"
+          />
+        }
+        @default {
+          <textarea
+            matInput
+            rows="4"
+            [id]="idCampo()"
+            [formControl]="c"
+            [attr.maxlength]="maximoLongo"
+            [attr.aria-describedby]="p.ajuda ? idAjuda() : null"
+          ></textarea>
+        }
+      }
+      @if (c.hasError('required')) {
+        <mat-error>Responda esta pergunta.</mat-error>
+      } @else if (c.hasError('numero')) {
+        <mat-error>Informe só um número (ex.: 2 ou 1,5).</mat-error>
+      } @else if (c.hasError('maxlength')) {
+        <mat-error>Resposta longa demais.</mat-error>
+      }
+    </mat-form-field>
+  </div>
+}

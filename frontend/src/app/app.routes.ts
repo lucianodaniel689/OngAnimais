@@ -27,6 +27,13 @@ export const routes: Routes = [
       ),
     title: 'Detalhes do animal',
   },
+  {
+    // Link pessoal enviado ao adotante pelo WhatsApp (questionário de adoção — Fase 27).
+    path: 'questionario/:token',
+    loadComponent: () =>
+      import('@app/features/questionario/questionario.component').then((m) => m.QuestionarioComponent),
+    title: 'Questionário de adoção',
+  },
   // Só fora de produção (hoje: /styleguide) — no build de produção a lista vem vazia.
   ...ROTAS_DESENVOLVIMENTO,
   {
@@ -148,6 +155,15 @@ export const routes: Routes = [
             (m) => m.AuditoriaListaComponent,
           ),
         title: 'Auditoria',
+      },
+      {
+        path: 'perguntas',
+        canActivate: [adminGuard],
+        loadComponent: () =>
+          import('@app/features/admin/perguntas/perguntas-lista/perguntas-lista.component').then(
+            (m) => m.PerguntasListaComponent,
+          ),
+        title: 'Perguntas da adoção',
       },
       {
         path: 'configuracoes',

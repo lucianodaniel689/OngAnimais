@@ -59,6 +59,29 @@ namespace OngAnimais.Common.Auditoria
         /// <summary>Configurações da ONG alteradas pelo painel (detalhes lista os campos alterados).</summary>
         public const string ConfiguracaoAtualizada = "ConfiguracaoAtualizada";
 
+        /// <summary>Pergunta do questionário de adoção cadastrada (categoria Configuracao).</summary>
+        public const string PerguntaCriada = "PerguntaCriada";
+
+        /// <summary>Pergunta do questionário de adoção alterada (categoria Configuracao).</summary>
+        public const string PerguntaAtualizada = "PerguntaAtualizada";
+
+        /// <summary>Pergunta do questionário de adoção excluída (categoria Configuracao).</summary>
+        public const string PerguntaExcluida = "PerguntaExcluida";
+
+        /// <summary>Ordem das perguntas do questionário alterada (categoria Configuracao).</summary>
+        public const string PerguntasReordenadas = "PerguntasReordenadas";
+
+        // --- Questionário de adoção (categoria Adocao; entidade = id da candidatura) ---
+
+        /// <summary>Funcionário enviou o questionário (gerou o link) para uma candidatura.</summary>
+        public const string QuestionarioEnviado = "QuestionarioEnviado";
+
+        /// <summary>Adotante respondeu o questionário pelo link (ação pública).</summary>
+        public const string QuestionarioRespondido = "QuestionarioRespondido";
+
+        /// <summary>Funcionário cancelou o link do questionário.</summary>
+        public const string QuestionarioCancelado = "QuestionarioCancelado";
+
         // --- Segurança ---
 
         /// <summary>

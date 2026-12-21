@@ -149,6 +149,10 @@ docker compose -f docker-compose.prod.yml cp OngAnimais/Scripts/016_alterar_adot
 docker compose -f docker-compose.prod.yml exec db sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f /tmp/script.sql'
 ```
 
+Scripts que precisam rodar assim num banco criado antes deles: `016` (endereço do adotante) e
+`018_criar_tabelas_questionario.sql` (questionário de adoção) — troque o nome do arquivo no
+primeiro comando.
+
 ## Backup e restauração
 
 Faça backup **antes de cada atualização** e com frequência (ex.: toda semana). Guarde os
