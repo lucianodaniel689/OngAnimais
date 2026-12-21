@@ -100,8 +100,9 @@
       }
 
       <!-- Divulgar: manda o link deste animal para um contato (também no celular, onde as ações
-           acima vão para a barra do pé). -->
-      @if (disponivel() && linkCompartilhar(); as link) {
+           acima vão para a barra do pé). Some depois de enviada a solicitação: quem acabou de
+           pedir para adotar não precisa divulgar o animal. -->
+      @if (disponivel() && !enviado() && linkCompartilhar(); as link) {
         <a class="link-acao alvo-toque detalhe__compartilhar" [href]="link" target="_blank" rel="noopener"
           >Compartilhar no WhatsApp<mat-icon aria-hidden="true">north_east</mat-icon
           ><span class="sr-only"> (abre em nova aba)</span></a
