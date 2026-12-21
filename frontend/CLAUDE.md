@@ -320,7 +320,10 @@ Código, textos e comentários em **português**.
     `.ficha-registros`: nome, Reaplicar/Editar, selo de prazo `app-selo [ponto]` — Atrasada /
     Próxima dose (30 dias) / Agendada — e Data de aplicação/Veterinário/Próxima dose; "Registrar
     vacina" abre `/admin/vacinas/nova?animalId=X`) e Candidaturas (`GET /api/adocao?animalId=X`:
-    adotante → ficha da candidatura, selo com ponto, Email/Telefone/Data e "Alterar status", que
+    adotante → ficha da candidatura, selo com ponto, Email/Telefone/Data, "Alterar status" e,
+    no desktop, "Ver candidatura" (botão cheio); no celular o **item inteiro** abre a candidatura
+    (o `::after` do link do nome cobre o item, com "›" no topo; "Alterar status" fica por cima,
+    `z-index: 1`). "Alterar status"
     reutiliza o `AdocaoStatusDialogComponent` — mudar status recarrega a ficha inteira, pois
     aprovar/concluir também muda o status do animal; botão "Registrar candidatura" abre
     `/admin/adocoes/nova?animalId=X&origem=ficha`, visível só para animal `Disponivel`). Links que saem da ficha levam `?origem=ficha` e os forms voltam para a
@@ -973,7 +976,8 @@ chegaram a `Concluida` e depois foram canceladas (derivado da auditoria do backe
 anteriores à Fase 16 vêm `false`). A aba **Adotante** da ficha da candidatura lista todas as
 candidaturas de um adotante (`adocaoListar({ adotanteId })`) com tag "Devolução" e o aviso "Já
 devolveu N animais" (o antigo `AdotanteHistoricoDialogComponent` foi substituído por ela); o nome
-do adotante na lista de adoções e na aba Candidaturas da ficha do animal abre essa aba.
+do adotante na lista de adoções abre essa aba (na aba Candidaturas da ficha do animal, o nome e
+"Ver candidatura" abrem a aba Candidatura).
 
 ### Adotante × Usuário — não confundir
 
