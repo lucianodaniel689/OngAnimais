@@ -296,6 +296,19 @@ Entidades completas (Script + Model + DTOs + Modulo + Controller + DI em `Progra
   `AdocaoModulo` não respeita `multiplas_candidaturas`/`telefone_obrigatorio`).
   Esconder porte também exige `animais.porte` aceitar `NULL` (hoje `NOT NULL` + `[Required]`).
 
+### Prévia dos links (Open Graph — Fase 28)
+
+Os robôs de prévia (WhatsApp, Facebook, Telegram...) não executam JavaScript. O `Caddyfile`
+reescreve **só** as requisições deles (User-Agent conhecido e sem `Sec-Fetch-Mode: navigate`):
+`/animais/{id}` → `GET /api/compartilhar/animal/{id}`; as demais páginas →
+`GET /api/compartilhar/site` (sem o caminho — no questionário ele carrega o token).
+`CompartilharController` (`[AllowAnonymous]`, `[ApiExplorerSettings(IgnoreApi = true)]`) responde
+**`text/html`** — exceção deliberada ao `ApiResponse` — montado por `CompartilhamentoModulo` +
+`Common/Compartilhamento/PaginaPrevia`. Foto: a maior largura **≤ 800px** (o WhatsApp descarta
+prévia pesada); sem foto, animal inexistente/inativo ou prévia geral: `/compartilhar.png` (do
+frontend). Só dados públicos. Mudou título/descrição? Mude também o
+`AnimalDetalheComponent` (as mesmas tags para o Google). Testar: `curl -A "WhatsApp/2" https://{site}/animais/{id}`.
+
 **Fases 1–6 do Roadmap concluídas.** Fase 5: JWT endurecido, tratamento de erros centralizado,
 validações e logs padronizados. Fase 6: CORS (`CorsConfig`, origens via `Cors:AllowedOrigins`) e
 **paginação/filtros/ordenação** em todos os `GET` de listagem (ver seção abaixo). Backend pronto

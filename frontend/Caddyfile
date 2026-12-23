@@ -45,6 +45,39 @@
 	# O token não vaza para outros sites: o Referrer-Policy acima só manda a origem.
 	header /questionario/* X-Robots-Tag "noindex, nofollow"
 
+	# Prévia dos links (Open Graph): os robôs do WhatsApp, Facebook, Telegram etc. não executam
+	# JavaScript — leriam só as meta tags genéricas do index.html. Só eles vão para a API, que
+	# devolve um HTML pequeno com nome, descrição e foto (CompartilharController); quem visita
+	# recebe o site normal. Navegador de verdade manda "Sec-Fetch-Mode: navigate" (robô não):
+	# nem um navegador embutido com User-Agent parecido cai na prévia.
+	@previaAnimal {
+		path_regexp animal ^/animais/(\d+)/?$
+		header_regexp User-Agent (?i)(whatsapp|facebookexternalhit|facebot|meta-externalagent|twitterbot|telegrambot|linkedinbot|slackbot|discordbot|skypeuripreview|pinterest|redditbot|iframely|embedly|vkshare|bluesky|mastodon)
+		not header Sec-Fetch-Mode navigate
+	}
+	# Demais páginas do site (não arquivos, não API): prévia geral com o nome da ONG. O caminho
+	# não vai para a API — no questionário ele carrega o token do link.
+	@previaSite {
+		header_regexp User-Agent (?i)(whatsapp|facebookexternalhit|facebot|meta-externalagent|twitterbot|telegrambot|linkedinbot|slackbot|discordbot|skypeuripreview|pinterest|redditbot|iframely|embedly|vkshare|bluesky|mastodon)
+		not header Sec-Fetch-Mode navigate
+		not path /api/* /uploads/* /animais/*
+		not path_regexp \.[A-Za-z0-9]+$
+	}
+
+	handle @previaAnimal {
+		rewrite * /api/compartilhar/animal/{re.animal.1}
+		reverse_proxy api:8080 {
+			header_up X-Forwarded-For {client_ip}
+		}
+	}
+
+	handle @previaSite {
+		rewrite * /api/compartilhar/site
+		reverse_proxy api:8080 {
+			header_up X-Forwarded-For {client_ip}
+		}
+	}
+
 	handle /api/* {
 		reverse_proxy api:8080 {
 			# Um IP só, já resolvido pelo Caddy (CF-Connecting-IP do túnel ou o IP da conexão).

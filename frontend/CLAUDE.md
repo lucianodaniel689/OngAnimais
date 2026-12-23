@@ -238,10 +238,13 @@ Código, textos e comentários em **português**.
   também ajusta as **meta tags** (`Meta` do Angular; a aba fica só com o nome da ONG) com nome/descrição/foto do
   animal quando carrega (`AnimalDetalheComponent.aoAnimalCarregado`, alimentado pelo `output()`
   `animalCarregado` do `AnimalDetalheConteudoComponent` — só emitido na página, não no modal da
-  home, que não tem URL própria). ⚠️ Isso melhora SEO (Google executa JS ao indexar) mas **não**
-  muda o preview de link no WhatsApp/Facebook — esses robôs não executam JavaScript, só leem as
-  tags `og:*` estáticas do `index.html`. Corrigir isso de verdade exigiria Angular SSR (fora de
-  escopo hoje).
+  home, que não tem URL própria) — isso serve ao Google (executa JS ao indexar). A **prévia do
+  link no WhatsApp/Facebook** não sai daqui (esses robôs não executam JavaScript): o `Caddyfile`
+  manda só esses robôs para a API (`/api/compartilhar/animal/{id}`), que devolve as mesmas tags
+  montadas no servidor — mantenha título (`{nome} · {ONG}`) e descrição iguais aos do
+  `CompartilhamentoModulo`. Imagem padrão de compartilhamento: `public/compartilhar.png`
+  (1200 × 630, o selo da ONG — mudou o logo, gere de novo). Ver "Prévia dos links" no CLAUDE.md
+  da raiz.
 - **Styleguide** (`/styleguide`) — ⚠️ **nunca existe em produção**: a rota e o link do menu ficam
   em `src/app/rotas-desenvolvimento.ts` (`ROTAS_DESENVOLVIMENTO`/`LINKS_DESENVOLVIMENTO`), que o
   build de produção **troca** por `rotas-desenvolvimento.production.ts` (listas vazias —
@@ -698,7 +701,8 @@ gerados via o token `BASE_PATH` em `app.config.ts`:
 
 `Dockerfile` (Node 22 compila → imagem `caddy:2-alpine` com o `dist`) e `Caddyfile` (fallback do
 SPA, `/api` e `/uploads` → API, cache de 1 ano só para arquivos com hash, cabeçalhos de
-segurança). Sobe pelo `docker-compose.prod.yml` da raiz — passo a passo em `../PUBLICACAO.md`.
+segurança, e os robôs de prévia de link → `/api/compartilhar/...`). Sobe pelo
+`docker-compose.prod.yml` da raiz — passo a passo em `../PUBLICACAO.md`.
 - ⚠️ **CSP com `script-src 'self'`**: nenhum script inline (nem `onclick="..."` em HTML estático,
   nem `<script>` no `index.html`). Por isso o build de produção tem `inlineCritical: false` no
   `angular.json` — o CSS crítico do Angular usa `onload="this.media='all'"`, que a CSP bloquearia
