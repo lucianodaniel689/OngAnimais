@@ -55,7 +55,7 @@ namespace OngAnimais.Configurations
                 var id = await modulo.CriarAdminInicialAsync(
                     string.IsNullOrWhiteSpace(nome) ? "Administrador" : nome, email, senha);
 
-                // Sem o email no log (LGPD — ver "Telemetria" no CLAUDE.md).
+                // Sem o email no log (LGPD: logs e telemetria nunca levam dado pessoal).
                 if (id is not null)
                     logger.LogWarning(
                         "AdminInicial: primeiro administrador criado (id {Id}). Troque a senha em \"Meu perfil\" " +
