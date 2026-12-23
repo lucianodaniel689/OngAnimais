@@ -269,7 +269,8 @@ Código, textos e comentários em **português**.
   por isso o título da rota do dashboard é "Dashboard"; a conta **não** aparece no topo — só no
   rodapé do menu). No celular (≤ 768px,
   `BREAKPOINT_MOBILE`) a barra mostra a marca + botão com borda que abre o menu como **gaveta**
-  (com botão de fechar; navegar fecha). Sem `mat-toolbar`/`mat-nav-list` — links e botões próprios.
+  (com botão de fechar; navegar fecha) — **sem** o caminho "Área da equipe / …", que só
+  existe no desktop (no celular poluía o topo, dez/2026), e sem nome · perfil da conta (nem na gaveta nem no pé da página — também só no desktop). Sem `mat-toolbar`/`mat-nav-list` — links e botões próprios.
   ⚠️ O `mat-sidenav` arredonda o canto por padrão: `--mat-sidenav-container-shape: 0`.
 - **Dashboard** (`/admin`, design do Figma "Dashboard · Desktop/Celular"): "Olá, {primeiro
   nome}!" em Fredoka + 3 KPIs `app-stat-tile` — animais disponíveis, adoções pendentes (em
@@ -280,8 +281,10 @@ Código, textos e comentários em **português**.
   animais, `status` em adoções). Abaixo, o cartão "Solicitações de
   adoção pendentes" (até 5, "Ver todas ↗" para `/admin/adocoes?status=Pendente`): cada linha é um
   **link** para a ficha da candidatura (`/admin/adocoes/:id`) com a foto do animal
-  (`fotoAnimalUrl` via `appFoto`, `sizes="48px"`), animal, adotante e "Solicitado em dd/MM/yyyy"
-  (embaixo no celular); sem pendências, ícone de caixa de entrada + "Nenhuma solicitação pendente
+  (`fotoAnimalUrl` via `appFoto`, `sizes="48px"`), animal, adotante, o selo **"Questionário: …"**
+  (todas as situações, inclusive "Não enviado" — numa pendente é o próximo passo; cores de
+  `corSituacaoQuestionario`) e "Solicitado em dd/MM/yyyy" (selo + data numa linha própria
+  embaixo no celular); sem pendências, ícone de caixa de entrada + "Nenhuma solicitação pendente
   no momento.". Os contadores vêm de `totalItens` dos próprios `GET` paginados (`tamanhoPagina: 1`
   quando só o número interessa) — **não existe endpoint de estatísticas dedicado**, e não crie um
   só por conveniência do dashboard. (Os KPIs de vacina que existiam antes saíram do dashboard —

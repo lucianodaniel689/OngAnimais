@@ -68,6 +68,7 @@
     </nav>
 
     <div class="admin__sidenav-rodape">
+      <!-- Nome · perfil só no desktop: no celular (gaveta) não aparece, a pedido. -->
       @if (usuario(); as u) {
         <p class="admin__conta">
           <span class="admin__conta-nome">{{ u.nome }} · {{ perfilRotulo() }}</span>
@@ -99,17 +100,9 @@
     </header>
 
     <main class="admin__main">
-      <!-- Celular: o caminho vai no topo do conteúdo (a barra só tem a marca). O dashboard,
-           que é a raiz, não mostra. -->
-      @if (tituloPagina() !== 'Dashboard') {
-        <p class="admin__caminho-celular">Área da equipe / {{ tituloPagina() }}</p>
-      }
+      <!-- O caminho "Área da equipe / {página}" é só do desktop: no celular poluía o topo
+           (cada página já tem o próprio título ou o link de volta). -->
       <router-outlet />
-
-      @if (usuario(); as u) {
-        <!-- Só no celular (no desktop a conta aparece no rodapé do menu). -->
-        <p class="admin__rodape-celular">{{ u.nome }} · {{ perfilRotulo() }}</p>
-      }
     </main>
   </mat-sidenav-content>
 </mat-sidenav-container>

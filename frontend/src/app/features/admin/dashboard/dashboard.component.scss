@@ -76,13 +76,14 @@
   border-top: 1px solid var(--cor-borda);
 }
 
-// Linha: foto · animal/adotante · seta; a data vai embaixo, à direita (no desktop, na linha).
+// Linha: foto · animal/adotante · seta; o selo do questionário e a data vão embaixo (no
+// desktop, na linha).
 .dash__linha {
   display: grid;
   grid-template-columns: 48px minmax(0, 1fr) auto;
   grid-template-areas:
     'foto info seta'
-    'data data data';
+    'rodape rodape rodape';
   align-items: center;
   column-gap: var(--esp-4);
   padding: var(--esp-4);
@@ -136,10 +137,18 @@
   text-overflow: ellipsis;
 }
 
+.dash__linha-rodape {
+  display: flex;
+  grid-area: rodape;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-2) var(--esp-3);
+  margin-top: var(--esp-3);
+}
+
 .dash__linha-data {
-  grid-area: data;
-  justify-self: end;
-  margin-top: var(--esp-1);
+  margin-left: auto;
   color: var(--cor-texto-suave);
   font-size: 13px;
 }
@@ -204,11 +213,13 @@
 
   .dash__linha {
     grid-template-columns: 48px minmax(0, 1fr) auto auto;
-    grid-template-areas: 'foto info data seta';
+    grid-template-areas: 'foto info rodape seta';
     padding: var(--esp-4) var(--esp-5);
   }
 
-  .dash__linha-data {
+  .dash__linha-rodape {
+    flex-wrap: nowrap;
+    gap: var(--esp-4);
     margin-top: 0;
   }
 

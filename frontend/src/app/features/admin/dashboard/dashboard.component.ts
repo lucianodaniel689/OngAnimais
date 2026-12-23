@@ -12,11 +12,14 @@ import {
   StatusAnimal,
 } from '@app/core/api';
 import { AuthService } from '@app/core/auth/auth.service';
+import { ROTULO_SITUACAO_QUESTIONARIO } from '@app/core/models';
 import {
   FotoResponsivaDirective,
   LoadingComponent,
+  SeloComponent,
   StatTileComponent,
 } from '@app/shared/components';
+import { corSituacaoQuestionario } from '../adocoes/adocao-questionario/situacao-questionario.util';
 
 /**
  * Página inicial do painel (design do Figma "Dashboard"): saudação, cartões de número (KPIs que
@@ -35,6 +38,7 @@ import {
     StatTileComponent,
     LoadingComponent,
     FotoResponsivaDirective,
+    SeloComponent,
   ],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.scss',
@@ -57,6 +61,9 @@ export class DashboardComponent {
   readonly erroTratamento = signal(false);
 
   readonly adocoesPendentesPreview = signal<AdocaoRespostaDto[]>([]);
+  /** Selo "Questionário: …" de cada solicitação pendente (mesmas cores da lista de adoções). */
+  readonly rotuloQuestionario = ROTULO_SITUACAO_QUESTIONARIO;
+  readonly corQuestionario = corSituacaoQuestionario;
   readonly carregandoPendentes = signal(true);
 
   // Query params dos tiles: clicar num KPI abre a lista de destino já com o

@@ -192,7 +192,7 @@
 }
 
 .admin__conta {
-  display: flex;
+  display: none;
   flex-direction: column;
   gap: 2px;
   margin: 0 0 var(--esp-1);
@@ -297,19 +297,6 @@
   padding: var(--esp-5) 20px var(--esp-6);
 }
 
-.admin__caminho-celular {
-  margin: 0 0 var(--esp-4);
-  color: var(--cor-texto-suave);
-  font-size: var(--texto-xs);
-  font-weight: 800;
-}
-
-.admin__rodape-celular {
-  margin: var(--esp-6) 0 0;
-  font-size: 13px;
-  font-weight: 800;
-}
-
 @media (min-width: 769px) {
   .admin__topo {
     padding: 0 40px;
@@ -320,10 +307,12 @@
   }
 
   .admin__topo-marca,
-  .admin__topo-menu,
-  .admin__caminho-celular,
-  .admin__rodape-celular {
+  .admin__topo-menu {
     display: none;
+  }
+
+  .admin__conta {
+    display: flex;
   }
 
   .admin__main {
