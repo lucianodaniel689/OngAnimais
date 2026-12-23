@@ -238,10 +238,13 @@ Código, textos e comentários em **português**.
   também ajusta as **meta tags** (`Meta` do Angular; a aba fica só com o nome da ONG) com nome/descrição/foto do
   animal quando carrega (`AnimalDetalheComponent.aoAnimalCarregado`, alimentado pelo `output()`
   `animalCarregado` do `AnimalDetalheConteudoComponent` — só emitido na página, não no modal da
-  home, que não tem URL própria). ⚠️ Isso melhora SEO (Google executa JS ao indexar) mas **não**
-  muda o preview de link no WhatsApp/Facebook — esses robôs não executam JavaScript, só leem as
-  tags `og:*` estáticas do `index.html`. Corrigir isso de verdade exigiria Angular SSR (fora de
-  escopo hoje).
+  home, que não tem URL própria) — isso serve ao Google (executa JS ao indexar). A **prévia do
+  link no WhatsApp/Facebook** não sai daqui (esses robôs não executam JavaScript): o `Caddyfile`
+  manda só esses robôs para a API (`/api/compartilhar/animal/{id}`), que devolve as mesmas tags
+  montadas no servidor — mantenha título (`{nome} · {ONG}`) e descrição iguais aos do
+  `CompartilhamentoModulo`. Imagem padrão de compartilhamento: `public/compartilhar.png`
+  (1200 × 630, o selo da ONG — mudou o logo, gere de novo). Ver "Prévia dos links" no CLAUDE.md
+  da raiz.
 - **Styleguide** (`/styleguide`) — ⚠️ **nunca existe em produção**: a rota e o link do menu ficam
   em `src/app/rotas-desenvolvimento.ts` (`ROTAS_DESENVOLVIMENTO`/`LINKS_DESENVOLVIMENTO`), que o
   build de produção **troca** por `rotas-desenvolvimento.production.ts` (listas vazias —
@@ -269,7 +272,8 @@ Código, textos e comentários em **português**.
   por isso o título da rota do dashboard é "Dashboard"; a conta **não** aparece no topo — só no
   rodapé do menu). No celular (≤ 768px,
   `BREAKPOINT_MOBILE`) a barra mostra a marca + botão com borda que abre o menu como **gaveta**
-  (com botão de fechar; navegar fecha). Sem `mat-toolbar`/`mat-nav-list` — links e botões próprios.
+  (com botão de fechar; navegar fecha) — **sem** o caminho "Área da equipe / …", que só
+  existe no desktop (no celular poluía o topo, dez/2026), e sem nome · perfil da conta (nem na gaveta nem no pé da página — também só no desktop). Sem `mat-toolbar`/`mat-nav-list` — links e botões próprios.
   ⚠️ O `mat-sidenav` arredonda o canto por padrão: `--mat-sidenav-container-shape: 0`.
 - **Dashboard** (`/admin`, design do Figma "Dashboard · Desktop/Celular"): "Olá, {primeiro
   nome}!" em Fredoka + 3 KPIs `app-stat-tile` — animais disponíveis, adoções pendentes (em
@@ -280,8 +284,10 @@ Código, textos e comentários em **português**.
   animais, `status` em adoções). Abaixo, o cartão "Solicitações de
   adoção pendentes" (até 5, "Ver todas ↗" para `/admin/adocoes?status=Pendente`): cada linha é um
   **link** para a ficha da candidatura (`/admin/adocoes/:id`) com a foto do animal
-  (`fotoAnimalUrl` via `appFoto`, `sizes="48px"`), animal, adotante e "Solicitado em dd/MM/yyyy"
-  (embaixo no celular); sem pendências, ícone de caixa de entrada + "Nenhuma solicitação pendente
+  (`fotoAnimalUrl` via `appFoto`, `sizes="48px"`), animal, adotante, o selo **"Questionário: …"**
+  (todas as situações, inclusive "Não enviado" — numa pendente é o próximo passo; cores de
+  `corSituacaoQuestionario`) e "Solicitado em dd/MM/yyyy" (selo + data numa linha própria
+  embaixo no celular); sem pendências, ícone de caixa de entrada + "Nenhuma solicitação pendente
   no momento.". Os contadores vêm de `totalItens` dos próprios `GET` paginados (`tamanhoPagina: 1`
   quando só o número interessa) — **não existe endpoint de estatísticas dedicado**, e não crie um
   só por conveniência do dashboard. (Os KPIs de vacina que existiam antes saíram do dashboard —
@@ -695,7 +701,8 @@ gerados via o token `BASE_PATH` em `app.config.ts`:
 
 `Dockerfile` (Node 22 compila → imagem `caddy:2-alpine` com o `dist`) e `Caddyfile` (fallback do
 SPA, `/api` e `/uploads` → API, cache de 1 ano só para arquivos com hash, cabeçalhos de
-segurança). Sobe pelo `docker-compose.prod.yml` da raiz — passo a passo em `../PUBLICACAO.md`.
+segurança, e os robôs de prévia de link → `/api/compartilhar/...`). Sobe pelo
+`docker-compose.prod.yml` da raiz — passo a passo em `../PUBLICACAO.md`.
 - ⚠️ **CSP com `script-src 'self'`**: nenhum script inline (nem `onclick="..."` em HTML estático,
   nem `<script>` no `index.html`). Por isso o build de produção tem `inlineCritical: false` no
   `angular.json` — o CSS crítico do Angular usa `onload="this.media='all'"`, que a CSP bloquearia

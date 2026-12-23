@@ -89,8 +89,17 @@
               <strong>{{ a.nomeAnimal }}</strong>
               <span>{{ a.nomeAdotante }}</span>
             </span>
-            <span class="dash__linha-data">
-              Solicitado em {{ a.dataSolicitacao | date: 'dd/MM/yyyy' }}
+            <!-- Situação do questionário (todas, inclusive "Não enviado": numa pendente é o
+                 próximo passo da equipe) + data. No celular, numa linha própria embaixo. -->
+            <span class="dash__linha-rodape">
+              @if (a.situacaoQuestionario) {
+                <app-selo [cor]="corQuestionario(a.situacaoQuestionario)">
+                  Questionário: {{ rotuloQuestionario[a.situacaoQuestionario] }}
+                </app-selo>
+              }
+              <span class="dash__linha-data">
+                Solicitado em {{ a.dataSolicitacao | date: 'dd/MM/yyyy' }}
+              </span>
             </span>
             <mat-icon class="dash__linha-seta" aria-hidden="true">chevron_right</mat-icon>
           </a>

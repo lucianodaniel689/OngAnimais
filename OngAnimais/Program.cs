@@ -69,6 +69,7 @@ builder.Services.AddScoped<AuditoriaModulo>();
 builder.Services.AddScoped<ConfiguracaoModulo>();
 builder.Services.AddScoped<PerguntaModulo>();
 builder.Services.AddScoped<QuestionarioModulo>();
+builder.Services.AddScoped<CompartilhamentoModulo>();
 
 var app = builder.Build();
 

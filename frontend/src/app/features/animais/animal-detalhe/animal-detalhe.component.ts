@@ -8,17 +8,17 @@ import { urlMidia } from '@app/core/http/media-url.util';
 import { ConfiguracaoOngService } from '@app/core/config/configuracao-ong.service';
 import { AnimalDetalheConteudoComponent } from '@app/features/animais/animal-detalhe-conteudo/animal-detalhe-conteudo.component';
 
-const DESCRICAO_PADRAO = 'Conheça os animais disponíveis pra adoção e as outras formas de ajudar.';
-const IMAGEM_OG_PADRAO = 'https://placehold.co/1200x630/a52d50/fffcf4?text=OngAnimais';
+const DESCRICAO_PADRAO = 'Conheça os animais disponíveis para adoção e as outras formas de ajudar.';
+/** Imagem padrão de compartilhamento (`public/compartilhar.png`, 1200 × 630) — a mesma da API. */
+const IMAGEM_OG_PADRAO = '/compartilhar.png';
 
 /**
  * Página pública com os detalhes de um animal (link direto/compartilhável).
- * Ajusta título da aba e meta tags (descrição/Open Graph) com os dados do animal
- * carregado — melhora indexação no Google e o texto ao compartilhar o link. O
- * preview de imagem no WhatsApp/Facebook em si **não** muda (esses robôs não
- * executam JavaScript, só leem o `og:image` estático do `index.html`) — corrigir
- * isso de verdade exigiria renderização no servidor (Angular SSR), fora do escopo
- * atual. Ver seção "SEO / Open Graph" no CLAUDE.md do frontend.
+ * Ajusta as meta tags (descrição/Open Graph) com os dados do animal carregado — para o
+ * Google, que executa JavaScript. A prévia do link no WhatsApp/Facebook **não** sai daqui
+ * (esses robôs não executam JavaScript): o Caddy os manda para a API
+ * (`/api/compartilhar/animal/{id}`), que monta as mesmas tags no servidor. Mantenha o
+ * título e a descrição iguais aos do `CompartilhamentoModulo`.
  */
 @Component({
   selector: 'app-animal-detalhe',
@@ -47,11 +47,11 @@ export class AnimalDetalheComponent {
     }
 
     // A aba mostra só o nome da ONG (como todas as páginas); o nome do animal fica no og:title.
-    const titulo = `${animal.nome} — Adote | ${this.nomeOng()}`;
+    const titulo = `${animal.nome} · ${this.nomeOng()}`;
     const descricao =
       animal.descricao?.slice(0, 160) ||
       `${animal.nome} está disponível para adoção na ${this.nomeOng()}.`;
-    const imagem = this.urlAbsoluta(urlMidia(animal.fotoPrincipalUrl));
+    const imagem = this.urlAbsoluta(urlMidia(animal.fotoPrincipalUrl)) ?? this.urlAbsoluta(IMAGEM_OG_PADRAO);
 
     this.title.setTitle(this.nomeOng());
     this.meta.updateTag({ name: 'description', content: descricao });
@@ -66,7 +66,7 @@ export class AnimalDetalheComponent {
     this.meta.updateTag({ name: 'description', content: DESCRICAO_PADRAO });
     this.meta.updateTag({ property: 'og:title', content: tituloPadrao });
     this.meta.updateTag({ property: 'og:description', content: DESCRICAO_PADRAO });
-    this.meta.updateTag({ property: 'og:image', content: IMAGEM_OG_PADRAO });
+    this.meta.updateTag({ property: 'og:image', content: this.urlAbsoluta(IMAGEM_OG_PADRAO) ?? IMAGEM_OG_PADRAO });
   }
 
   private urlAbsoluta(url: string | undefined): string | undefined {

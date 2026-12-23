@@ -1396,6 +1396,31 @@ WhatsApp e as respostas do adotante (sem login) caem direto na candidatura.
 
 ---
 
+## Fase 28 - Prévia dos links no WhatsApp (Open Graph no servidor) 🚧 EM ANDAMENTO (local — não publicada)
+
+**Problema:** o link de um animal aparecia no WhatsApp/Facebook com a prévia genérica do
+`index.html` ("OngAnimais" + imagem do placehold.co) — esses robôs não executam JavaScript, então
+não viam as meta tags que o Angular monta.
+
+**Solução (sem Angular SSR):**
+- `GET /api/compartilhar/animal/{id}` e `GET /api/compartilhar/site` (`CompartilharController`,
+  `[AllowAnonymous]`, fora do Swagger) respondem **HTML** com as tags `og:*` — exceção deliberada
+  ao `ApiResponse`. Montado por `CompartilhamentoModulo` (nome, descrição resumida em 200
+  caracteres, foto principal) + `Common/Compartilhamento/PaginaPrevia` (escapa o HTML; sem script).
+- Foto da prévia: a maior largura da escada **≤ 800px** (o WhatsApp descarta imagem de prévia
+  pesada, ~300 KB; medido: 800px ≤ 240 KB, 1200px chega a 520 KB). Sem foto, animal inexistente
+  ou inativo e demais páginas: `frontend/public/compartilhar.png` (1200 × 630, o selo da ONG).
+- `frontend/Caddyfile`: só os robôs de prévia (User-Agent `whatsapp`, `facebookexternalhit`,
+  `telegrambot`... **e** sem `Sec-Fetch-Mode: navigate`, que todo navegador manda) são
+  reescritos para a API; visitantes recebem o site normal. As demais páginas vão para a prévia
+  geral **sem** o caminho (no questionário ele carrega o token).
+- URL absoluta (`og:url`/`og:image`) a partir do `Host` + `X-Forwarded-Proto` que o Caddy repassa.
+- Testado localmente: escolha da foto (6 casos) e escape do HTML. **Falta testar** o Caddyfile
+  (Docker desligado na hora) e, depois de publicar, a prévia real no WhatsApp — confirmar que o
+  `og:url` sai com `https` e que a foto WebP aparece.
+
+---
+
 ## 12. Padrões e Boas Práticas
 
 ### Código
