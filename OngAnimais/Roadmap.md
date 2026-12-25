@@ -1516,3 +1516,10 @@ Ao final da fase inicial, o projeto deverá ter:
 - Testes de integração
 - Cache
 - Observabilidade/telemetria — ✅ backend feito na Fase 21 (OpenTelemetry); falta analytics do site (Umami) e alertas de erro (Sentry)
+
+## Fase 29 - Só gatos: sem espécie e porte no painel e no site ✅ CONCLUÍDA (dez/2026)
+
+- [x] A ONG atende só gatos: espécie e porte saem de todas as telas (cadastro/edição, lista do
+      admin, `/adotar`, cards, carrossel, modal/página do animal, registrar candidatura).
+- [x] Backend: `especie` opcional (padrão `Gato`) e `porte` opcional/`NULL` nos DTOs; script
+      `019_alterar_animais_especie_porte.sql` (padrão da coluna + `porte` sem `NOT NULL`).

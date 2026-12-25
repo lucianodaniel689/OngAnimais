@@ -18,7 +18,6 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { AdocaoService, AnimalRespostaDto, AnimalService } from '@app/core/api';
-import { ROTULO_ESPECIE } from '@app/core/models';
 import { mensagemErro } from '@app/core/http/error.interceptor';
 import {
   LoadingComponent,
@@ -113,10 +112,6 @@ export class AdocaoFormComponent {
     });
   }
 
-  /** Espécie com acento para a opção do select ("Amora · Gato"). */
-  rotuloEspecie(animal: AnimalRespostaDto): string {
-    return animal.especie ? ROTULO_ESPECIE[animal.especie] : '';
-  }
 
   /** Quantos campos estão inválidos depois de uma tentativa de envio (resumo do topo). */
   camposComErro(): number {

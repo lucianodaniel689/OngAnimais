@@ -8,7 +8,7 @@
   <a mat-flat-button class="botao-cta lista-cabecalho__acao" routerLink="/admin/animais/novo">+ Cadastrar animal</a>
 </header>
 
-<form [formGroup]="filtros" class="lista-filtros" (submit)="$event.preventDefault()">
+<form [formGroup]="filtros" class="lista-filtros animal-lista__filtros" (submit)="$event.preventDefault()">
   <div class="campo lista-filtros__busca">
     <label class="campo__rotulo lista-filtros__rotulo-desktop" [for]="idBusca">Nome</label>
     <mat-form-field appearance="outline" subscriptSizing="dynamic">
@@ -37,18 +37,6 @@
   }
 
   @if (!mobile() || filtrosAbertos()) {
-    <div class="campo" [class.campo--ativo]="filtros.controls.especie.value">
-      <span class="campo__rotulo" id="rotulo-especie">Espécie</span>
-      <mat-form-field appearance="outline" subscriptSizing="dynamic">
-        <mat-select formControlName="especie" placeholder="Todas" aria-labelledby="rotulo-especie">
-          <mat-option [value]="null">Todas</mat-option>
-          @for (e of especies; track e) {
-            <mat-option [value]="e">{{ rotuloEspecie[e] }}</mat-option>
-          }
-        </mat-select>
-      </mat-form-field>
-    </div>
-
     <div class="campo" [class.campo--ativo]="filtros.controls.status.value">
       <span class="campo__rotulo" id="rotulo-status">Status</span>
       <mat-form-field appearance="outline" subscriptSizing="dynamic">
@@ -97,13 +85,7 @@
               Nome<mat-icon aria-hidden="true">{{ ordenacao.icone('nome') }}</mat-icon>
             </button>
           </th>
-          <th [attr.aria-sort]="ordenacao.ariaSort('especie')">
-            <button type="button" class="lista-ordenar" [class.lista-ordenar--ativa]="ordenacao.coluna() === 'especie'" (click)="ordenar('especie')">
-              Espécie<mat-icon aria-hidden="true">{{ ordenacao.icone('especie') }}</mat-icon>
-            </button>
-          </th>
           <th>Sexo</th>
-          <th>Porte</th>
           <th [attr.aria-sort]="ordenacao.ariaSort('status')">
             <button type="button" class="lista-ordenar" [class.lista-ordenar--ativa]="ordenacao.coluna() === 'status'" (click)="ordenar('status')">
               Status<mat-icon aria-hidden="true">{{ ordenacao.icone('status') }}</mat-icon>
@@ -133,9 +115,7 @@
                 </div>
               </div>
             </td>
-            <td>{{ especieRotulo(a.especie) }}</td>
             <td>{{ sexoRotulo(a.sexo) }}</td>
-            <td>{{ porteRotulo(a.porte) }}</td>
             <td>
               @if (a.status) {
                 <app-status-animal-badge [status]="a.status" [ponto]="true" />
@@ -147,7 +127,7 @@
           </tr>
         } @empty {
           <tr class="lista-tabela__linha-vazia">
-            <td colspan="8"><ng-container *ngTemplateOutlet="vazio" /></td>
+            <td colspan="6"><ng-container *ngTemplateOutlet="vazio" /></td>
           </tr>
         }
       </tbody>
@@ -167,7 +147,7 @@
             <span class="lista-cartao__lateral">{{ a.ativo ? 'Ativo' : 'Inativo' }}</span>
           </span>
           <span class="lista-cartao__meta">
-            {{ especieRotulo(a.especie) }} · {{ sexoRotulo(a.sexo) }} · {{ porteRotulo(a.porte) }}
+            {{ sexoRotulo(a.sexo) }}{{ a.idadeAproximada ? ' · ' + a.idadeAproximada : '' }}
           </span>
           <span class="lista-cartao__selos">
             @if (a.status) {

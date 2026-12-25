@@ -34,9 +34,9 @@ namespace OngAnimais.Models
         public string? IdadeAproximada { get; set; }
 
         /// <summary>
-        /// Porte do animal.
+        /// Porte do animal (<c>null</c> quando não informado).
         /// </summary>
-        public PorteAnimal Porte { get; set; }
+        public PorteAnimal? Porte { get; set; }
 
         /// <summary>
         /// Descrição detalhada do animal.

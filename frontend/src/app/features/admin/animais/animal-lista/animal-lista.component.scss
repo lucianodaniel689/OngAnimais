@@ -25,3 +25,8 @@ a.animal-lista__candidaturas:focus-visible {
 .animal-lista__inativo {
   font-weight: 800;
 }
+
+// Busca larga + Status + Situação + "Limpar" (sem filtro de espécie: a ONG atende só gatos).
+.animal-lista__filtros {
+  --lista-filtros-colunas: minmax(0, 2.6fr) repeat(2, minmax(0, 1fr)) auto;
+}

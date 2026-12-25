@@ -3835,9 +3835,7 @@
       },
       "AnimalCreateDto": {
         "required": [
-          "especie",
           "nome",
-          "porte",
           "sexo"
         ],
         "type": "object",
@@ -3961,9 +3959,7 @@
       },
       "AnimalUpdateDto": {
         "required": [
-          "especie",
           "nome",
-          "porte",
           "sexo",
           "status"
         ],

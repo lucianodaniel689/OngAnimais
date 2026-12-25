@@ -3,9 +3,9 @@ import { RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { catchError, map, of } from 'rxjs';
-import { AnimalRespostaDto, AnimalService, EspecieAnimal, PorteAnimal, SexoAnimal } from '@app/core/api';
+import { AnimalRespostaDto, AnimalService, SexoAnimal } from '@app/core/api';
 import { ConfiguracaoOngService } from '@app/core/config/configuracao-ong.service';
-import { ESPECIES, PORTES, ROTULO_ESPECIE, ROTULO_PORTE, ROTULO_SEXO, SEXOS } from '@app/core/models';
+import { ROTULO_SEXO, SEXOS } from '@app/core/models';
 import {
   AnimalCardComponent,
   AnimalCardEsqueletoComponent,
@@ -34,7 +34,8 @@ function presentes<T>(
 
 /**
  * Página pública "Quero adotar" (`/adotar`, design do Figma): todos os animais disponíveis, com
- * filtros em pílulas por espécie/porte/sexo (client-side sobre a lista já carregada). Estados:
+ * filtro em pílulas por sexo (client-side sobre a lista já carregada — sem espécie nem porte: a
+ * ONG atende só gatos). Estados:
  * lista, filtro sem resultado ("Limpar filtros") e lista vazia (link para "Formas de ajudar").
  * Extraída da home — lá fica só o carrossel de destaques + o CTA que traz pra cá.
  */
@@ -64,49 +65,25 @@ export class AnimaisDisponiveisComponent {
   readonly esqueletos = ESQUELETOS;
   readonly erro = signal<string | null>(null);
 
-  readonly especieSelecionada = signal<EspecieAnimal | null>(null);
-  readonly porteSelecionado = signal<PorteAnimal | null>(null);
   readonly sexoSelecionado = signal<SexoAnimal | null>(null);
   readonly mostrarTodos = signal(false);
 
-  // Base da contagem de cada grupo: os animais que passam pelos OUTROS filtros ativos (com
-  // "Gato" escolhido, o porte conta só gatos) — o número da pílula é o que a pessoa vai ver ao
-  // escolhê-la. Também é o número do "Todos" do grupo.
-  readonly baseEspecie = computed(() => this.filtrar(null, this.porteSelecionado(), this.sexoSelecionado()));
-  readonly basePorte = computed(() => this.filtrar(this.especieSelecionada(), null, this.sexoSelecionado()));
-  readonly baseSexo = computed(() => this.filtrar(this.especieSelecionada(), this.porteSelecionado(), null));
-
-  // Opções de cada filtro: só os valores presentes na lista carregada (o grupo só aparece
-  // quando há mais de um — filtrar por algo que não existe não ajuda ninguém), com a contagem.
-  readonly opcoesEspecie = computed<OpcaoFiltro[]>(() =>
-    presentes(ESPECIES, this.animais(), (a) => a.especie).map((e) => ({
-      valor: e,
-      rotulo: ROTULO_ESPECIE[e],
-      quantidade: this.baseEspecie().filter((a) => a.especie === e).length,
-    })),
-  );
-  readonly opcoesPorte = computed<OpcaoFiltro[]>(() =>
-    presentes(PORTES, this.animais(), (a) => a.porte).map((p) => ({
-      valor: p,
-      rotulo: ROTULO_PORTE[p],
-      quantidade: this.basePorte().filter((a) => a.porte === p).length,
-    })),
-  );
+  // Opções do filtro: só os valores presentes na lista carregada (o grupo só aparece quando há
+  // mais de um — filtrar por algo que não existe não ajuda ninguém), com a contagem.
   readonly opcoesSexo = computed<OpcaoFiltro[]>(() =>
     presentes(SEXOS, this.animais(), (a) => a.sexo).map((s) => ({
       valor: s,
       rotulo: ROTULO_SEXO[s],
-      quantidade: this.baseSexo().filter((a) => a.sexo === s).length,
+      quantidade: this.animais().filter((a) => a.sexo === s).length,
     })),
   );
 
-  readonly temFiltros = computed(
-    () => this.opcoesEspecie().length > 1 || this.opcoesPorte().length > 1 || this.opcoesSexo().length > 1,
-  );
+  readonly temFiltros = computed(() => this.opcoesSexo().length > 1);
 
-  readonly animaisFiltrados = computed(() =>
-    this.filtrar(this.especieSelecionada(), this.porteSelecionado(), this.sexoSelecionado()),
-  );
+  readonly animaisFiltrados = computed(() => {
+    const sexo = this.sexoSelecionado();
+    return sexo ? this.animais().filter((a) => a.sexo === sexo) : this.animais();
+  });
 
   readonly animaisExibidos = computed(() => {
     const lista = this.animaisFiltrados();
@@ -126,37 +103,18 @@ export class AnimaisDisponiveisComponent {
     return total === 1 ? '1 animal esperando por um lar' : `${total} animais esperando por um lar`;
   });
 
-  /** "2 resultados · Gato · Porte grande" — só com algum filtro ativo. */
+  /** "2 resultados · Fêmea" — só com o filtro ativo. */
   readonly resumoFiltros = computed(() => {
-    const especie = this.especieSelecionada();
-    const porte = this.porteSelecionado();
     const sexo = this.sexoSelecionado();
-    if (!especie && !porte && !sexo) {
+    if (!sexo) {
       return null;
     }
     const total = this.animaisFiltrados().length;
-    return [
-      total === 1 ? '1 resultado' : `${total} resultados`,
-      especie ? ROTULO_ESPECIE[especie] : '',
-      porte ? `Porte ${ROTULO_PORTE[porte].toLowerCase()}` : '',
-      sexo ? ROTULO_SEXO[sexo] : '',
-    ]
-      .filter(Boolean)
-      .join(' · ');
+    return `${total === 1 ? '1 resultado' : `${total} resultados`} · ${ROTULO_SEXO[sexo]}`;
   });
 
   constructor() {
     this.carregarDisponiveis();
-  }
-
-  filtrarPorEspecie(especie: string | null): void {
-    this.especieSelecionada.set(especie as EspecieAnimal | null);
-    this.mostrarTodos.set(false);
-  }
-
-  filtrarPorPorte(porte: string | null): void {
-    this.porteSelecionado.set(porte as PorteAnimal | null);
-    this.mostrarTodos.set(false);
   }
 
   filtrarPorSexo(sexo: string | null): void {
@@ -165,28 +123,12 @@ export class AnimaisDisponiveisComponent {
   }
 
   limparFiltros(): void {
-    this.especieSelecionada.set(null);
-    this.porteSelecionado.set(null);
     this.sexoSelecionado.set(null);
     this.mostrarTodos.set(false);
   }
 
   mostrarMais(): void {
     this.mostrarTodos.set(true);
-  }
-
-  /** Animais que passam pelos filtros dados (`null` = sem filtro naquele grupo). */
-  private filtrar(
-    especie: EspecieAnimal | null,
-    porte: PorteAnimal | null,
-    sexo: SexoAnimal | null,
-  ): AnimalRespostaDto[] {
-    return this.animais().filter(
-      (a) =>
-        (!especie || a.especie === especie) &&
-        (!porte || a.porte === porte) &&
-        (!sexo || a.sexo === sexo),
-    );
   }
 
   private carregarDisponiveis(): void {

@@ -34,7 +34,8 @@
       </div>
 
       <p class="detalhe__meta">
-        {{ especieRotulo() }} · {{ sexoRotulo() }} · Porte {{ porteRotulo().toLowerCase() }}
+        <!-- Sem espécie nem porte: a ONG atende só gatos. -->
+        {{ sexoRotulo() }}
         @if (a.idadeAproximada) {
           · {{ a.idadeAproximada }}
         }

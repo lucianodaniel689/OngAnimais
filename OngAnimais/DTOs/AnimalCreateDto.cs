@@ -16,9 +16,9 @@ namespace OngAnimais.DTOs
         public string Nome { get; set; } = string.Empty;
 
         /// <summary>
-        /// Espécie do animal.
+        /// Espécie do animal. Opcional: sem valor, grava <see cref="EspecieAnimal.Gato"/>
+        /// (a ONG atende só gatos e o painel não mostra o campo).
         /// </summary>
-        [Required(ErrorMessage = "A espécie é obrigatória.")]
         public EspecieAnimal? Especie { get; set; }
 
         /// <summary>
@@ -34,9 +34,8 @@ namespace OngAnimais.DTOs
         public string? IdadeAproximada { get; set; }
 
         /// <summary>
-        /// Porte do animal.
+        /// Porte do animal. Opcional (o painel não mostra o campo) — sem valor, grava <c>NULL</c>.
         /// </summary>
-        [Required(ErrorMessage = "O porte é obrigatório.")]
         public PorteAnimal? Porte { get; set; }
 
         /// <summary>

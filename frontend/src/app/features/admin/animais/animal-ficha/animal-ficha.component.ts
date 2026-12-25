@@ -31,7 +31,6 @@ import {
   AnimalVinculosDto,
   EspecieAnimal,
   FotoService,
-  PorteAnimal,
   SexoAnimal,
   StatusAdocao,
   StatusAnimal,
@@ -39,10 +38,6 @@ import {
   VacinaService,
 } from '@app/core/api';
 import {
-  ESPECIES,
-  PORTES,
-  ROTULO_ESPECIE,
-  ROTULO_PORTE,
   ROTULO_SEXO,
   ROTULO_STATUS_ANIMAL,
   SEXOS,
@@ -92,8 +87,8 @@ type CampoSaude = 'castrado' | 'vermifugado' | 'ativo';
  *
  * - `/admin/animais/:id` — leitura: cabeçalho de identidade + abas de Resumo,
  *   Fotos, Vacinas e Candidaturas. O botão "Editar" (ou `?editar=1`) habilita
- *   os campos **no próprio layout da ficha** (nome/status/espécie/sexo/porte/
- *   idade no cabeçalho; descrição/saúde/situação na aba Resumo); salvar ou
+ *   os campos **no próprio layout da ficha** (nome/status/sexo/idade no
+ *   cabeçalho — sem espécie nem porte: a ONG atende só gatos; descrição/saúde/situação na aba Resumo); salvar ou
  *   cancelar volta para a leitura.
  * - `/admin/animais/novo` — criação: só o formulário (as abas precisam de um
  *   id existente); ao salvar segue para a ficha do animal novo na aba Fotos.
@@ -156,13 +151,9 @@ export class AnimalFichaComponent {
   });
 
   // Opções dos selects e rótulos amigáveis.
-  readonly especies = ESPECIES;
   readonly sexos = SEXOS;
-  readonly portes = PORTES;
   readonly statusOpcoes = STATUS_ANIMAL;
-  readonly rotuloEspecie = ROTULO_ESPECIE;
   readonly rotuloSexo = ROTULO_SEXO;
-  readonly rotuloPorte = ROTULO_PORTE;
   readonly rotuloStatus = ROTULO_STATUS_ANIMAL;
   /** Botão "Registrar candidatura" só aparece para animal disponível (regra do backend). */
   readonly statusDisponivel = StatusAnimal.Disponivel;
@@ -183,9 +174,7 @@ export class AnimalFichaComponent {
 
   readonly form = this.fb.nonNullable.group({
     nome: ['', [Validators.required, Validators.maxLength(150)]],
-    especie: [null as EspecieAnimal | null, Validators.required],
     sexo: [null as SexoAnimal | null, Validators.required],
-    porte: [null as PorteAnimal | null, Validators.required],
     idadeAproximada: ['', [Validators.maxLength(50)]],
     descricao: [''],
     status: [StatusAnimal.Disponivel as StatusAnimal, Validators.required],
@@ -274,12 +263,10 @@ export class AnimalFichaComponent {
     });
   }
 
-  /** "Cachorro · Fêmea · Porte grande · 4 meses" — linha de dados da etiqueta. */
+  /** "Fêmea · 4 meses" — linha de dados da etiqueta (sem espécie nem porte: a ONG atende só gatos). */
   metaAnimal(a: AnimalRespostaDto): string {
     return [
-      a.especie ? ROTULO_ESPECIE[a.especie] : '',
       a.sexo ? ROTULO_SEXO[a.sexo] : '',
-      a.porte ? `Porte ${ROTULO_PORTE[a.porte].toLowerCase()}` : '',
       a.idadeAproximada ?? '',
     ]
       .filter(Boolean)
@@ -379,9 +366,9 @@ export class AnimalFichaComponent {
         .animalCriar({
           animalCreateDto: {
             nome: v.nome,
-            especie: v.especie!,
+            // A ONG atende só gatos: o painel não pergunta espécie nem porte.
+            especie: EspecieAnimal.Gato,
             sexo: v.sexo!,
-            porte: v.porte!,
             idadeAproximada: v.idadeAproximada || undefined,
             descricao: v.descricao || undefined,
             status: v.status,
@@ -420,9 +407,10 @@ export class AnimalFichaComponent {
         id: this.animalId(),
         animalUpdateDto: {
           nome: v.nome,
-          especie: v.especie!,
+          especie: EspecieAnimal.Gato,
           sexo: v.sexo!,
-          porte: v.porte!,
+          // Sem campo na tela: mantém o porte que já estava gravado (animais antigos).
+          porte: this.animal()?.porte ?? undefined,
           idadeAproximada: v.idadeAproximada || undefined,
           descricao: v.descricao || undefined,
           status: v.status,
@@ -657,9 +645,7 @@ export class AnimalFichaComponent {
   private preencherForm(animal: AnimalRespostaDto): void {
     this.form.patchValue({
       nome: animal.nome ?? '',
-      especie: animal.especie ?? null,
       sexo: animal.sexo ?? null,
-      porte: animal.porte ?? null,
       idadeAproximada: animal.idadeAproximada ?? '',
       descricao: animal.descricao ?? '',
       status: animal.status ?? StatusAnimal.Disponivel,
