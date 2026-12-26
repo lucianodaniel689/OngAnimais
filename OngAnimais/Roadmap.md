@@ -1550,3 +1550,13 @@ Ao final da fase inicial, o projeto deverá ter:
 - [x] Miniatura provisória por foto na galeria com a etapa (fila, preparando, % do envio,
       processando), aviso "Enviando foto N de M", área de envio desabilitada e confirmação ao
       fechar a página no meio do envio.
+
+## Fase 32 - Aviso de link na mensagem do adotante ✅ CONCLUÍDA (dez/2026)
+
+- [x] O formulário público aceita texto livre nas observações — alguém pode mandar um link
+      (golpe, vírus) para o funcionário abrir. Decisão: **não bloquear**, só avisar.
+- [x] O painel mostra "Esta mensagem contém um link. Não abra links enviados por
+      desconhecidos..." na ficha da candidatura e na aba Candidaturas da ficha do animal, e o
+      selo "Contém link" na lista de adoções. O texto segue como texto puro (nunca vira link).
+- [x] Detecção só no front (`contemLink`): `http(s)://`, `www.` e endereços com terminação de
+      site conhecida (`.com`, `.com.br`, `bit.ly`, `wa.me`...); email no texto não conta.

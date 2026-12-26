@@ -110,7 +110,12 @@
               }
             </td>
             <td>{{ a.dataConclusao ? (a.dataConclusao | date: 'dd/MM/yyyy') : '—' }}</td>
-            <td class="lista-tabela__truncado" [attr.title]="a.observacoes || null">{{ a.observacoes || '—' }}</td>
+            <td class="lista-tabela__truncado" [attr.title]="a.observacoes || null">
+              @if (contemLink(a.observacoes)) {
+                <app-selo cor="alerta">Contém link</app-selo>
+              }
+              {{ a.observacoes || '—' }}
+            </td>
             <td><mat-icon class="lista-tabela__seta" aria-hidden="true">chevron_right</mat-icon></td>
           </tr>
         } @empty {

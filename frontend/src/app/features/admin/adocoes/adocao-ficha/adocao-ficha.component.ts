@@ -12,6 +12,7 @@ import { mensagemErro } from '@app/core/http/error.interceptor';
 import { FotoResponsivaDirective } from '@app/shared/components/foto-responsiva/foto-responsiva.directive';
 import { LoadingComponent, StatusAdocaoBadgeComponent } from '@app/shared/components';
 import { linkMapa } from '@app/core/http/link-mapa.util';
+import { contemLink } from '@app/core/http/contem-link.util';
 import {
   AdocaoStatusDialogComponent,
   AdocaoStatusDialogResultado,
@@ -143,6 +144,9 @@ export class AdocaoFichaComponent {
     const numero = digitos.length <= 11 ? `55${digitos}` : digitos;
     return `https://wa.me/${numero}`;
   });
+
+  /** Aviso quando a mensagem do adotante tem endereço de site (só avisa — nunca vira link). */
+  readonly contemLink = contemLink;
 
   /** Busca do endereço do adotante no Google Maps (para combinar a entrega/visita). `null` nas
    *  candidaturas antigas, de antes do endereço ser obrigatório. */
