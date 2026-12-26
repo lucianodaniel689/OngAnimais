@@ -25,6 +25,7 @@ import {
 } from '@app/shared/components';
 import { corSituacaoQuestionario } from '../adocao-questionario/situacao-questionario.util';
 import { telaPequena } from '@app/core/layout/breakpoint.util';
+import { contemLink } from '@app/core/http/contem-link.util';
 import { OrdenacaoLista } from '@app/core/listas/ordenacao-lista';
 
 const TAMANHOS_PAGINA = [10, 20, 50];
@@ -77,6 +78,8 @@ export class AdocaoListaComponent {
   readonly rotuloQuestionario = ROTULO_SITUACAO_QUESTIONARIO;
   readonly corQuestionario = corSituacaoQuestionario;
   readonly naoEnviado = SituacaoQuestionario.NaoEnviado;
+  /** Aviso quando a mensagem do adotante tem endereço de site (só avisa — nunca vira link). */
+  readonly contemLink = contemLink;
 
   readonly filtros = this.fb.nonNullable.group({
     status: [null as StatusAdocao | null],

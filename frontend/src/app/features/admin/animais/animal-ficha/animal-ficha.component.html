@@ -577,6 +577,11 @@
                       </div>
                     </div>
                     @if (c.observacoes) {
+                      @if (contemLink(c.observacoes)) {
+                        <p class="ficha-aviso ficha-aviso--alerta">
+                          A mensagem contém um link. Não abra links enviados por desconhecidos.
+                        </p>
+                      }
                       <p class="animal-ficha__observacoes">{{ c.observacoes }}</p>
                     }
                   </li>

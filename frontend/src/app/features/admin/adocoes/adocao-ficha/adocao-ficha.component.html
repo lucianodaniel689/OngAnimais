@@ -93,6 +93,12 @@
         @if (abaSelecionada() === 0) {
           <h3 class="ficha-painel__titulo">Mensagem do adotante</h3>
           @if (a.observacoes) {
+            @if (contemLink(a.observacoes)) {
+              <p class="ficha-aviso ficha-aviso--alerta">
+                Esta mensagem contém um link. Não abra links enviados por desconhecidos — em caso
+                de dúvida, confirme com o adotante pelo telefone.
+              </p>
+            }
             <p class="adocao-ficha__mensagem">{{ a.observacoes }}</p>
           } @else {
             <p class="ficha-painel__vazio">O adotante não deixou mensagem.</p>

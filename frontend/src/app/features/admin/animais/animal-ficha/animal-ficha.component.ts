@@ -44,6 +44,7 @@ import {
   STATUS_ANIMAL,
 } from '@app/core/models';
 import { mensagemErro } from '@app/core/http/error.interceptor';
+import { contemLink } from '@app/core/http/contem-link.util';
 import { FotoResponsivaDirective } from '@app/shared/components/foto-responsiva/foto-responsiva.directive';
 import {
   ConfirmDialogComponent,
@@ -131,6 +132,9 @@ export class AnimalFichaComponent {
   private router = inject(Router);
   private dialog = inject(MatDialog);
   private snackbar = inject(MatSnackBar);
+
+  /** Aviso quando a mensagem do adotante tem endereço de site (só avisa — nunca vira link). */
+  readonly contemLink = contemLink;
 
   /** Id do animal vindo da rota `/admin/animais/:id`; ausente em `/admin/animais/novo`. */
   readonly id = input<string>();
