@@ -2523,7 +2523,7 @@
         "tags": [
           "Usuario"
         ],
-        "summary": "Realiza o login do usuário e retorna um token JWT.",
+        "summary": "Realiza o login do usuário e retorna um token JWT. Também abre a sessão\r\n(\"continuar conectado\") no cookie HttpOnly `onganimais_sessao` — com ele,\r\n`POST /api/usuario/sessao/renovar` devolve um JWT novo sem pedir a senha.",
         "operationId": "Usuario_Login",
         "requestBody": {
           "description": "Dados de login do usuário.",
@@ -2588,6 +2588,88 @@
           },
           "429": {
             "description": "Muitas tentativas de login — aguarde antes de tentar de novo."
+          }
+        }
+      }
+    },
+    "/api/usuario/sessao/renovar": {
+      "post": {
+        "tags": [
+          "Usuario"
+        ],
+        "summary": "Troca a sessão do cookie por um JWT novo, sem pedir a senha — o painel chama quando o\r\ntoken de acesso vence. A sessão passa a valer mais N dias a partir de agora. Conta\r\ndesativada ou excluída não renova; o perfil do JWT novo é o atual da conta.",
+        "operationId": "Usuario_RenovarSessao",
+        "responses": {
+          "200": {
+            "description": "Sessão renovada.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sem sessão, sessão vencida/encerrada ou conta desativada — é preciso entrar de novo.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/usuario/sessao/encerrar": {
+      "post": {
+        "tags": [
+          "Usuario"
+        ],
+        "summary": "Encerra a sessão deste navegador (botão \"Sair\"): apaga a sessão no banco e o cookie.\r\nSem sessão, só confirma — sair duas vezes não é erro.",
+        "operationId": "Usuario_EncerrarSessao",
+        "responses": {
+          "200": {
+            "description": "Sessão encerrada.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
+                }
+              }
+            }
           }
         }
       }
@@ -3077,7 +3159,7 @@
         "tags": [
           "Usuario"
         ],
-        "summary": "Altera a senha do funcionário autenticado (o próprio, não de terceiros).\r\nExige a senha atual como confirmação.",
+        "summary": "Altera a senha do funcionário autenticado (o próprio, não de terceiros).\r\nExige a senha atual como confirmação. Encerra as sessões dos outros aparelhos\r\n(a deste navegador continua).",
         "operationId": "Usuario_AlterarMinhaSenha",
         "requestBody": {
           "description": "Senha atual e nova senha.",

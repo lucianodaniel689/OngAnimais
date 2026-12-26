@@ -18,6 +18,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { PerfilUsuario, UsuarioRespostaDto, UsuarioService } from '@app/core/api';
 import { ROTULO_PERFIL_USUARIO } from '@app/core/models';
 import { mensagemErro } from '@app/core/http/error.interceptor';
+import { AuthService } from '@app/core/auth/auth.service';
 import { igualAoCampo } from '@app/core/forms/validadores';
 import { AvatarIniciaisComponent, LoadingComponent, SeloComponent } from '@app/shared/components';
 
@@ -52,6 +53,7 @@ const SENHA_ATUAL_INCORRETA = 'Senha atual incorreta.';
 export class PerfilComponent {
   private fb = inject(FormBuilder);
   private usuarioService = inject(UsuarioService);
+  private auth = inject(AuthService);
   /** Conta logada (cabeçalho da página). */
   readonly usuario = signal<UsuarioRespostaDto | null>(null);
   readonly ehAdmin = computed(() => this.usuario()?.perfil === PerfilUsuario.Admin);
@@ -131,6 +133,8 @@ export class PerfilComponent {
           if (r.dados) {
             this.usuario.set(r.dados);
           }
+          // O nome do topo vem do token: renovar a sessão traz um token com o nome novo
+          this.auth.renovar().subscribe();
         },
         error: (err) => {
           this.salvandoDados.set(false);

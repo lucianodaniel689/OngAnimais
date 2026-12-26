@@ -16,8 +16,8 @@ namespace OngAnimais.Modulos
     public class UsuarioModulo
     {
         private readonly DbConnectionFactory _dbFactory;
-        private readonly JwtTokenService _jwtTokenService;
         private readonly AuditoriaModulo _auditoria;
+        private readonly SessaoModulo _sessoes;
 
         /// <summary>
         /// Colunas permitidas para ordenação (nome amigável → coluna real).
@@ -33,13 +33,13 @@ namespace OngAnimais.Modulos
         /// Inicializa o módulo com as dependências necessárias.
         /// </summary>
         /// <param name="dbFactory">Fábrica de conexão com o banco.</param>
-        /// <param name="jwtTokenService">Serviço de geração de tokens JWT.</param>
         /// <param name="auditoria">Módulo de auditoria (gestão de contas e eventos de login).</param>
-        public UsuarioModulo(DbConnectionFactory dbFactory, JwtTokenService jwtTokenService, AuditoriaModulo auditoria)
+        /// <param name="sessoes">Sessões dos funcionários (abertas no login, encerradas quando a senha muda).</param>
+        public UsuarioModulo(DbConnectionFactory dbFactory, AuditoriaModulo auditoria, SessaoModulo sessoes)
         {
             _dbFactory = dbFactory;
-            _jwtTokenService = jwtTokenService;
             _auditoria = auditoria;
+            _sessoes = sessoes;
         }
 
         /// <summary>
@@ -126,11 +126,11 @@ namespace OngAnimais.Modulos
         }
 
         /// <summary>
-        /// Realiza o login do usuário e retorna um token JWT.
+        /// Realiza o login do usuário e abre uma sessão ("continuar conectado").
         /// </summary>
         /// <param name="dto">Dados de login do usuário.</param>
-        /// <returns>Token JWT gerado.</returns>
-        public async Task<string> LoginAsync(UsuarioLoginDto dto)
+        /// <returns>JWT + token de sessão (o controller põe este no cookie).</returns>
+        public async Task<SessaoEmitida> LoginAsync(UsuarioLoginDto dto)
         {
             using var connection = _dbFactory.CreateConnection();
 
@@ -177,8 +177,8 @@ namespace OngAnimais.Modulos
                 detalhes: $"Email: {dto.Email}",
                 usuarioId: usuario.Id, usuarioNome: usuario.Nome);
 
-            // Gerar token JWT (o perfil vira o claim de role)
-            return _jwtTokenService.GerarToken(usuario.Id, usuario.Email, usuario.Nome, usuario.Perfil.ToString());
+            // JWT (o perfil vira o claim de role) + sessão para renovar sem pedir a senha
+            return await _sessoes.CriarAsync(usuario);
         }
 
         /// <summary>
@@ -300,6 +300,10 @@ namespace OngAnimais.Modulos
                 dto.Ativo
             });
 
+            // Conta desativada: sai de todos os aparelhos (o JWT em uso vence em minutos)
+            if (usuarioAntes.Ativo && !usuario.Ativo)
+                await _sessoes.EncerrarTodasAsync(id);
+
             var detalhes = MontarDetalhesAlteracao(usuarioAntes, usuario);
             if (detalhes is not null)
                 await _auditoria.RegistrarSeguroAsync(
@@ -370,8 +374,10 @@ namespace OngAnimais.Modulos
         /// </summary>
         /// <param name="id">ID do usuário (o próprio usuário autenticado).</param>
         /// <param name="dto">Senha atual e nova senha.</param>
+        /// <param name="tokenSessaoAtual">Sessão de quem está trocando (continua valendo; as
+        /// outras — outros aparelhos — são encerradas).</param>
         /// <returns>True se a senha foi alterada, false se o usuário não foi encontrado.</returns>
-        public async Task<bool> AlterarSenhaAsync(int id, UsuarioSenhaDto dto)
+        public async Task<bool> AlterarSenhaAsync(int id, UsuarioSenhaDto dto, string? tokenSessaoAtual)
         {
             using var connection = _dbFactory.CreateConnection();
 
@@ -388,6 +394,8 @@ namespace OngAnimais.Modulos
             await connection.ExecuteAsync(
                 "UPDATE usuarios SET senha_hash = @Hash, updated_at = NOW() WHERE id = @Id",
                 new { Hash = novoHash, Id = id });
+
+            await _sessoes.EncerrarTodasAsync(id, exceto: tokenSessaoAtual);
 
             await _auditoria.RegistrarSeguroAsync(
                 CategoriaAuditoria.Usuario, AcoesAuditoria.SenhaAlterada, id);
@@ -427,6 +435,9 @@ namespace OngAnimais.Modulos
 
             if (usuario is null)
                 return false;
+
+            // Quem tinha a senha antiga (ou um aparelho esquecido logado) sai
+            await _sessoes.EncerrarTodasAsync(id);
 
             await _auditoria.RegistrarSeguroAsync(
                 CategoriaAuditoria.Usuario, AcoesAuditoria.SenhaResetada, id,

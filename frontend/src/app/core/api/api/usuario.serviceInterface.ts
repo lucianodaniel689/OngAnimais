@@ -75,7 +75,7 @@ export interface UsuarioServiceInterface {
     configuration: Configuration;
 
     /**
-     * Altera a senha do funcionário autenticado (o próprio, não de terceiros).  Exige a senha atual como confirmação.
+     * Altera a senha do funcionário autenticado (o próprio, não de terceiros).  Exige a senha atual como confirmação. Encerra as sessões dos outros aparelhos  (a deste navegador continua).
      * 
 * @param requestParameters
      */
@@ -96,6 +96,12 @@ export interface UsuarioServiceInterface {
     usuarioAtualizarMe(requestParameters: UsuarioAtualizarMeRequestParams, extraHttpRequestParams?: any): Observable<ApiResponseOfUsuarioRespostaDto>;
 
     /**
+     * Encerra a sessão deste navegador (botão \&quot;Sair\&quot;): apaga a sessão no banco e o cookie.  Sem sessão, só confirma — sair duas vezes não é erro.
+     * 
+*/
+    usuarioEncerrarSessao(extraHttpRequestParams?: any): Observable<ApiResponseOfObject>;
+
+    /**
      * Exclui um usuário do sistema.
      * 
 * @param requestParameters
@@ -110,7 +116,7 @@ export interface UsuarioServiceInterface {
     usuarioListar(requestParameters: UsuarioListarRequestParams, extraHttpRequestParams?: any): Observable<ApiResponseOfResultadoPaginadoOfUsuarioRespostaDto>;
 
     /**
-     * Realiza o login do usuário e retorna um token JWT.
+     * Realiza o login do usuário e retorna um token JWT. Também abre a sessão  (\&quot;continuar conectado\&quot;) no cookie HttpOnly &#x60;onganimais_sessao&#x60; — com ele,  &#x60;POST /api/usuario/sessao/renovar&#x60; devolve um JWT novo sem pedir a senha.
      * 
 * @param requestParameters
      */
@@ -135,6 +141,12 @@ export interface UsuarioServiceInterface {
 * @param requestParameters
      */
     usuarioRegistrar(requestParameters: UsuarioRegistrarRequestParams, extraHttpRequestParams?: any): Observable<ApiResponseOfUsuarioRespostaDto>;
+
+    /**
+     * Troca a sessão do cookie por um JWT novo, sem pedir a senha — o painel chama quando o  token de acesso vence. A sessão passa a valer mais N dias a partir de agora. Conta  desativada ou excluída não renova; o perfil do JWT novo é o atual da conta.
+     * 
+*/
+    usuarioRenovarSessao(extraHttpRequestParams?: any): Observable<ApiResponseOfObject>;
 
     /**
      * Reseta a senha de um funcionário (uso administrativo — para quem esqueceu a  própria senha e não consegue logar). Não exige a senha atual; a operação  fica registrada na auditoria. Não vale para a própria conta do admin —  essa troca passa por &#x60;PUT /api/usuario/me/senha&#x60;, que exige a senha atual.

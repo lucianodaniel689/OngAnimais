@@ -40,6 +40,7 @@ services:
       - ./OngAnimais/Scripts/013_alterar_usuarios_email_minusculo.sql:/docker-entrypoint-initdb.d/013_alterar_usuarios_email_minusculo.sql:ro
       - ./OngAnimais/Scripts/016_alterar_adotantes_endereco.sql:/docker-entrypoint-initdb.d/016_alterar_adotantes_endereco.sql:ro
       - ./OngAnimais/Scripts/018_criar_tabelas_questionario.sql:/docker-entrypoint-initdb.d/018_criar_tabelas_questionario.sql:ro
+      - ./OngAnimais/Scripts/020_criar_tabela_sessoes_usuario.sql:/docker-entrypoint-initdb.d/020_criar_tabela_sessoes_usuario.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-onganimais} -d ${POSTGRES_DB:-onganimais}"]
       interval: 5s

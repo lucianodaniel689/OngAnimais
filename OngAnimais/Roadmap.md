@@ -1505,7 +1505,7 @@ Ao final da fase inicial, o projeto deverá ter:
 ## 16. Evoluções Futuras Sugeridas
 
 - Paginação e filtros genéricos
-- Refresh token
+- ~~Refresh token~~ — feito na Fase 30 (sessão "continuar conectado")
 - Permissões por perfil
 - Logs estruturados
 - ~~Auditoria de ações~~ — feita na Fase 16 (tabela `auditoria` + tela `/admin/auditoria`)
@@ -1523,3 +1523,20 @@ Ao final da fase inicial, o projeto deverá ter:
       admin, `/adotar`, cards, carrossel, modal/página do animal, registrar candidatura).
 - [x] Backend: `especie` opcional (padrão `Gato`) e `porte` opcional/`NULL` nos DTOs; script
       `019_alterar_animais_especie_porte.sql` (padrão da coluna + `porte` sem `NOT NULL`).
+
+## Fase 30 - Continuar conectado (sessão do funcionário) ✅ CONCLUÍDA (dez/2026)
+
+- [x] O funcionário entra com email e senha uma vez e continua conectado: o JWT passa a durar
+      15 minutos e o login abre uma **sessão** de 30 dias desde o último uso
+      (`JwtSettings:ExpirationInMinutes` / `JwtSettings:DiasSessao`).
+- [x] Tabela `sessoes_usuario` (script `020_criar_tabela_sessoes_usuario.sql`, idempotente — rode
+      à mão em banco existente): só o SHA-256 do token; `ON DELETE CASCADE` na conta.
+- [x] Token da sessão num cookie `onganimais_sessao` HttpOnly + Secure + `SameSite=Strict`, caminho
+      `/api/usuario` — o JavaScript não lê, o corpo da resposta não traz.
+- [x] `POST /api/usuario/sessao/renovar` (JWT novo com o perfil atual da conta; conta desativada
+      não renova) e `POST /api/usuario/sessao/encerrar` ("Sair").
+- [x] Sessões encerradas em: "Sair" (a deste navegador), conta desativada e reset de senha pelo
+      admin (todas), troca da própria senha (todas menos a atual).
+- [x] Front: `authInterceptor` renova antes de o token vencer e depois de um 401 (e repete a
+      requisição); o início do app renova quem voltou com o token vencido; guards renovam antes de
+      mandar ao login; abas sincronizadas pelo evento `storage`.

@@ -6,7 +6,10 @@ import { AuthService } from '@app/core/auth/auth.service';
 
 /**
  * Tratamento central de erros HTTP:
- * - 401 → sessão expirada: limpa token e manda para /login.
+ * - 401 → sessão expirada: limpa token e manda para /login. Chega aqui só depois de o
+ *   `authInterceptor` tentar renovar a sessão ("continuar conectado") sem sucesso.
+ *   O 401 de `/usuario/sessao/*` também fica de fora: quem chama (`AuthService.renovar`)
+ *   decide — ao abrir o site público, uma sessão vencida não pode levar ao login.
  * - Demais → repassa o erro; o componente exibe `err.error?.mensagem`.
  *
  * O 401 do próprio `/usuario/login` (email/senha errados) **não** passa por esse fluxo: não há
@@ -17,7 +20,7 @@ import { AuthService } from '@app/core/auth/auth.service';
 export const errorInterceptor: HttpInterceptorFn = (req, next) => {
   const auth = inject(AuthService);
   const router = inject(Router);
-  const ehLogin = req.url.includes('/usuario/login');
+  const ehLogin = req.url.includes('/usuario/login') || req.url.includes('/usuario/sessao/');
 
   return next(req).pipe(
     catchError((erro: HttpErrorResponse) => {
