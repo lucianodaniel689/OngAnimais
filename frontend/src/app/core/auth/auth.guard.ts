@@ -1,11 +1,14 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
+import { map } from 'rxjs';
 import { AuthService } from './auth.service';
 import { paginaNaoEncontrada } from './nao-encontrado.util';
 
 /**
  * Protege rotas privadas (`/admin`):
  * - logado → acessa;
+ * - token vencido mas com sessão ("continuar conectado") → renova e acessa (normalmente o início
+ *   do app já renovou; aqui cobre a renovação que demorou mais que o tempo limite);
  * - sessão expirada (havia token vencido neste navegador) → login, guardando a URL em `returnUrl`;
  * - visitante sem sessão → página "não encontrada", mantendo a URL — por segurança, não revela
  *   que a área administrativa existe. Funcionários entram pelo botão "Entrar" do cabeçalho.
@@ -17,12 +20,15 @@ export const authGuard: CanActivateFn = (_route, state) => {
   if (auth.autenticado()) {
     return true;
   }
-  if (auth.sessaoExpirada) {
-    return router.createUrlTree(['/login'], {
-      queryParams: { returnUrl: state.url },
-    });
+  const semAcesso = () =>
+    auth.sessaoExpirada
+      ? router.createUrlTree(['/login'], { queryParams: { returnUrl: state.url } })
+      : paginaNaoEncontrada(router);
+
+  if (auth.temSessao) {
+    return auth.renovar().pipe(map((renovou) => (renovou ? true : semAcesso())));
   }
-  return paginaNaoEncontrada(router);
+  return semAcesso();
 };
 
 /**
@@ -34,5 +40,12 @@ export const loginGuard: CanActivateFn = () => {
   const auth = inject(AuthService);
   const router = inject(Router);
 
-  return auth.autenticado() ? router.createUrlTree(['/admin']) : true;
+  if (auth.autenticado()) {
+    return router.createUrlTree(['/admin']);
+  }
+  // Sessão ainda válida (token vencido): entra direto, sem pedir a senha
+  if (auth.temSessao) {
+    return auth.renovar().pipe(map((renovou) => (renovou ? router.createUrlTree(['/admin']) : true)));
+  }
+  return true;
 };

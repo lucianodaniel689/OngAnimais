@@ -60,6 +60,7 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ContextoOperador>();
 
 // === Módulos de negócio ===
+builder.Services.AddScoped<SessaoModulo>();
 builder.Services.AddScoped<UsuarioModulo>();
 builder.Services.AddScoped<AnimalModulo>();
 builder.Services.AddScoped<AdocaoModulo>();

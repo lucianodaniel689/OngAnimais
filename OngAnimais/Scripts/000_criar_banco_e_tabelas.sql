@@ -64,6 +64,9 @@ WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'onganimais_dev')\gexe
 -- 13) Animais: espécie padrão Gato e porte opcional (idempotente).
 \i 019_alterar_animais_especie_porte.sql
 
+-- 14) Sessões dos funcionários ("continuar conectado").
+\i 020_criar_tabela_sessoes_usuario.sql
+
 \echo '============================================================='
 \echo 'Banco onganimais_dev e tabelas criados/atualizados com sucesso.'
 \echo '============================================================='

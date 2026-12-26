@@ -23,6 +23,12 @@ namespace OngAnimais.Auth
         /// <summary>
         /// Tempo de expiração do token em minutos.
         /// </summary>
-        public int ExpirationInMinutes { get; set; } = 60;
+        public int ExpirationInMinutes { get; set; } = 15;
+
+        /// <summary>
+        /// Por quantos dias a sessão do funcionário ("continuar conectado") vale desde o último
+        /// uso. Enquanto valer, o painel renova o token sozinho, sem pedir a senha.
+        /// </summary>
+        public int DiasSessao { get; set; } = 30;
     }
 }
