@@ -80,7 +80,7 @@ interface PrazoVacina {
 }
 
 /** Caixas de saúde/situação editadas na aba Resumo. */
-type CampoSaude = 'castrado' | 'vermifugado' | 'ativo';
+type CampoSaude = 'castrado' | 'vermifugado' | 'felvPositivo' | 'ativo';
 
 /**
  * Ficha completa do animal (área administrativa) — o lugar único do animal no
@@ -184,6 +184,7 @@ export class AnimalFichaComponent {
     status: [StatusAnimal.Disponivel as StatusAnimal, Validators.required],
     castrado: [false],
     vermifugado: [false],
+    felvPositivo: [false],
     ativo: [true],
   });
 
@@ -192,11 +193,13 @@ export class AnimalFichaComponent {
   readonly cuidadosCadastro: { campo: Exclude<CampoSaude, 'ativo'>; rotulo: string }[] = [
     { campo: 'castrado', rotulo: 'Castrado' },
     { campo: 'vermifugado', rotulo: 'Vermifugado' },
+    { campo: 'felvPositivo', rotulo: 'FeLV+' },
   ];
 
   readonly controlesSaude: { campo: CampoSaude; rotulo: string }[] = [
     { campo: 'castrado', rotulo: 'Castrado' },
     { campo: 'vermifugado', rotulo: 'Vermifugado' },
+    { campo: 'felvPositivo', rotulo: 'FeLV+' },
     { campo: 'ativo', rotulo: 'Ativo' },
   ];
 
@@ -378,6 +381,7 @@ export class AnimalFichaComponent {
             status: v.status,
             castrado: v.castrado,
             vermifugado: v.vermifugado,
+            felvPositivo: v.felvPositivo,
           },
         })
         .subscribe({
@@ -420,6 +424,7 @@ export class AnimalFichaComponent {
           status: v.status,
           castrado: v.castrado,
           vermifugado: v.vermifugado,
+          felvPositivo: v.felvPositivo,
           ativo: v.ativo,
         },
       })
@@ -655,6 +660,7 @@ export class AnimalFichaComponent {
       status: animal.status ?? StatusAnimal.Disponivel,
       castrado: animal.castrado ?? false,
       vermifugado: animal.vermifugado ?? false,
+      felvPositivo: animal.felvPositivo ?? false,
       ativo: animal.ativo ?? true,
     });
   }

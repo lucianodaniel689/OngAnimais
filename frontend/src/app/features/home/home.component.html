@@ -70,21 +70,21 @@
   </div>
 </div>
 
-<!-- MURAL DE ADOÇÃO: os primeiros animais disponíveis em cartões (enquanto carrega, o esqueleto
-     dos cartões; sem nenhum animal, a seção some). -->
+<!-- MURAL "CHEGARAM RECENTEMENTE": os animais cadastrados por último, que não estão no carrossel
+     (enquanto carrega, o esqueleto dos cartões; com poucos animais, a seção some). -->
 @if (carregando() || animaisMural().length > 0) {
   <section class="mural" id="mural">
     <div class="container">
       <header class="mural__cabecalho">
-        <h2 class="secao-titulo">Conheça quem espera por um lar</h2>
+        <h2 class="secao-titulo">Chegaram recentemente</h2>
         @if (animais().length > animaisMural().length) {
-          <!-- Botão de contorno (ação secundária): o CTA cheio da página é o do hero. -->
+          <!-- Botão cheio: é o caminho para o resto dos animais (o mural só mostra 3). -->
           <a
-            mat-stroked-button
+            mat-flat-button
             class="mural__ver-todos"
             routerLink="/adotar"
             [attr.aria-label]="'Ver todos os ' + animais().length + ' animais para adoção'"
-            >Ver todos<span class="mural__ver-todos-seta" aria-hidden="true">→</span></a
+            >Ver todos os {{ animais().length }} animais<span class="mural__ver-todos-seta" aria-hidden="true">→</span></a
           >
         }
       </header>

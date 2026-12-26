@@ -67,6 +67,9 @@ WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'onganimais_dev')\gexe
 -- 14) Sessões dos funcionários ("continuar conectado").
 \i 020_criar_tabela_sessoes_usuario.sql
 
+-- 15) FeLV+ do animal (banco existente; o 002 já cria a coluna).
+\i 021_alterar_animais_felv.sql
+
 \echo '============================================================='
 \echo 'Banco onganimais_dev e tabelas criados/atualizados com sucesso.'
 \echo '============================================================='

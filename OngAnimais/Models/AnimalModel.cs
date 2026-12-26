@@ -59,6 +59,11 @@ namespace OngAnimais.Models
         public bool Vermifugado { get; set; }
 
         /// <summary>
+        /// Indica se o animal é FeLV positivo (vírus da leucemia felina). Mapeado para a coluna 'felv_positivo'.
+        /// </summary>
+        public bool FelvPositivo { get; set; }
+
+        /// <summary>
         /// Data de cadastro do animal no sistema.
         /// Mapeado para a coluna 'data_cadastro' no banco.
         /// </summary>

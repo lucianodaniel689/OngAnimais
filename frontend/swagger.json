@@ -3959,6 +3959,10 @@
           "vermifugado": {
             "type": "boolean",
             "description": "Indica se o animal está vermifugado (padrão: false)."
+          },
+          "felvPositivo": {
+            "type": "boolean",
+            "description": "Indica se o animal é FeLV positivo — vírus da leucemia felina (padrão: false)."
           }
         },
         "additionalProperties": false,
@@ -4006,6 +4010,10 @@
           "vermifugado": {
             "type": "boolean",
             "description": "Indica se o animal está vermifugado."
+          },
+          "felvPositivo": {
+            "type": "boolean",
+            "description": "Indica se o animal é FeLV positivo (vírus da leucemia felina)."
           },
           "dataCadastro": {
             "type": "string",
@@ -4084,6 +4092,10 @@
           "vermifugado": {
             "type": "boolean",
             "description": "Indica se o animal está vermifugado."
+          },
+          "felvPositivo": {
+            "type": "boolean",
+            "description": "Indica se o animal é FeLV positivo (vírus da leucemia felina)."
           },
           "ativo": {
             "type": "boolean",

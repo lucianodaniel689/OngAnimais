@@ -46,6 +46,10 @@ export interface AnimalRespostaDto {
      */
     vermifugado?: boolean;
     /**
+     * Indica se o animal é FeLV positivo (vírus da leucemia felina).
+     */
+    felvPositivo?: boolean;
+    /**
      * Data de cadastro do animal.
      */
     dataCadastro?: string;
