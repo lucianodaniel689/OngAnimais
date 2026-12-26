@@ -26,6 +26,22 @@
     border-color: var(--cor-primaria);
     background: var(--cor-primaria-clara);
   }
+
+  // Enquanto um envio está em andamento: kraft, como os campos travados dos formulários.
+  &--desabilitado {
+    cursor: default;
+    border-color: var(--cor-borda);
+    background: var(--cor-superficie-alt);
+
+    &:hover {
+      border-color: var(--cor-borda);
+    }
+
+    .upload-imagens__icone,
+    .upload-imagens__rotulo {
+      color: var(--cor-texto-suave);
+    }
+  }
 }
 
 .upload-imagens__icone {

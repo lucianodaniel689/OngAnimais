@@ -1028,12 +1028,17 @@ telefone: ['', [Validators.required, telefoneValidator]]</code></pre>
     <p class="sg__dica">
       Componente próprio <code>app-upload-imagens</code> (o Material não tem dropzone): drag & drop
       ou clique para selecionar, com validação de tipo/tamanho no cliente. Usado em
-      <code>AnimalFotosComponent</code> (galeria de fotos no formulário de animal).
+      <code>AnimalFotosComponent</code> (aba Fotos da ficha do animal), que reduz cada foto no
+      navegador antes de enviar (<code>reduzirImagem</code>, até 2048px) e mostra uma miniatura
+      provisória por foto com a etapa e o progresso. <code>[desabilitado]="true"</code> esmaece a
+      área (kraft) e não aceita arquivos — use enquanto um envio está em andamento, trocando o
+      <code>rotulo</code>.
     </p>
     <app-upload-imagens
       [multiplo]="true"
       (arquivosSelecionados)="aoSelecionarImagensExemplo($event)"
       (arquivosRejeitados)="aoRejeitarImagensExemplo($event)"
     />
+    <app-upload-imagens [desabilitado]="true" rotulo="Aguarde o envio terminar" />
   </section>
 </div>

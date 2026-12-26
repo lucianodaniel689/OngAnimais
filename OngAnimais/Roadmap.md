@@ -1540,3 +1540,13 @@ Ao final da fase inicial, o projeto deverá ter:
 - [x] Front: `authInterceptor` renova antes de o token vencer e depois de um 401 (e repete a
       requisição); o início do app renova quem voltou com o token vencido; guards renovam antes de
       mandar ao login; abas sincronizadas pelo evento `storage`.
+
+## Fase 31 - Envio de fotos no celular ✅ CONCLUÍDA (dez/2026)
+
+- [x] No celular o envio demorava (foto de 3–8 MB numa rede de envio lenta) e não mostrava que
+      estava processando.
+- [x] Front reduz a foto antes de enviar (até 2048px de largura, a maior que o backend guarda;
+      JPEG 0,9) — 5 MB → ~0,8 MB; o backend continua validando e gerando as larguras.
+- [x] Miniatura provisória por foto na galeria com a etapa (fila, preparando, % do envio,
+      processando), aviso "Enviando foto N de M", área de envio desabilitada e confirmação ao
+      fechar a página no meio do envio.

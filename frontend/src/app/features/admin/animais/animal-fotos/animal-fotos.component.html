@@ -3,7 +3,7 @@
 <section class="animal-fotos" aria-label="Galeria de fotos">
   @if (carregando()) {
     <app-loading [tamanho]="36" />
-  } @else if (fotos().length > 0) {
+  } @else if (fotos().length > 0 || enviando()) {
     <ul class="animal-fotos__grade">
       @for (foto of fotos(); track foto.id) {
         <li class="animal-fotos__item">
@@ -45,19 +45,43 @@
           </div>
         </li>
       }
+
+      <!-- Fotos em envio: aparecem na hora, com a etapa e o progresso -->
+      @for (p of pendentes(); track p.id) {
+        <li class="animal-fotos__item animal-fotos__item--pendente">
+          @if (p.previa) {
+            <img class="animal-fotos__imagem" [src]="p.previa" alt="" />
+          }
+          <div class="animal-fotos__envio">
+            @if (p.etapa === 'preparando' || p.etapa === 'processando') {
+              <mat-progress-spinner mode="indeterminate" diameter="28" aria-hidden="true" />
+            }
+            <span class="animal-fotos__envio-rotulo">{{ rotuloEtapa(p) }}</span>
+          </div>
+          @if (p.etapa !== 'fila') {
+            <mat-progress-bar
+              class="animal-fotos__barra"
+              [mode]="p.etapa === 'enviando' ? 'determinate' : 'indeterminate'"
+              [value]="p.percentual"
+              aria-hidden="true"
+            />
+          }
+        </li>
+      }
     </ul>
   }
 
-  @if (progresso(); as p) {
+  @if (enviando()) {
     <p class="animal-fotos__progresso" role="status">
-      <mat-progress-spinner mode="indeterminate" diameter="20" />
-      Enviando {{ p.atual }} de {{ p.total }}...
+      <mat-progress-spinner mode="indeterminate" diameter="20" aria-hidden="true" />
+      {{ resumoEnvio() }} Mantenha esta página aberta.
     </p>
   }
 
   <app-upload-imagens
     [multiplo]="true"
-    rotulo="Arraste fotos ou clique para enviar"
+    [desabilitado]="enviando()"
+    [rotulo]="enviando() ? 'Aguarde o envio terminar' : 'Arraste fotos ou clique para enviar'"
     (arquivosSelecionados)="aoSelecionarArquivos($event)"
     (arquivosRejeitados)="aoRejeitarArquivos($event)"
   />
