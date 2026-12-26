@@ -42,6 +42,10 @@ export interface AnimalUpdateDto {
      */
     vermifugado?: boolean;
     /**
+     * Indica se o animal é FeLV positivo (vírus da leucemia felina).
+     */
+    felvPositivo?: boolean;
+    /**
      * Indica se o animal está ativo no sistema.
      */
     ativo?: boolean;

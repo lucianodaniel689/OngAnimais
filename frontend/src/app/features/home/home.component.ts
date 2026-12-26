@@ -36,11 +36,18 @@ interface FormaDeAjudar {
   ancora?: string;
 }
 
-/** Quantos animais a seção "Conheça quem espera por um lar" mostra. */
+/** Quantos animais a seção "Chegaram recentemente" mostra. */
 const ANIMAIS_NO_MURAL = 3;
 
 /** Quantos animais o carrossel de fichas do hero mostra. */
 const ANIMAIS_NO_CARROSSEL = 6;
+
+/**
+ * A partir de quantos animais o mural ganha os seus próprios (os mais recentes) sem repetir os
+ * do carrossel: o carrossel precisa de pelo menos 3 fichas (a da frente e as duas de trás).
+ * Com menos, todos ficam no carrossel e o mural não aparece.
+ */
+const MINIMO_PARA_O_MURAL = ANIMAIS_NO_MURAL + 3;
 
 /** Título do hero (cartaz em duas linhas — ver `dividirTitulo`). */
 const TITULO_HERO = 'Adote um amigo para a vida toda';
@@ -111,7 +118,8 @@ function dividirTitulo(texto: string): { primeira: string; segunda: string | nul
  *   animais para adoção ↓" (rola até o mural); ao lado, a peça principal: o carrossel de fichas
  *   (`CarrosselFichasComponent`).
  * - **Faixa** amarela com fatos da ONG (adoção gratuita, vacinados, castrados).
- * - **Mural de adoção**: os 3 primeiros animais disponíveis em `app-animal-card`.
+ * - **Mural "Chegaram recentemente"**: os 3 animais cadastrados por último, em `app-animal-card`
+ *   — só com 6 ou mais disponíveis, e então o carrossel mostra os outros (nada se repete).
  * - **Formas de ajudar** (pílulas numeradas).
  * - **Venha nos conhecer** — contato das configurações da ONG; some se não houver nenhum.
  * Os textos são fixos no código; as seções têm `id` para os atalhos do cabeçalho.
@@ -207,11 +215,23 @@ export class HomeComponent {
   readonly animais = signal<AnimalRespostaDto[]>([]);
   readonly carregando = signal(true);
 
-  /** Animais do carrossel de fichas do hero. */
-  readonly animaisDestaque = computed(() => this.animais().slice(0, ANIMAIS_NO_CARROSSEL));
+  /** Animais do mural: os 3 cadastrados por último — só quando há animais para os dois. */
+  readonly animaisMural = computed(() => {
+    const lista = this.animais();
+    if (lista.length < MINIMO_PARA_O_MURAL) {
+      return [];
+    }
+    const data = (a: AnimalRespostaDto) => Date.parse(a.dataCadastro ?? '') || 0;
+    return [...lista].sort((a, b) => data(b) - data(a)).slice(0, ANIMAIS_NO_MURAL);
+  });
 
-  /** Animais do mural (os primeiros disponíveis). */
-  readonly animaisMural = computed(() => this.animais().slice(0, ANIMAIS_NO_MURAL));
+  /** Animais do carrossel de fichas do hero: os que não estão no mural. */
+  readonly animaisDestaque = computed(() => {
+    const doMural = new Set(this.animaisMural().map((a) => a.id));
+    return this.animais()
+      .filter((a) => !doMural.has(a.id))
+      .slice(0, ANIMAIS_NO_CARROSSEL);
+  });
 
   /** Cartões-esqueleto do mural enquanto a lista carrega (um por cartão do mural). */
   readonly esqueletosMural = Array.from({ length: ANIMAIS_NO_MURAL }, (_, i) => i);

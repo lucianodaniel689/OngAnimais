@@ -58,6 +58,11 @@ namespace OngAnimais.DTOs
         public bool Vermifugado { get; set; }
 
         /// <summary>
+        /// Indica se o animal é FeLV positivo (vírus da leucemia felina).
+        /// </summary>
+        public bool FelvPositivo { get; set; }
+
+        /// <summary>
         /// Data de cadastro do animal.
         /// </summary>
         public DateTime DataCadastro { get; set; }

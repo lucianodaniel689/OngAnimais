@@ -1560,3 +1560,12 @@ Ao final da fase inicial, o projeto deverá ter:
       selo "Contém link" na lista de adoções. O texto segue como texto puro (nunca vira link).
 - [x] Detecção só no front (`contemLink`): `http(s)://`, `www.` e endereços com terminação de
       site conhecida (`.com`, `.com.br`, `bit.ly`, `wa.me`...); email no texto não conta.
+
+## Fase 33 - Mural sem repetir o carrossel + FeLV+ ✅ CONCLUÍDA (dez/2026)
+
+- [x] Home: o mural virou "Chegaram recentemente" (3 cadastrados por último) e o carrossel mostra
+      os outros — nada se repete. Só com 6+ disponíveis; com menos, todos no carrossel e o mural
+      some. Botão "Ver todos os N animais →" cheio (era de contorno e passava despercebido).
+- [x] Animal: campo **FeLV+** (Sim/Não, padrão Não) — coluna `animais.felv_positivo` (script
+      **`021`**, idempotente; o `002` já cria em banco novo). No cadastro, na edição e na ficha
+      (dado "FeLV+" no Resumo + selo de alerta ao lado do status). Ainda não aparece no site público.

@@ -274,11 +274,13 @@
   gap: 12px;
 }
 
-// "Ver todos →": pílula de contorno, como o CTA do hero mas sem fundo (ação secundária).
+// "Ver todos os N animais →": pílula cheia na cor do CTA — o caminho para o resto dos animais.
 .mural__ver-todos {
-  --mdc-outlined-button-container-shape: var(--raio-full);
-  --mdc-outlined-button-container-height: 44px;
-  --mat-outlined-button-horizontal-padding: var(--esp-5);
+  --mdc-filled-button-container-shape: var(--raio-full);
+  --mdc-filled-button-container-height: 48px;
+  --mdc-filled-button-container-color: var(--cor-secundaria);
+  --mdc-filled-button-label-text-size: var(--texto-md);
+  --mat-filled-button-horizontal-padding: var(--esp-6);
   flex-shrink: 0;
 }
 

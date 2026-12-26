@@ -67,9 +67,9 @@ namespace OngAnimais.Modulos
             using var connection = _dbFactory.CreateConnection();
 
             const string sql = @"
-                INSERT INTO animais (nome, especie, sexo, idade_aproximada, porte, descricao, status, castrado, vermifugado, data_cadastro, ativo, updated_at)
-                VALUES (@Nome, @Especie, @Sexo, @IdadeAproximada, @Porte, @Descricao, @Status, @Castrado, @Vermifugado, NOW(), TRUE, NOW())
-                RETURNING id, nome, especie, sexo, idade_aproximada, porte, descricao, status, castrado, vermifugado, data_cadastro, ativo";
+                INSERT INTO animais (nome, especie, sexo, idade_aproximada, porte, descricao, status, castrado, vermifugado, felv_positivo, data_cadastro, ativo, updated_at)
+                VALUES (@Nome, @Especie, @Sexo, @IdadeAproximada, @Porte, @Descricao, @Status, @Castrado, @Vermifugado, @FelvPositivo, NOW(), TRUE, NOW())
+                RETURNING id, nome, especie, sexo, idade_aproximada, porte, descricao, status, castrado, vermifugado, felv_positivo, data_cadastro, ativo";
 
             var animal = await connection.QueryFirstAsync<AnimalModel>(sql, new
             {
@@ -81,7 +81,8 @@ namespace OngAnimais.Modulos
                 dto.Descricao,
                 Status = dto.Status.ToString(),
                 dto.Castrado,
-                dto.Vermifugado
+                dto.Vermifugado,
+                dto.FelvPositivo
             });
 
             await _auditoria.RegistrarSeguroAsync(
@@ -151,7 +152,7 @@ namespace OngAnimais.Modulos
             var sql = $@"
                 SELECT COUNT(*) FROM animais {where};
 
-                SELECT id, nome, especie, sexo, idade_aproximada, porte, descricao, status, castrado, vermifugado, data_cadastro, ativo,
+                SELECT id, nome, especie, sexo, idade_aproximada, porte, descricao, status, castrado, vermifugado, felv_positivo, data_cadastro, ativo,
                     fp.url AS foto_principal_url, fp.larguras AS foto_principal_larguras,
                     (SELECT COUNT(*) FROM adocoes ad WHERE ad.animal_id = animais.id
                      AND ad.status = @StatusAdocaoPendente) AS candidaturas_pendentes
@@ -178,7 +179,7 @@ namespace OngAnimais.Modulos
             using var connection = _dbFactory.CreateConnection();
 
             const string sql = @"
-                SELECT id, nome, especie, sexo, idade_aproximada, porte, descricao, status, castrado, vermifugado, data_cadastro, ativo,
+                SELECT id, nome, especie, sexo, idade_aproximada, porte, descricao, status, castrado, vermifugado, felv_positivo, data_cadastro, ativo,
                     fp.url AS foto_principal_url, fp.larguras AS foto_principal_larguras
                 FROM animais
                 " + JoinFotoPrincipal + @"
@@ -216,10 +217,11 @@ namespace OngAnimais.Modulos
                     status = @Status,
                     castrado = @Castrado,
                     vermifugado = @Vermifugado,
+                    felv_positivo = @FelvPositivo,
                     ativo = @Ativo,
                     updated_at = NOW()
                 WHERE id = @Id
-                RETURNING id, nome, especie, sexo, idade_aproximada, porte, descricao, status, castrado, vermifugado, data_cadastro, ativo";
+                RETURNING id, nome, especie, sexo, idade_aproximada, porte, descricao, status, castrado, vermifugado, felv_positivo, data_cadastro, ativo";
 
             var animal = await connection.QueryFirstAsync<AnimalModel>(sql, new
             {
@@ -233,6 +235,7 @@ namespace OngAnimais.Modulos
                 Status = dto.Status.ToString(),
                 dto.Castrado,
                 dto.Vermifugado,
+                dto.FelvPositivo,
                 dto.Ativo
             });
 
@@ -248,7 +251,7 @@ namespace OngAnimais.Modulos
             using var connection = _dbFactory.CreateConnection();
 
             const string sql = @"
-                SELECT id, nome, especie, sexo, idade_aproximada, porte, descricao, status, castrado, vermifugado, data_cadastro, ativo,
+                SELECT id, nome, especie, sexo, idade_aproximada, porte, descricao, status, castrado, vermifugado, felv_positivo, data_cadastro, ativo,
                     fp.url AS foto_principal_url, fp.larguras AS foto_principal_larguras
                 FROM animais
                 " + JoinFotoPrincipal + @"
@@ -367,6 +370,7 @@ namespace OngAnimais.Modulos
                 Status = animal.Status,
                 Castrado = animal.Castrado,
                 Vermifugado = animal.Vermifugado,
+                FelvPositivo = animal.FelvPositivo,
                 DataCadastro = animal.DataCadastro,
                 Ativo = animal.Ativo
             };

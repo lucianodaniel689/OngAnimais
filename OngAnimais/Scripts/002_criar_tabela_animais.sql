@@ -15,6 +15,7 @@ CREATE TABLE IF NOT EXISTS animais (
     status              VARCHAR(30)     NOT NULL DEFAULT 'Disponivel',
     castrado            BOOLEAN         NOT NULL DEFAULT FALSE,
     vermifugado         BOOLEAN         NOT NULL DEFAULT FALSE,
+    felv_positivo       BOOLEAN         NOT NULL DEFAULT FALSE,
     data_cadastro       TIMESTAMP       NOT NULL DEFAULT NOW(),
     ativo               BOOLEAN         NOT NULL DEFAULT TRUE,
     updated_at          TIMESTAMP       NOT NULL DEFAULT NOW(),

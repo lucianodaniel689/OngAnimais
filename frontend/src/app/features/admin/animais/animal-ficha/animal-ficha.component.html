@@ -207,6 +207,9 @@
               @if (!a.ativo) {
                 <app-selo cor="neutro" [ponto]="true">Inativo</app-selo>
               }
+              @if (a.felvPositivo) {
+                <app-selo cor="alerta" [ponto]="true">FeLV+</app-selo>
+              }
             </span>
           </div>
           <p class="ficha-id__meta">{{ metaAnimal(a) }}</p>
@@ -392,6 +395,12 @@
                 <dt class="dado__rotulo">Cadastrado em</dt>
                 <dd class="dado__valor">{{ a.dataCadastro | date: 'dd/MM/yyyy' }}</dd>
               </div>
+              @if (!editando()) {
+                <div class="dado">
+                  <dt class="dado__rotulo">FeLV+</dt>
+                  <dd class="dado__valor">{{ a.felvPositivo ? 'Sim' : 'Não' }}</dd>
+                </div>
+              }
               @if (!editando()) {
                 <div class="dado">
                   <dt class="dado__rotulo">Situação</dt>

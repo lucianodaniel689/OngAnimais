@@ -41,6 +41,10 @@ export interface AnimalCreateDto {
      * Indica se o animal está vermifugado (padrão: false).
      */
     vermifugado?: boolean;
+    /**
+     * Indica se o animal é FeLV positivo — vírus da leucemia felina (padrão: false).
+     */
+    felvPositivo?: boolean;
 }
 
 
