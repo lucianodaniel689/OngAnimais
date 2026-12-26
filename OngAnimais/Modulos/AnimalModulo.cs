@@ -74,10 +74,10 @@ namespace OngAnimais.Modulos
             var animal = await connection.QueryFirstAsync<AnimalModel>(sql, new
             {
                 dto.Nome,
-                Especie = dto.Especie.ToString(),
+                Especie = (dto.Especie ?? EspecieAnimal.Gato).ToString(),
                 Sexo = dto.Sexo.ToString(),
                 dto.IdadeAproximada,
-                Porte = dto.Porte.ToString(),
+                Porte = dto.Porte?.ToString(),
                 dto.Descricao,
                 Status = dto.Status.ToString(),
                 dto.Castrado,
@@ -225,10 +225,10 @@ namespace OngAnimais.Modulos
             {
                 Id = id,
                 dto.Nome,
-                Especie = dto.Especie.ToString(),
+                Especie = (dto.Especie ?? EspecieAnimal.Gato).ToString(),
                 Sexo = dto.Sexo.ToString(),
                 dto.IdadeAproximada,
-                Porte = dto.Porte.ToString(),
+                Porte = dto.Porte?.ToString(),
                 dto.Descricao,
                 Status = dto.Status.ToString(),
                 dto.Castrado,

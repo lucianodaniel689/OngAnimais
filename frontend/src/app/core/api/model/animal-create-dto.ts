@@ -21,13 +21,13 @@ export interface AnimalCreateDto {
      * Nome do animal.
      */
     nome: string;
-    especie: EspecieAnimal;
+    especie?: EspecieAnimal;
     sexo: SexoAnimal;
     /**
      * Idade aproximada do animal (ex: \"2 anos\", \"6 meses\").
      */
     idadeAproximada?: string | null;
-    porte: PorteAnimal;
+    porte?: PorteAnimal;
     /**
      * Descrição detalhada do animal.
      */

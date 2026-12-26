@@ -12,15 +12,10 @@ import { MatIconModule } from '@angular/material/icon';
 import {
   AnimalRespostaDto,
   AnimalService,
-  EspecieAnimal,
-  PorteAnimal,
   SexoAnimal,
   StatusAnimal,
 } from '@app/core/api';
 import {
-  ESPECIES,
-  ROTULO_ESPECIE,
-  ROTULO_PORTE,
   ROTULO_SEXO,
   ROTULO_STATUS_ANIMAL,
   STATUS_ANIMAL,
@@ -38,8 +33,8 @@ import { OrdenacaoLista } from '@app/core/listas/ordenacao-lista';
 const TAMANHOS_PAGINA = [10, 20, 50];
 
 
-/** Colunas ordenáveis (whitelist do backend: `nome`, `especie`, `status`, `dataCadastro`). */
-type ColunaOrdenavel = 'nome' | 'especie' | 'status' | 'dataCadastro';
+/** Colunas ordenáveis (whitelist do backend — sem `especie`: a ONG atende só gatos). */
+type ColunaOrdenavel = 'nome' | 'status' | 'dataCadastro';
 
 /**
  * "Animais cadastrados" (design do Figma): busca, filtros com rótulo acima (no celular, atrás do
@@ -82,16 +77,12 @@ export class AnimalListaComponent {
 
   readonly idBusca = 'animal-lista-busca';
   readonly tamanhosPagina = TAMANHOS_PAGINA;
-  readonly especies = ESPECIES;
   readonly statusOpcoes = STATUS_ANIMAL;
-  readonly rotuloEspecie = ROTULO_ESPECIE;
   readonly rotuloSexo = ROTULO_SEXO;
-  readonly rotuloPorte = ROTULO_PORTE;
   readonly rotuloStatus = ROTULO_STATUS_ANIMAL;
 
   readonly filtros = this.fb.nonNullable.group({
     busca: [''],
-    especie: [null as EspecieAnimal | null],
     status: [null as StatusAnimal | null],
     ativo: [null as boolean | null],
   });
@@ -109,18 +100,17 @@ export class AnimalListaComponent {
   /** Ordenação pelos cabeçalhos — padrão: mais recentes primeiro. */
   readonly ordenacao = new OrdenacaoLista<ColunaOrdenavel>('dataCadastro', true, ['dataCadastro']);
 
-  /** Quantos dos seletores (espécie/status/situação) estão em uso — "Filtros (3)" no celular. */
+  /** Quantos dos seletores (status/situação) estão em uso — "Filtros (3)" no celular. */
   readonly qtdFiltrosAtivos = computed(() => {
     const f = this.valoresFiltros();
-    return [f.especie, f.status, f.ativo ?? null].filter((v) => v !== null && v !== undefined).length;
+    return [f.status, f.ativo ?? null].filter((v) => v !== null && v !== undefined).length;
   });
 
-  /** "Gato · Reservado · Inativo" (com a busca entre aspas) — só com algum filtro em uso. */
+  /** "Reservado · Inativo" (com a busca entre aspas) — só com algum filtro em uso. */
   readonly resumoFiltros = computed(() => {
     const f = this.valoresFiltros();
     const partes = [
       f.busca?.trim() ? `"${f.busca.trim()}"` : '',
-      f.especie ? ROTULO_ESPECIE[f.especie] : '',
       f.status ? ROTULO_STATUS_ANIMAL[f.status] : '',
       f.ativo === true ? 'Ativo' : f.ativo === false ? 'Inativo' : '',
     ].filter(Boolean);
@@ -168,7 +158,7 @@ export class AnimalListaComponent {
   }
 
   limparFiltros(): void {
-    this.filtros.reset({ busca: '', especie: null, status: null, ativo: null });
+    this.filtros.reset({ busca: '', status: null, ativo: null });
   }
 
   /** Linha inteira é clicável — abre a ficha completa do animal. */
@@ -183,16 +173,8 @@ export class AnimalListaComponent {
     return n === 1 ? '1 candidatura' : `${n} candidaturas`;
   }
 
-  especieRotulo(especie: EspecieAnimal | undefined): string {
-    return especie ? this.rotuloEspecie[especie] : '—';
-  }
-
   sexoRotulo(sexo: SexoAnimal | undefined): string {
     return sexo ? this.rotuloSexo[sexo] : '—';
-  }
-
-  porteRotulo(porte: PorteAnimal | undefined): string {
-    return porte ? this.rotuloPorte[porte] : '—';
   }
 
   private carregar(): void {
@@ -203,7 +185,6 @@ export class AnimalListaComponent {
     this.animalService
       .animalListar({
         nome: f.busca || undefined,
-        especie: f.especie ?? undefined,
         status: f.status ?? undefined,
         ativo: f.ativo ?? undefined,
         pagina: this.pagina(),

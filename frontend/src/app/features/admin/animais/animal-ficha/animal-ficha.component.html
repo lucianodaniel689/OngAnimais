@@ -64,25 +64,6 @@
           </div>
 
           <div class="campo">
-            <span class="campo__rotulo" id="cadastro-rotulo-especie">
-              Espécie<span class="campo__obrigatorio" aria-hidden="true">*</span>
-            </span>
-            <mat-form-field appearance="outline">
-              <mat-select
-                formControlName="especie"
-                placeholder="Selecione a espécie"
-                aria-labelledby="cadastro-rotulo-especie"
-                required
-              >
-                @for (e of especies; track e) {
-                  <mat-option [value]="e">{{ rotuloEspecie[e] }}</mat-option>
-                }
-              </mat-select>
-              <mat-error>Selecione a espécie.</mat-error>
-            </mat-form-field>
-          </div>
-
-          <div class="campo">
             <span class="campo__rotulo" id="cadastro-rotulo-sexo">
               Sexo<span class="campo__obrigatorio" aria-hidden="true">*</span>
             </span>
@@ -98,25 +79,6 @@
                 }
               </mat-select>
               <mat-error>Selecione o sexo.</mat-error>
-            </mat-form-field>
-          </div>
-
-          <div class="campo">
-            <span class="campo__rotulo" id="cadastro-rotulo-porte">
-              Porte<span class="campo__obrigatorio" aria-hidden="true">*</span>
-            </span>
-            <mat-form-field appearance="outline">
-              <mat-select
-                formControlName="porte"
-                placeholder="Selecione o porte"
-                aria-labelledby="cadastro-rotulo-porte"
-                required
-              >
-                @for (p of portes; track p) {
-                  <mat-option [value]="p">{{ rotuloPorte[p] }}</mat-option>
-                }
-              </mat-select>
-              <mat-error>Selecione o porte.</mat-error>
             </mat-form-field>
           </div>
 
@@ -289,34 +251,12 @@
             </mat-form-field>
           </div>
 
-          <div class="campo ficha-id__campo-especie">
-            <span class="campo__rotulo" id="ficha-rotulo-especie">Espécie</span>
-            <mat-form-field appearance="outline" subscriptSizing="dynamic">
-              <mat-select formControlName="especie" aria-labelledby="ficha-rotulo-especie">
-                @for (e of especies; track e) {
-                  <mat-option [value]="e">{{ rotuloEspecie[e] }}</mat-option>
-                }
-              </mat-select>
-            </mat-form-field>
-          </div>
-
           <div class="campo ficha-id__campo-sexo">
             <span class="campo__rotulo" id="ficha-rotulo-sexo">Sexo</span>
             <mat-form-field appearance="outline" subscriptSizing="dynamic">
               <mat-select formControlName="sexo" aria-labelledby="ficha-rotulo-sexo">
                 @for (s of sexos; track s) {
                   <mat-option [value]="s">{{ rotuloSexo[s] }}</mat-option>
-                }
-              </mat-select>
-            </mat-form-field>
-          </div>
-
-          <div class="campo ficha-id__campo-porte">
-            <span class="campo__rotulo" id="ficha-rotulo-porte">Porte</span>
-            <mat-form-field appearance="outline" subscriptSizing="dynamic">
-              <mat-select formControlName="porte" aria-labelledby="ficha-rotulo-porte">
-                @for (p of portes; track p) {
-                  <mat-option [value]="p">{{ rotuloPorte[p] }}</mat-option>
                 }
               </mat-select>
             </mat-form-field>

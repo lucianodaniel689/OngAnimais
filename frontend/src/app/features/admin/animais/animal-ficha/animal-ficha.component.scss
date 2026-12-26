@@ -14,15 +14,14 @@
 // O layout de leitura (`.ficha-id`: foto, nome, meta, cuidados e ações em grade) é global
 // (`_padroes.scss`) — aqui só a edição in-place, que é desta ficha.
 
-// Edição: nome e status ao lado da foto; espécie/sexo e porte/idade em duas colunas embaixo
+// Edição: nome e status ao lado da foto; sexo/idade em duas colunas embaixo
 // (alinhadas ao meio da etiqueta); Salvar na largura toda e Cancelar/Excluir lado a lado.
 .ficha-id--edicao {
   grid-template-columns: 88px minmax(0, calc(50% - 106px)) minmax(0, 1fr);
   grid-template-areas:
     'foto nome nome'
     'foto status status'
-    'especie especie sexo'
-    'porte porte idade'
+    'sexo sexo idade'
     'acoes acoes acoes';
   column-gap: 12px;
   align-items: end;
@@ -40,16 +39,8 @@
   grid-area: status;
 }
 
-.ficha-id__campo-especie {
-  grid-area: especie;
-}
-
 .ficha-id__campo-sexo {
   grid-area: sexo;
-}
-
-.ficha-id__campo-porte {
-  grid-area: porte;
 }
 
 .ficha-id__campo-idade {
@@ -267,8 +258,7 @@
     grid-template-rows: none;
     grid-template-areas:
       'foto nome status acoes'
-      'foto especie sexo acoes'
-      'foto porte idade acoes';
+      'foto sexo idade acoes';
     gap: var(--esp-4) 12px;
   }
 

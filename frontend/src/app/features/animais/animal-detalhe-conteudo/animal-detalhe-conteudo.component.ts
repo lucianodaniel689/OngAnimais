@@ -30,7 +30,7 @@ import {
   FotoService,
   StatusAnimal,
 } from '@app/core/api';
-import { ROTULO_ESPECIE, ROTULO_PORTE, ROTULO_SEXO } from '@app/core/models';
+import { ROTULO_SEXO } from '@app/core/models';
 import { StatusAnimalBadgeComponent } from '@app/shared/components/status-animal-badge/status-animal-badge.component';
 import { LoadingComponent } from '@app/shared/components/loading/loading.component';
 import { CarrosselComponent } from '@app/shared/components/carrossel/carrossel.component';
@@ -122,17 +122,9 @@ export class AnimalDetalheConteudoComponent {
     observacoes: string;
   } | null>(null);
 
-  readonly especieRotulo = computed(() => {
-    const especie = this.animal()?.especie;
-    return especie ? ROTULO_ESPECIE[especie] : '';
-  });
   readonly sexoRotulo = computed(() => {
     const sexo = this.animal()?.sexo;
     return sexo ? ROTULO_SEXO[sexo] : '';
-  });
-  readonly porteRotulo = computed(() => {
-    const porte = this.animal()?.porte;
-    return porte ? ROTULO_PORTE[porte] : '';
   });
   readonly disponivel = computed(() => this.animal()?.status === StatusAnimal.Disponivel);
 

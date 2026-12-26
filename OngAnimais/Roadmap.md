@@ -293,7 +293,7 @@ Todo código relevante deve conter documentação XML:
 - ✅ Criar tratamento global de exceções (`Middleware/ExceptionHandlingMiddleware.cs`)
 - ✅ Criar DTOs base (`DTOs/UsuarioRegistroDto.cs`, `UsuarioLoginDto.cs`, `UsuarioRespostaDto.cs`, `UsuarioUpdateDto.cs`)
 - ✅ Criar estrutura padrão para módulo/controller/model (padrão aplicado com `usuarios`)
-- ✅ Definir convenções de nomenclatura (via `copilot-instructions.md`, depois consolidado no `CLAUDE.md`)
+- ✅ Definir convenções de nomenclatura (via `copilot-instructions.md`, depois consolidado na documentação interna)
 
 ### Entregáveis
 - ✅ Infraestrutura base pronta
@@ -727,7 +727,7 @@ psql -U postgres -d onganimais_dev -f Scripts/008_alterar_animais_saude.sql
 
 ### Descoberta técnica no processo
 - O alias `@if (expr; as x)` **não funciona em `@else if`** no Angular 19 (NG9 "Property does not
-  exist") — o padrão é aninhar um `@if` dentro do `@else`. Documentado no `frontend/CLAUDE.md`.
+  exist") — o padrão é aninhar um `@if` dentro do `@else`. Documentado na documentação interna do frontend.
 
 ### 15.2 Cadastro e edição unificados na ficha
 Follow-up da mesma fase: a ficha virou **o lugar único do animal** — `AnimalFormComponent` e a
@@ -1516,3 +1516,10 @@ Ao final da fase inicial, o projeto deverá ter:
 - Testes de integração
 - Cache
 - Observabilidade/telemetria — ✅ backend feito na Fase 21 (OpenTelemetry); falta analytics do site (Umami) e alertas de erro (Sentry)
+
+## Fase 29 - Só gatos: sem espécie e porte no painel e no site ✅ CONCLUÍDA (dez/2026)
+
+- [x] A ONG atende só gatos: espécie e porte saem de todas as telas (cadastro/edição, lista do
+      admin, `/adotar`, cards, carrossel, modal/página do animal, registrar candidatura).
+- [x] Backend: `especie` opcional (padrão `Gato`) e `porte` opcional/`NULL` nos DTOs; script
+      `019_alterar_animais_especie_porte.sql` (padrão da coluna + `porte` sem `NOT NULL`).

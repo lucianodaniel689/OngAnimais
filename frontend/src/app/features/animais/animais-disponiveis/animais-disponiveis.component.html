@@ -45,29 +45,11 @@
       <!-- Cada grupo só aparece quando há mais de um valor entre os animais carregados. -->
       @if (temFiltros()) {
         <div class="pagina-adotar__filtros">
-          @if (opcoesEspecie().length > 1) {
-            <app-filtro-pilulas
-              rotulo="Espécie"
-              [opcoes]="opcoesEspecie()"
-              [quantidadeTodos]="baseEspecie().length"
-              [valor]="especieSelecionada()"
-              (valorChange)="filtrarPorEspecie($event)"
-            />
-          }
-          @if (opcoesPorte().length > 1) {
-            <app-filtro-pilulas
-              rotulo="Porte"
-              [opcoes]="opcoesPorte()"
-              [quantidadeTodos]="basePorte().length"
-              [valor]="porteSelecionado()"
-              (valorChange)="filtrarPorPorte($event)"
-            />
-          }
           @if (opcoesSexo().length > 1) {
             <app-filtro-pilulas
               rotulo="Sexo"
               [opcoes]="opcoesSexo()"
-              [quantidadeTodos]="baseSexo().length"
+              [quantidadeTodos]="animais().length"
               [valor]="sexoSelecionado()"
               (valorChange)="filtrarPorSexo($event)"
             />

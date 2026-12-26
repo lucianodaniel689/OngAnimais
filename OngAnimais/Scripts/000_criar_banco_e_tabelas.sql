@@ -61,6 +61,9 @@ WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'onganimais_dev')\gexe
 -- 12) Questionário de adoção: perguntas, envios e respostas (idempotente).
 \i 018_criar_tabelas_questionario.sql
 
+-- 13) Animais: espécie padrão Gato e porte opcional (idempotente).
+\i 019_alterar_animais_especie_porte.sql
+
 \echo '============================================================='
 \echo 'Banco onganimais_dev e tabelas criados/atualizados com sucesso.'
 \echo '============================================================='

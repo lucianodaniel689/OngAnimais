@@ -7,10 +7,10 @@
 CREATE TABLE IF NOT EXISTS animais (
     id                  SERIAL PRIMARY KEY,
     nome                VARCHAR(150)    NOT NULL,
-    especie             VARCHAR(50)     NOT NULL,
+    especie             VARCHAR(50)     NOT NULL DEFAULT 'Gato',   -- a ONG atende só gatos (019)
     sexo                VARCHAR(20)     NOT NULL,
     idade_aproximada    VARCHAR(50),
-    porte               VARCHAR(20)     NOT NULL,
+    porte               VARCHAR(20),                               -- opcional: o painel não mostra (019)
     descricao           TEXT,
     status              VARCHAR(30)     NOT NULL DEFAULT 'Disponivel',
     castrado            BOOLEAN         NOT NULL DEFAULT FALSE,
