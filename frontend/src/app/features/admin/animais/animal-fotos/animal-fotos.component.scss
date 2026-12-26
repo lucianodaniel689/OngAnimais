@@ -78,6 +78,40 @@
   }
 }
 
+// Foto em envio: a prévia esmaecida sob um véu de papel, com a etapa no centro e a barra no pé.
+.animal-fotos__item--pendente .animal-fotos__imagem {
+  opacity: 0.45;
+}
+
+.animal-fotos__envio {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--esp-2);
+  padding: var(--esp-2);
+  text-align: center;
+}
+
+.animal-fotos__envio-rotulo {
+  padding: 4px 10px;
+  border-radius: var(--raio-full);
+  background-color: var(--cor-superficie);
+  color: var(--cor-texto);
+  font-size: var(--texto-xs);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.animal-fotos__barra {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+}
+
 @media (min-width: 769px) {
   .animal-fotos__grade {
     grid-template-columns: repeat(3, minmax(0, 1fr));

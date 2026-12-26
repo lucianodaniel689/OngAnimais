@@ -1,8 +1,10 @@
 <div
   class="upload-imagens"
   [class.upload-imagens--arrastando]="arrastando()"
+  [class.upload-imagens--desabilitado]="desabilitado()"
   role="button"
   tabindex="0"
+  [attr.aria-disabled]="desabilitado() || null"
   [attr.aria-label]="rotulo()"
   (click)="abrirSeletor()"
   (keydown.enter)="abrirSeletor()"
@@ -24,6 +26,7 @@
     class="upload-imagens__input"
     [accept]="aceitaAtributo"
     [multiple]="multiplo()"
+    [disabled]="desabilitado()"
     (change)="aoSelecionarViaInput($event)"
   />
 </div>

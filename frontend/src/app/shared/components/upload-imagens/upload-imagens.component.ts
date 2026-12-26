@@ -53,6 +53,11 @@ export class UploadImagensComponent {
   readonly extensoesAceitas = input<string[]>(EXTENSOES_PADRAO);
   /** Texto de apoio exibido na dropzone. */
   readonly rotulo = input<string>('Arraste imagens aqui ou clique para selecionar');
+  /**
+   * Não aceita arquivos (ex.: enquanto um envio está em andamento) — fica esmaecida, sem abrir o
+   * seletor nem aceitar arrastar. Mostra `rotulo`, que o pai pode trocar ("Enviando fotos...").
+   */
+  readonly desabilitado = input<boolean>(false);
 
   /** Arquivos que passaram na validação client-side. */
   readonly arquivosSelecionados = output<File[]>();
@@ -80,6 +85,9 @@ export class UploadImagensComponent {
   }
 
   abrirSeletor(): void {
+    if (this.desabilitado()) {
+      return;
+    }
     this.inputArquivo().nativeElement.click();
   }
 
@@ -92,12 +100,15 @@ export class UploadImagensComponent {
   aoSoltarArquivos(evento: DragEvent): void {
     evento.preventDefault();
     this.arrastando.set(false);
+    if (this.desabilitado()) {
+      return;
+    }
     this.processarArquivos(evento.dataTransfer?.files ?? null);
   }
 
   aoEntrarNaZona(evento: DragEvent): void {
     evento.preventDefault();
-    this.arrastando.set(true);
+    this.arrastando.set(!this.desabilitado());
   }
 
   aoSairDaZona(evento: DragEvent): void {
