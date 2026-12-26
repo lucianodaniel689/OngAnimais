@@ -49,6 +49,9 @@
         @if (meta(animal); as meta) {
           <span class="ficha__meta">{{ meta }}</span>
         }
+        <app-selo class="ficha__felv" [cor]="animal.felvPositivo ? 'alerta' : 'sucesso'" [ponto]="true">
+          FeLV {{ animal.felvPositivo ? 'positivo' : 'negativo' }}
+        </app-selo>
         @if (animal.castrado || animal.vermifugado) {
           <ul class="selos-cuidado ficha__cuidados">
             @if (animal.castrado) {

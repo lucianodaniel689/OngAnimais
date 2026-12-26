@@ -18,6 +18,7 @@ import { MatIcon } from '@angular/material/icon';
 import { AnimalRespostaDto } from '@app/core/api';
 import { ROTULO_SEXO } from '@app/core/models';
 import { FotoResponsivaDirective } from '@app/shared/components';
+import { SeloComponent } from '@app/shared/components/selo/selo.component';
 
 /** Onde cada ficha está no leque: a atual no centro, a anterior à esquerda, a próxima à direita. */
 type Posicao = 'centro' | 'esquerda' | 'direita' | 'escondido';
@@ -67,7 +68,7 @@ const PESO_SUAVIZACAO = 0.3;
   selector: 'app-carrossel-fichas',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FotoResponsivaDirective, MatIcon],
+  imports: [FotoResponsivaDirective, MatIcon, SeloComponent],
   templateUrl: './carrossel-fichas.component.html',
   styleUrl: './carrossel-fichas.component.scss',
   host: {

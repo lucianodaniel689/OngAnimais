@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 import { MatDialog } from '@angular/material/dialog';
 import { AnimalRespostaDto } from '@app/core/api';
 import { ROTULO_SEXO } from '@app/core/models';
+import { SeloComponent } from '@app/shared/components/selo/selo.component';
 import {
   FOTO_SEM_IMAGEM,
   FotoResponsivaDirective,
@@ -26,7 +27,7 @@ const TAMANHOS_GRADE = '(min-width: 1024px) 250px, (min-width: 768px) 30vw, 50vw
   selector: 'app-animal-card',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FotoResponsivaDirective],
+  imports: [FotoResponsivaDirective, SeloComponent],
   templateUrl: './animal-card.component.html',
   styleUrl: './animal-card.component.scss',
 })

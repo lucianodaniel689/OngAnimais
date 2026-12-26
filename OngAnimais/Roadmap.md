@@ -1568,4 +1568,5 @@ Ao final da fase inicial, o projeto deverá ter:
       some. Botão "Ver todos os N animais →" cheio (era de contorno e passava despercebido).
 - [x] Animal: campo **FeLV+** (Sim/Não, padrão Não) — coluna `animais.felv_positivo` (script
       **`021`**, idempotente; o `002` já cria em banco novo). No cadastro, na edição e na ficha
-      (dado "FeLV+" no Resumo + selo de alerta ao lado do status). Ainda não aparece no site público.
+      (dado "FeLV+" no Resumo + selo de alerta ao lado do status). No site público, selo
+      "FeLV negativo"/"FeLV positivo" no card, nas fichas do carrossel e no detalhe do animal.
