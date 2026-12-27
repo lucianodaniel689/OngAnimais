@@ -41,6 +41,10 @@
         }
       </p>
 
+      <app-selo class="detalhe__felv" [cor]="a.felvPositivo ? 'alerta' : 'sucesso'" [ponto]="true">
+        FeLV {{ a.felvPositivo ? 'positivo' : 'negativo' }}
+      </app-selo>
+
       @if (a.castrado || a.vermifugado) {
         <ul class="selos-cuidado detalhe__cuidados" aria-label="Cuidados de saúde">
           @if (a.castrado) {

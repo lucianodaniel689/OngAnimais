@@ -112,14 +112,32 @@
   </section>
 }
 
-<!-- FORMAS DE AJUDAR: lista em pílulas numeradas; a pílula inteira é o link. -->
-<section class="ajudar" id="ajudar">
-  <div class="container">
-    <header class="ajudar__cabecalho">
-      <h2 class="secao-titulo">Formas de ajudar</h2>
-    </header>
+<!-- PASSOS PARA A ADOÇÃO + FORMAS DE AJUDAR: duas colunas no desktop, empilhadas no celular.
+     Os passos são só informativos; nas formas de ajudar a pílula inteira é o link. -->
+<section class="ajudar">
+  <div class="container ajudar__colunas">
+    <div class="ajudar__coluna" id="adocao">
+      <h2 class="secao-titulo">Passos para a adoção</h2>
 
-    <ul class="ajudar__lista">
+      <ol class="ajudar__lista">
+        @for (passo of passosAdocao; track passo.titulo; let i = $index) {
+          <li class="ajudar__opcao">
+            <span class="ajudar__marcador" [class.ajudar__marcador--realce]="i % 2 === 1" aria-hidden="true">{{
+              (i + 1).toString().padStart(2, '0')
+            }}</span>
+            <span class="ajudar__texto">
+              <strong class="ajudar__titulo">{{ passo.titulo }}</strong>
+              <span class="ajudar__descricao">{{ passo.descricao }}</span>
+            </span>
+          </li>
+        }
+      </ol>
+    </div>
+
+    <div class="ajudar__coluna" id="ajudar">
+      <h2 class="secao-titulo">Formas de ajudar</h2>
+
+      <ul class="ajudar__lista">
       @for (forma of formasDeAjudar; track forma.titulo; let i = $index) {
         <li>
           @if (forma.rota) {
@@ -133,7 +151,8 @@
           }
         </li>
       }
-    </ul>
+      </ul>
+    </div>
   </div>
 </section>
 

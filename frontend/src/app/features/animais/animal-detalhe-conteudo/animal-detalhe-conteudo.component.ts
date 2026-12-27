@@ -32,6 +32,7 @@ import {
 } from '@app/core/api';
 import { ROTULO_SEXO } from '@app/core/models';
 import { StatusAnimalBadgeComponent } from '@app/shared/components/status-animal-badge/status-animal-badge.component';
+import { SeloComponent } from '@app/shared/components/selo/selo.component';
 import { LoadingComponent } from '@app/shared/components/loading/loading.component';
 import { CarrosselComponent } from '@app/shared/components/carrossel/carrossel.component';
 import { CarrosselSlideDirective } from '@app/shared/components/carrossel/carrossel-slide.directive';
@@ -78,6 +79,7 @@ let proximoId = 0;
     MatInputModule,
     MatProgressSpinnerModule,
     StatusAnimalBadgeComponent,
+    SeloComponent,
     LoadingComponent,
     CarrosselComponent,
     CarrosselSlideDirective,

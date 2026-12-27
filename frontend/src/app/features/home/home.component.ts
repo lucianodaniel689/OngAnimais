@@ -43,11 +43,11 @@ const ANIMAIS_NO_MURAL = 3;
 const ANIMAIS_NO_CARROSSEL = 6;
 
 /**
- * A partir de quantos animais o mural ganha os seus próprios (os mais recentes) sem repetir os
- * do carrossel: o carrossel precisa de pelo menos 3 fichas (a da frente e as duas de trás).
- * Com menos, todos ficam no carrossel e o mural não aparece.
+ * Fichas que o carrossel do hero precisa ter antes de o mural ganhar animais próprios (a da frente
+ * e as duas de trás). O mural fica com os mais recentes que sobrarem, até 3 — nada se repete:
+ * com 5 animais, 3 no carrossel e 2 no mural; com 3 ou menos, o mural não aparece.
  */
-const MINIMO_PARA_O_MURAL = ANIMAIS_NO_MURAL + 3;
+const MINIMO_NO_CARROSSEL = 3;
 
 /** Título do hero (cartaz em duas linhas — ver `dividirTitulo`). */
 const TITULO_HERO = 'Adote um amigo para a vida toda';
@@ -56,6 +56,39 @@ const TITULO_HERO = 'Adote um amigo para a vida toda';
 const SUBTITULO_HERO =
   'Todos já foram resgatados e estão com a saúde em dia. Escolha, converse com a nossa equipe e ' +
   'leve seu novo companheiro pra casa.';
+
+/** Um passo de "Passos para a adoção" (só informativo, sem link). */
+interface PassoAdocao {
+  titulo: string;
+  descricao: string;
+}
+
+/**
+ * "Passos para a adoção", na ordem. Pedido da ONG: o questionário (a "entrevista" de adoção,
+ * enviado por link no WhatsApp) é obrigatório para todos os interessados; depois vem o termo de
+ * responsabilidade, e o adotante busca o gatinho.
+ * Mesma quantidade de itens de "Formas de ajudar" (as duas colunas ficam da mesma altura).
+ */
+const PASSOS_ADOCAO: readonly PassoAdocao[] = [
+  {
+    titulo: 'Escolha o gatinho',
+    descricao: 'Veja os animais disponíveis e envie a solicitação pelo site ou pelo WhatsApp.',
+  },
+  {
+    titulo: 'Questionário obrigatório',
+    descricao:
+      'Enviamos pelo WhatsApp o link do questionário de adoção. Ele é obrigatório para todos os ' +
+      'interessados, sem exceção.',
+  },
+  {
+    titulo: 'Termo de responsabilidade',
+    descricao: 'Com a adoção aprovada, você assina o termo de responsabilidade pelo animal.',
+  },
+  {
+    titulo: 'Busque o gatinho',
+    descricao: 'Com o termo assinado, combinamos o dia para você buscar o gatinho na ONG.',
+  },
+];
 
 /** Cards de "Formas de ajudar", na ordem da página. */
 const FORMAS_DE_AJUDAR: readonly FormaDeAjudar[] = [
@@ -119,8 +152,9 @@ function dividirTitulo(texto: string): { primeira: string; segunda: string | nul
  *   (`CarrosselFichasComponent`).
  * - **Faixa** amarela com fatos da ONG (adoção gratuita, vacinados, castrados).
  * - **Mural "Chegaram recentemente"**: os 3 animais cadastrados por último, em `app-animal-card`
- *   — só com 6 ou mais disponíveis, e então o carrossel mostra os outros (nada se repete).
- * - **Formas de ajudar** (pílulas numeradas).
+ *   — os que sobram depois das 3 fichas do carrossel, até 3 (nada se repete).
+ * - **Passos para a adoção** e **Formas de ajudar** (pílulas numeradas): lado a lado no desktop,
+ *   um embaixo do outro no celular.
  * - **Venha nos conhecer** — contato das configurações da ONG; some se não houver nenhum.
  * Os textos são fixos no código; as seções têm `id` para os atalhos do cabeçalho.
  */
@@ -167,6 +201,7 @@ export class HomeComponent {
 
   readonly titulo = dividirTitulo(TITULO_HERO);
   readonly subtitulo = SUBTITULO_HERO;
+  readonly passosAdocao = PASSOS_ADOCAO;
   readonly formasDeAjudar = FORMAS_DE_AJUDAR;
 
   /** Itens de contato que a ONG preencheu (os vazios não aparecem). */
@@ -218,11 +253,12 @@ export class HomeComponent {
   /** Animais do mural: os 3 cadastrados por último — só quando há animais para os dois. */
   readonly animaisMural = computed(() => {
     const lista = this.animais();
-    if (lista.length < MINIMO_PARA_O_MURAL) {
+    const quantidade = Math.min(ANIMAIS_NO_MURAL, lista.length - MINIMO_NO_CARROSSEL);
+    if (quantidade <= 0) {
       return [];
     }
     const data = (a: AnimalRespostaDto) => Date.parse(a.dataCadastro ?? '') || 0;
-    return [...lista].sort((a, b) => data(b) - data(a)).slice(0, ANIMAIS_NO_MURAL);
+    return [...lista].sort((a, b) => data(b) - data(a)).slice(0, quantidade);
   });
 
   /** Animais do carrossel de fichas do hero: os que não estão no mural. */

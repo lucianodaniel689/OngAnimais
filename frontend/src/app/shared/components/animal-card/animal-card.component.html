@@ -6,7 +6,7 @@
   class="animal-card"
   role="button"
   tabindex="0"
-  [attr.aria-label]="'Ver detalhes de ' + animal().nome"
+  [attr.aria-label]="'Ver detalhes de ' + animal().nome + (animal().felvPositivo ? ' (FeLV positivo)' : ' (FeLV negativo)')"
   (click)="abrirModal()"
   (keydown.enter)="abrirModal()"
   (keydown.space)="$event.preventDefault(); abrirModal()"
@@ -31,6 +31,10 @@
     @if (meta()) {
       <p class="animal-card__meta">{{ meta() }}</p>
     }
+    <!-- FeLV sempre à vista (positivo ou negativo) — informação que pesa na escolha do adotante. -->
+    <app-selo class="animal-card__felv" [cor]="animal().felvPositivo ? 'alerta' : 'sucesso'" [ponto]="true">
+      FeLV {{ animal().felvPositivo ? 'positivo' : 'negativo' }}
+    </app-selo>
     @if (animal().descricao) {
       <p class="animal-card__descricao">{{ animal().descricao }}</p>
     }
