@@ -12,10 +12,10 @@
   isolation: isolate;
 }
 
-// Atalhos do cabeçalho (#mural, #ajudar, #contato) — sem isso o título da seção ficaria
+// Atalhos do cabeçalho (#mural, #adocao, #ajudar, #contato) — sem isso o título da seção ficaria
 // escondido atrás do cabeçalho fixo.
 .mural,
-.ajudar,
+.ajudar__coluna,
 .contato {
   scroll-margin-top: 82px;
 }
@@ -315,8 +315,20 @@
 }
 
 // =========================================================================================
-// FORMAS DE AJUDAR — pílulas numeradas
+// PASSOS PARA A ADOÇÃO + FORMAS DE AJUDAR — pílulas numeradas, duas colunas no desktop
 // =========================================================================================
+.ajudar__colunas {
+  display: grid;
+  gap: 44px;
+}
+
+@media (min-width: 1024px) {
+  .ajudar__colunas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 48px;
+  }
+}
+
 .ajudar__lista {
   display: flex;
   flex-direction: column;
@@ -415,7 +427,9 @@ a.ajudar__opcao:hover .ajudar__acao mat-icon {
   transform: translate(2px, -2px);
 }
 
-@media (min-width: 900px) {
+// Rótulo junto da seta só na coluna única do tablet (900–1023): nas duas colunas do desktop ele
+// apertaria o texto e deixaria as colunas desiguais — fica só a seta.
+@media (min-width: 900px) and (max-width: 1023.98px) {
   .ajudar__acao-rotulo {
     display: inline;
   }

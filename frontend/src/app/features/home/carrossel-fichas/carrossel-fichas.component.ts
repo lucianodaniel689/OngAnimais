@@ -14,6 +14,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { MatIcon } from '@angular/material/icon';
 import { AnimalRespostaDto } from '@app/core/api';
 import { ROTULO_SEXO } from '@app/core/models';
@@ -68,7 +69,7 @@ const PESO_SUAVIZACAO = 0.3;
   selector: 'app-carrossel-fichas',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FotoResponsivaDirective, MatIcon, SeloComponent],
+  imports: [RouterLink, FotoResponsivaDirective, MatIcon, SeloComponent],
   templateUrl: './carrossel-fichas.component.html',
   styleUrl: './carrossel-fichas.component.scss',
   host: {
@@ -222,11 +223,11 @@ export class CarrosselFichasComponent {
   }
 
   aoIniciarArrasto(evento: PointerEvent): void {
-    // Só o botão principal do mouse; o "Próximo" continua sendo só um botão.
+    // Só o botão principal do mouse; "Próximo" e "Ver todos" continuam sendo só botão/link.
     if (evento.pointerType === 'mouse' && evento.button !== 0) {
       return;
     }
-    if ((evento.target as Element).closest('button') || this.total() < 2) {
+    if ((evento.target as Element).closest('button, a') || this.total() < 2) {
       return;
     }
     this.engolirClique = false;

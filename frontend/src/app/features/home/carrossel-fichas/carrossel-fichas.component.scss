@@ -304,7 +304,23 @@
   cursor: pointer;
 }
 
-.fichas__proximo:hover .fichas__seta {
+// "Ver todos" (→ /adotar): mesma pílula do "Próximo", na cor de realce — a ação principal.
+.fichas__ver-todos {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 14px;
+  border-radius: 18px;
+  background-color: var(--cor-realce);
+  color: var(--cor-texto);
+  font-size: 13px;
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.fichas__proximo:hover .fichas__seta,
+.fichas__ver-todos:hover .fichas__seta {
   transform: translateX(2px);
 }
 
@@ -312,7 +328,8 @@
   transition: transform var(--transicao-rapida);
 }
 
-.fichas__proximo:focus-visible {
+.fichas__proximo:focus-visible,
+.fichas__ver-todos:focus-visible {
   outline: 2px solid var(--cor-realce);
   outline-offset: 3px;
 }
@@ -338,6 +355,43 @@
     gap: 8px;
     padding: 10px 10px 12px;
     border-radius: 14px;
+  }
+}
+
+// Celular estreito (< 480px): os selos de cuidado empilham e a ficha fica alta — painel mais
+// alto e ficha um pouco acima do centro, para "Próximo" e "Ver todos" não cobrirem o
+// "Conhecer {nome}".
+@media (max-width: 479px) {
+  .fichas {
+    aspect-ratio: 5 / 7;
+  }
+
+  .ficha {
+    top: 43%;
+  }
+}
+
+// Telas bem estreitas (< 360px): a ficha fica proporcionalmente mais alta (textos com tamanho
+// mínimo) e os botões do pé ficariam por cima dela — painel mais alto, contador escondido e
+// botões mais justos.
+@media (max-width: 359px) {
+  .fichas {
+    aspect-ratio: 5 / 7.6;
+  }
+
+  .fichas__controles {
+    right: 14px;
+    gap: 8px;
+  }
+
+  .fichas__contador {
+    display: none;
+  }
+
+  .fichas__proximo,
+  .fichas__ver-todos {
+    gap: 6px;
+    padding-inline: 12px;
   }
 }
 

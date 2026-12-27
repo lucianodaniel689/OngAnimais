@@ -177,6 +177,84 @@ docker compose -f docker-compose.prod.yml exec db sh -c 'psql -q -v ON_ERROR_STO
 docker run --rm -v onganimais-prod_uploads:/dados -v "${PWD}:/origem" alpine tar xzf /origem/uploads.tar.gz -C /dados
 ```
 
+## Mudar a produção para outro computador
+
+A produção inteira (banco, fotos, site e túnel) pode ir para outro computador com Docker. O
+endereço não muda: o túnel fixo da Cloudflare segue o `TUNNEL_TOKEN`, não o computador. Não é
+preciso mexer no painel da Cloudflare.
+
+O site fica fora do ar desde o passo 1 até o passo 3 (uns 30 minutos, mais o tempo de copiar os
+arquivos). Assim nenhuma candidatura nova se perde entre o backup e a troca.
+
+⚠️ Nunca deixe a produção rodando nos dois computadores ao mesmo tempo. Com o mesmo token, a
+Cloudflare dividiria os visitantes entre dois bancos diferentes.
+
+**Antes, no computador novo:** instale os programas e clone o repositório (seções 1 e 2 do
+`INSTALACAO.md`). Use a **mesma versão do código** que está no ar: `git checkout` da branch
+publicada, ou da `master` se ela já tiver tudo. Se o código for outro, a imagem nova pode
+esperar um banco diferente.
+
+**1. No computador antigo — tirar do ar e fazer o backup.** Na raiz do repositório:
+
+```powershell
+docker compose -f docker-compose.prod.yml --profile tunel-fixo stop tunel-fixo site api
+```
+
+O banco continua ligado. Em seguida rode os três comandos de **Backup** da seção "Backup e
+restauração" acima. Eles geram `backup.sql` e `uploads.tar.gz`.
+
+Leve para o computador novo, por um meio **particular** (pen drive ou nuvem só sua, nunca
+email ou chat):
+- `backup.sql`;
+- `uploads.tar.gz`;
+- o arquivo `.env`, que tem as senhas da produção e o token do túnel.
+
+**2. No computador novo — subir sem o túnel e restaurar.** Coloque os três arquivos na raiz do
+repositório e rode:
+
+```powershell
+docker compose -f docker-compose.prod.yml up -d --build db api site
+```
+
+Depois rode os três comandos de **Restauração** da seção "Backup e restauração" acima. Por fim,
+reinicie a API para ela reler o banco restaurado:
+
+```powershell
+docker compose -f docker-compose.prod.yml restart api
+```
+
+Confira em http://localhost:8088 (ou na porta de `SITE_PORTA_HTTP` do `.env`):
+- os animais e as fotos aparecem;
+- o login do painel funciona com a conta de sempre.
+
+**3. No computador novo — ligar o túnel.** O site volta a ficar no ar no endereço de sempre:
+
+```powershell
+docker compose -f docker-compose.prod.yml --profile tunel-fixo up -d tunel-fixo
+```
+
+**4. No computador antigo — desligar o resto.**
+
+```powershell
+docker compose -f docker-compose.prod.yml stop db
+```
+
+Os containers parados não voltam sozinhos quando o computador reinicia. Os volumes ficam lá como
+cópia de segurança: **não** rode `down -v`. Para trazer a produção de volta depois, repita estes
+passos no sentido contrário.
+
+Depois de apagar `backup.sql`, `uploads.tar.gz` e a cópia do `.env` do pen drive ou da nuvem, os
+dados ficam só nos volumes do Docker.
+
+**Para o site continuar no ar, o computador novo precisa:**
+- ficar **ligado, sem suspender** e com internet. No Windows, em Energia, ponha "Suspender" em
+  "Nunca" quando estiver na tomada;
+- abrir o Docker Desktop ao entrar no Windows (Settings → General → "Start Docker Desktop when
+  you sign in"). Os containers têm `restart: unless-stopped`: voltam sozinhos quando o Docker
+  liga;
+- ter alguém **entrando no Windows** depois de reiniciar, porque o Docker Desktop só liga com
+  login.
+
 ## Comandos do dia a dia
 
 | Para | Comando |
